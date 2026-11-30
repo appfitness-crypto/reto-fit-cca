@@ -29,10 +29,20 @@ const CL_TIP_TXT={
   m:{lb:'Con moderación', 'PERDER PESO':'Suma, pero no sustituye tu rutina de fuerza.', 'GANAR MÚSCULO':'Mucho cardio frena la ganancia de músculo: 1 o 2 por semana.', 'RECOMPOSICIÓN CORPORAL':'Bien 1 o 2 por semana; más te quita recuperación.'},
   x:{lb:'Complemento', 'PERDER PESO':'Movilidad y recuperación: no cuenta como entreno fuerte.', 'GANAR MÚSCULO':'Movilidad y recuperación: no cuenta como entreno fuerte.', 'RECOMPOSICIÓN CORPORAL':'Movilidad y recuperación: no cuenta como entreno fuerte.'}
 };
+// Clases que agrega o edita el director: la pista sale de su tipo
+const CL_TIPS_TIPO={
+  cardio:{'PERDER PESO':'c','GANAR MÚSCULO':'m','RECOMPOSICIÓN CORPORAL':'m'},
+  mixto:{'PERDER PESO':'c','GANAR MÚSCULO':'m','RECOMPOSICIÓN CORPORAL':'c'},
+  fuerza:{'PERDER PESO':'m','GANAR MÚSCULO':'c','RECOMPOSICIÓN CORPORAL':'c'},
+  'fuerza-resistencia':{'PERDER PESO':'m','GANAR MÚSCULO':'c','RECOMPOSICIÓN CORPORAL':'c'},
+  flexibilidad:{'PERDER PESO':'x','GANAR MÚSCULO':'x','RECOMPOSICIÓN CORPORAL':'x'},
+  bajo_impacto:{'PERDER PESO':'x','GANAR MÚSCULO':'x','RECOMPOSICIÓN CORPORAL':'x'}
+};
 function clInfo(nm){ return (typeof KB_CLASES_IDX!=='undefined'&&KB_CLASES_IDX[nm])||null; }
 function clTip(nm){
-  const c=clInfo(nm), m=CL_TIPS[qAnswers.objetivo]; if(!c||!m||!m[c.id]) return null;
-  const k=m[c.id]; return {k, lb:CL_TIP_TXT[k].lb, txt:CL_TIP_TXT[k][qAnswers.objetivo]||''};
+  const c=clInfo(nm), obj=qAnswers.objetivo, m=CL_TIPS[obj]; if(!c||!m) return null;
+  const k=(!c._editada&&m[c.id])||(CL_TIPS_TIPO[c.tipo]||{})[obj]; if(!k) return null;
+  return {k, lb:CL_TIP_TXT[k].lb, txt:CL_TIP_TXT[k][obj]||''};
 }
 function clPierna(c){ return !!c && c.tipo!=='flexibilidad' && c.tipo!=='bajo_impacto' && (c.enfoque||[]).some(e=>['cuadriceps','gluteo','femoral','pierna'].includes(e)); }
 function clIntensa(c){ return !!c && !['flexibilidad','bajo_impacto'].includes(c.tipo) && c.id!=='trx'; }

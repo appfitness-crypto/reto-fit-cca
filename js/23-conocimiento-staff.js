@@ -14,7 +14,7 @@ const KB_LESIONES_OPC=['rodilla','lumbar','hombro','cadera','cuello'];
 function kbExtra(){
   DB.config=DB.config||{};
   const k=DB.config.kb=(DB.config.kb&&typeof DB.config.kb==='object')?DB.config.kb:{};
-  ['principios','ejercicios','metodos','notas'].forEach(x=>{ if(!k[x]||typeof k[x]!=='object') k[x]={}; });
+  ['principios','ejercicios','metodos','notas','clases'].forEach(x=>{ if(!k[x]||typeof k[x]!=='object') k[x]={}; });
   return k;
 }
 function kbAplicarExtra(){
@@ -41,6 +41,42 @@ function kbAplicarExtra(){
       aplica:['compuesto','aislamiento','ambos'].includes(m.aplica)?m.aplica:'ambos', pareja:!!m.pareja, obj:String(m.obj||'FHR'),
       como:String(m.como||''), reps:m.reps||undefined, series:parseInt(m.series)||undefined, _custom:true};
   });
+  kbAplicarClases(k.clases);
+}
+// ── Clases grupales: las base (js/00) + las que agrega el director; una base editada u oculta se guarda con su mismo id ──
+let KB_CLASES_BASE=null;
+const KB_CLASES_ENF_EXTRA={pierna:'Pierna (general)'};
+function kbClaseEnfNm(e){ return KB_ENFOQUES[e]||KB_CLASES_ENF_EXTRA[e]||e; }
+function kbClaseNorm(id,c,extra){
+  const enf=comoArray(c.enfoque).filter(e=>KB_ENFOQUES[e]||KB_CLASES_ENF_EXTRA[e]);
+  const aka=[...new Set([...(extra.aka||[]),...comoArray(c.aka)].map(String).filter(x=>x&&x!==c.nm))];
+  return Object.assign({id, nm:String(c.nm), tipo:KB_CLASES_TIPOS[c.tipo]?c.tipo:'mixto',
+    impacto:KB_CLASES_IMPACTOS.includes(c.impacto)?c.impacto:'medio', enfoque:enf.length?enf:['core'],
+    desc:String(c.desc||''), nivel:c.nivel?String(c.nivel):undefined, oculta:!!c.oculta, aka}, extra, {aka});
+}
+function kbAplicarClases(cx){
+  if(typeof KB_CLASES_GRUPALES==='undefined') return;
+  if(!KB_CLASES_BASE) KB_CLASES_BASE=KB_CLASES_GRUPALES.map(c=>Object.assign({},c));
+  cx=cx||{};
+  KB_CLASES_GRUPALES.length=0;
+  KB_CLASES_BASE.forEach(b=>{
+    const o=cx[b.id];
+    if(o&&o.nm) KB_CLASES_GRUPALES.push(kbClaseNorm(b.id,o,{_base:true,_editada:true,aka:[b.nm]}));
+    else KB_CLASES_GRUPALES.push(Object.assign({},b,{_base:true,oculta:!!(o&&o.oculta)}));
+  });
+  Object.entries(cx).forEach(([id,c])=>{
+    if(!c||!c.nm||KB_CLASES_BASE.some(b=>b.id===id)) return;
+    KB_CLASES_GRUPALES.push(kbClaseNorm(id,c,{_custom:true}));
+  });
+  Object.keys(KB_CLASES_IDX).forEach(x=>delete KB_CLASES_IDX[x]);
+  KB_CLASES_GRUPALES.forEach(c=>{ KB_CLASES_IDX[c.id]=c; KB_CLASES_IDX[c.nm]=c; });
+  // Nombres anteriores: los socios que ya tenían la clase en su plan la siguen encontrando
+  KB_CLASES_GRUPALES.forEach(c=>(c.aka||[]).forEach(n=>{ if(!KB_CLASES_IDX[n]) KB_CLASES_IDX[n]=c; }));
+  // Opciones del cuestionario: solo las que no están ocultas
+  if(typeof CLASES_GRUPALES_OPC!=='undefined'){
+    CLASES_GRUPALES_OPC.length=0;
+    KB_CLASES_GRUPALES.filter(c=>!c.oculta).forEach(c=>CLASES_GRUPALES_OPC.push(c.nm));
+  }
 }
 function kbNuevoId(pref,nm){
   const slug=String(nm||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,24)||'item';
@@ -160,6 +196,62 @@ function kbGuardarEjercicio(){
 }
 function kbEliminarEjercicio(id){ if(staffRol!=='coordinador') return; uiConfirm('¿Eliminar este ejercicio del catálogo? Las rutinas que ya lo tienen lo conservan.',()=>{ delete kbExtra().ejercicios[id]; kbGuardar('Ejercicio eliminado'); },{label:'Eliminar',danger:true}); }
 
+// ── Clases grupales ──
+function kbFormClase(id){
+  if(staffRol!=='coordinador') return;
+  const c=id?KB_CLASES_IDX[id]:null;
+  const enf=c?comoArray(c.enfoque):[];
+  const enfOpc=[...Object.entries(KB_ENFOQUES).filter(([k])=>k!=='cardio'),...Object.entries(KB_CLASES_ENF_EXTRA)];
+  kbModal(c?'Editar clase':'Agregar clase grupal',
+    `<input type="hidden" id="kc-id" value="${esc(id||'')}">
+     <div class="f-grp"><label class="f-lbl" for="kc-nm">Nombre de la clase</label><input class="ti" id="kc-nm" maxlength="60" value="${esc(c?c.nm:'')}" placeholder="Ej. Zumba, Pilates, HIIT, Box"></div>
+     <div class="f-row">
+       <div class="f-grp"><label class="f-lbl" for="kc-tipo">Tipo</label><select class="ti" id="kc-tipo">${Object.entries(KB_CLASES_TIPOS).map(([k,n])=>`<option value="${k}" ${(c?c.tipo:'mixto')===k?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+       <div class="f-grp"><label class="f-lbl" for="kc-imp">Impacto articular</label><select class="ti" id="kc-imp">${KB_CLASES_IMPACTOS.map(k=>`<option value="${k}" ${(c?c.impacto:'medio')===k?'selected':''}>${k.charAt(0).toUpperCase()+k.slice(1)}</option>`).join('')}</select></div>
+     </div>
+     <div class="f-grp"><label class="f-lbl" for="kc-nivel">Nivel</label><select class="ti" id="kc-nivel">${[['','Todos los niveles'],['principiante','Principiante'],['intermedio','Intermedio'],['avanzado','Avanzado']].map(([v,n])=>`<option value="${v}" ${(c&&c.nivel||'')===v?'selected':''}>${n}</option>`).join('')}</select></div>
+     <div class="f-grp"><label class="f-lbl">Músculos que más trabaja (o fatiga)</label><div class="chk-grid">${enfOpc.map(([k,n])=>`<div class="chk kc-enf ${enf.includes(k)?'ck':''}" data-v="${k}" onclick="this.classList.toggle('ck')">${esc(n)}</div>`).join('')}</div></div>
+     <div class="f-grp"><label class="f-lbl" for="kc-desc">De qué trata</label><textarea class="ti" id="kc-desc" rows="5" placeholder="Formato, material, intensidad y dónde deja más fatiga. Ej. Coreografías de baile a ritmo alto; mucho trabajo de pierna y cardio, impacto medio por los saltos.">${esc(c?c.desc:'')}</textarea></div>
+     <div class="f-nota">Con esto el sistema no programa en el gym esos músculos el día antes, el mismo día ni el día después de la clase. La clase aparece en el cuestionario del socio, la IA recibe su descripción y el tipo define cómo se le recomienda según su objetivo y cuántas calorías suma.</div>`,
+    'kbGuardarClase()');
+}
+function kbGuardarClase(){
+  if(staffRol!=='coordinador') return;
+  const nm=limpiarTexto(kbV('kc-nm')), desc=kbV('kc-desc').trim(), enfoque=kbChips('','kc-enf');
+  if(!nm||!desc){ showToast('Completa el nombre y de qué trata la clase'); return; }
+  if(!enfoque.length){ showToast('Marca al menos un músculo que trabaja la clase'); return; }
+  const id=kbV('kc-id');
+  const dup=KB_CLASES_GRUPALES.find(x=>x.id!==id && kbNorm(x.nm)===kbNorm(nm));
+  if(dup){ showToast('Ya existe una clase con ese nombre'); return; }
+  const cx=kbExtra().clases, prev=id?KB_CLASES_IDX[id]:null;
+  const aka=prev?[...new Set([...(prev.aka||[]),prev.nm])].filter(x=>x&&x!==nm):[];
+  cx[id||kbNuevoId('cl',nm)]={nm,tipo:kbV('kc-tipo'),impacto:kbV('kc-imp'),nivel:kbV('kc-nivel'),enfoque,desc,aka,oculta:!!(prev&&prev.oculta)};
+  kbCerrar(); kbGuardar('Clase guardada — se usa en las próximas rutinas');
+}
+function kbEliminarClase(id){
+  if(staffRol!=='coordinador') return;
+  uiConfirm('¿Quitar esta clase? Deja de aparecer en el cuestionario; los socios que ya la tienen en su plan la conservan.',()=>{
+    const c=KB_CLASES_IDX[id], cx=kbExtra().clases;
+    // Se guarda oculta (no se borra) para que los planes que ya la tienen sigan sabiendo de qué trata
+    if(c&&c._custom) cx[id]=Object.assign({},cx[id],{oculta:true});
+    kbGuardar('Clase quitada del cuestionario');
+  },{label:'Quitar',danger:true});
+}
+function kbOcultarClase(id,ocultar){
+  if(staffRol!=='coordinador') return;
+  const cx=kbExtra().clases;
+  cx[id]=Object.assign({},cx[id]||{},{oculta:!!ocultar});
+  kbGuardar(ocultar?'Clase oculta en el cuestionario':'Clase visible otra vez en el cuestionario');
+}
+function kbRestaurarClase(id){
+  if(staffRol!=='coordinador') return;
+  uiConfirm('¿Regresar esta clase a su descripción original?',()=>{
+    const cx=kbExtra().clases, ocu=!!(cx[id]&&cx[id].oculta);
+    if(ocu) cx[id]={oculta:true}; else delete cx[id];
+    kbGuardar('Clase restaurada');
+  },{label:'Restaurar'});
+}
+
 // ── Ejercicios extra del catálogo propio dentro de la rutina de plantilla ──
 const KB_DIA_ENF=[
   ['pierna',['cuadriceps','gluteo','femoral','pantorrilla']],
@@ -199,7 +291,7 @@ function abrirConocimiento(){
   document.getElementById('staff-content').innerHTML=`
   <div style="padding:22px;max-width:900px">
     <h2 style="font-family:var(--fd);font-size:var(--fs-5xl);margin:0">Base de conocimiento</h2>
-    <p style="font-size:var(--fs-sm);color:var(--mu);margin:4px 0 16px;line-height:1.5">Lo que consulta el sistema al crear cada rutina, junto con la filosofía del entrenador elegido. ${KB_EJERCICIOS.length} ejercicios, ${Object.keys(KB_METODOS).length} métodos de intensidad, ${KB_CLASES_GRUPALES.length} clases grupales, ${KB_PRINCIPIOS.length} principios y ${notas.length} nota(s).${esCoord?' Como director puedes agregar lo que falte.':''}</p>
+    <p style="font-size:var(--fs-sm);color:var(--mu);margin:4px 0 16px;line-height:1.5">Lo que consulta el sistema al crear cada rutina, junto con la filosofía del entrenador elegido. ${KB_EJERCICIOS.length} ejercicios, ${Object.keys(KB_METODOS).length} métodos de intensidad, ${KB_CLASES_GRUPALES.filter(c=>!c.oculta).length} clases grupales, ${KB_PRINCIPIOS.length} principios y ${notas.length} nota(s).${esCoord?' Como director puedes agregar lo que falte.':''}</p>
 
     <h3 class="kb-h">Lineamientos del director</h3>
     <p class="kb-p">Reglas del club que la IA debe cumplir en todas las rutinas, por encima de la filosofía de cada entrenador.</p>
@@ -228,13 +320,21 @@ function abrirConocimiento(){
     ${btnAdd('kbFormMetodo()','Agregar método')}
 
     <h3 class="kb-h">Clases grupales del club</h3>
-    <p class="kb-p">De qué trata cada clase, para que el sistema NO programe el mismo enfoque muscular el día antes, el mismo día o el día después de una clase que ya toma el socio — así se evita sobrecargar sin que tenga que decírtelo. Se usa cuando un socio marca en el cuestionario que toma clases además del gimnasio.</p>
+    <p class="kb-p">De qué trata cada clase, para que el sistema NO programe el mismo enfoque muscular el día antes, el mismo día o el día después de una clase que ya toma el socio — así se evita sobrecargar sin que tenga que decírtelo. Se usa cuando un socio marca en el cuestionario que toma clases además del gimnasio.${esCoord?' Puedes agregar clases nuevas, editar las existentes u ocultar las que ya no se dan.':''}</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px">
-      ${KB_CLASES_GRUPALES.map(c=>`<div class="kb-card" style="margin:0">
-        <div style="font-weight:700;font-size:var(--fs-md)">${esc(c.nm)}</div>
-        <div style="font-size:var(--fs-sm);color:var(--mu);margin:2px 0 6px">${esc(c.tipo)} · impacto ${esc(c.impacto)} · ${c.enfoque.map(e=>esc(KB_ENFOQUES[e]||e)).join(', ')}</div>
-        <div style="font-size:var(--fs-sm);line-height:1.5">${esc(c.desc)}</div></div>`).join('')}
+      ${KB_CLASES_GRUPALES.filter(c=>esCoord||!c.oculta).map(c=>{
+        const q=`'${esc2(c.id)}'`;
+        const acc=!esCoord?'':`<span style="float:right;display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+          <button class="kb-mini" onclick="kbFormClase(${q})">Editar</button>
+          ${c._custom?(c.oculta?`<button class="kb-mini" onclick="kbOcultarClase(${q},false)">Mostrar</button>`:`<button class="kb-mini kb-del" onclick="kbEliminarClase(${q})">Quitar</button>`)
+            :`<button class="kb-mini${c.oculta?'':' kb-del'}" onclick="kbOcultarClase(${q},${!c.oculta})">${c.oculta?'Mostrar':'Ocultar'}</button>`}
+          ${c._editada?`<button class="kb-mini" onclick="kbRestaurarClase(${q})">Original</button>`:''}</span>`;
+        return `<div class="kb-card" style="margin:0${c.oculta?';opacity:.6':''}">${acc}
+        <div style="font-weight:700;font-size:var(--fs-md)">${esc(c.nm)}${c._custom?' <span class="kb-tag">Agregada</span>':''}${c._editada?' <span class="kb-tag">Editada</span>':''}${c.oculta?' <span class="kb-tag">Oculta</span>':''}</div>
+        <div style="font-size:var(--fs-sm);color:var(--mu);margin:2px 0 6px">${esc(KB_CLASES_TIPOS[c.tipo]||c.tipo)} · impacto ${esc(c.impacto)}${c.nivel?' · '+esc(c.nivel):''} · ${(c.enfoque||[]).map(e=>esc(kbClaseEnfNm(e))).join(', ')}</div>
+        <div style="font-size:var(--fs-sm);line-height:1.5">${esc(c.desc)}</div></div>`;}).join('')}
     </div>
+    ${btnAdd('kbFormClase()','Agregar clase')}
 
     <h3 class="kb-h">Catálogo por zona del gimnasio</h3>
     <p class="kb-p">Las opciones por área ocupada se eligen de preferencia en otra zona.</p>
