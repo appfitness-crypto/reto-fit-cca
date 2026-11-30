@@ -199,7 +199,7 @@ function casaGenerar(s,opts){
     let slots=plantilla.map((nm,i)=>Object.assign({i},CASA_SLOTS[nm],{nm}));
     // Complemento en día de clase: evita el enfoque de esa clase
     let evitarEnf=[];
-    if(m.clase){ const kc=KB_CLASES_IDX[m.clase]; evitarEnf=(kc&&kc.enfoque)||[]; }
+    if(m.clase){ const kc=kbClase(m.clase); evitarEnf=(kc&&kc.enfoque)||[]; if(evitarEnf.includes('pierna')) evitarEnf=evitarEnf.concat(['cuadriceps','gluteo','femoral']); }
     // Objetivos de pérdida de peso / resistencia: siempre hay trabajo cardiovascular en las sesiones completas
     if(!m.clase && (ctx.obj==='R') && !rehab && !slots.some(x=>x.cardio)){ slots.splice(Math.max(1,slots.length-1),0,Object.assign({i:99},CASA_SLOTS.cardioRondas,{nm:'cardioRondas',p:0})); }
     // Rehabilitación: más isométricos y control, menos volumen

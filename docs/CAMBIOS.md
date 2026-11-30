@@ -1,3 +1,18 @@
+# Cambios — Clases grupales editables desde Conocimiento
+- **Dirección → Conocimiento → Clases grupales del club (js/23):** el director puede **agregar** clases nuevas (nombre, tipo, impacto articular, nivel, músculos que trabaja y de qué trata), **editar** cualquiera (también las de base; botón **Original** para regresarla) y **ocultar/quitar** las que ya no se dan. Se guardan en `/config/kb/clases` y se mezclan con el catálogo base (`kbAplicarClases`).
+  - Ocultar no borra: la clase sale del cuestionario, pero los socios que ya la tienen en su plan la conservan (también si se le cambió el nombre: se guardan los nombres anteriores en `aka`).
+- **Qué hace el sistema con una clase nueva:**
+  - Aparece en el cuestionario del socio (`CLASES_GRUPALES_OPC` se arma desde el catálogo).
+  - Pista por objetivo (Te conviene / Con moderación / Complemento) según su tipo (`CL_TIPS_TIPO`, js/72).
+  - La IA recibe tipo, impacto, nivel, músculos y descripción (js/08) y evita esos músculos el día antes, el mismo día y el día después.
+  - La rutina de plantilla y la rutina en casa evitan sus músculos el día de la clase (js/08, js/31).
+  - Gasto calórico según su tipo (`AM_MET_TIPO`, js/73).
+- **Error corregido:** con dos clases el mismo día ("Yoga + Spinning") no se reconocía ninguna; ahora `kbClase()` (js/00) junta los músculos de ambas.
+- Service worker: `retofit-cca-v105`.
+- **Pendiente (siguiente paso):** llevar los **deportes** (hoy fijos en `DEPORTES`, js/12) a Conocimiento con el mismo esquema que las clases: agregar, editar y ocultar, y que entren al cuestionario y a la IA. El director dirá qué deportes agregar.
+
+---
+
 # Cambios — Marcado de clases, actividad medida, mascotas del tablero y ver la app desde el ranking
 - **Marcado de clases (js/73):** los días con clase en su plan, el recuadro "Esta semana" del Inicio muestra, entre el título y el contador, una línea "Clase · Body Pump" con una casilla: palomeada = fue, en blanco = no. Solo las clases de su plan. Se guarda en `s.logs.clases`. Solo cuentan para calorías, no para puntos del reto.
 - **Actividad medida:**

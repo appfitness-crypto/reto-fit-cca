@@ -608,6 +608,23 @@ const KB_CLASES_GRUPALES = [
 ];
 const KB_CLASES_IDX = {};
 KB_CLASES_GRUPALES.forEach(c=>{ KB_CLASES_IDX[c.nm]=c; KB_CLASES_IDX[c.id]=c; });
+// Las clases que el director agrega o edita en Conocimiento (/config/kb/clases) se mezclan con esta lista
+// en kbAplicarExtra (js/23): entran al cuestionario, a la IA, a la rutina de plantilla y al gasto calórico.
+const KB_CLASES_TIPOS = {mixto:'Mixto (cardio + fuerza)', cardio:'Cardio', fuerza:'Fuerza', 'fuerza-resistencia':'Fuerza-resistencia',
+  flexibilidad:'Flexibilidad / movilidad', bajo_impacto:'Bajo impacto'};
+const KB_CLASES_IMPACTOS = ['bajo','medio','medio-alto','alto'];
+// Busca una clase por id, nombre o nombre anterior. También entiende "Yoga + Spinning" (dos clases el mismo día)
+// y devuelve una sola ficha con los enfoques de ambas, para que el complemento del día evite los dos.
+function kbClase(nm){
+  if(!nm) return null;
+  if(KB_CLASES_IDX[nm]) return KB_CLASES_IDX[nm];
+  const ps=String(nm).split(' + ').map(x=>KB_CLASES_IDX[x.trim()]).filter(Boolean);
+  if(!ps.length) return null;
+  if(ps.length===1) return ps[0];
+  const imp=ps.map(p=>KB_CLASES_IMPACTOS.indexOf(p.impacto)).reduce((a,b)=>Math.max(a,b),0);
+  return {id:ps.map(p=>p.id).join('+'), nm:ps.map(p=>p.nm).join(' + '), tipo:ps[0].tipo, impacto:KB_CLASES_IMPACTOS[imp]||'medio',
+    enfoque:[...new Set(ps.flatMap(p=>p.enfoque||[]))], desc:ps.map(p=>p.nm+': '+p.desc).join(' ')};
+}
 
 /* ── MOVILIDAD: qué es, para qué sirve, qué movimientos/posturas incluye y cuánto dura ──
    tipo: dinamica (se mueve) | estatico (postura sostenida)   forma: rondas | tiempo

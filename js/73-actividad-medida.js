@@ -18,6 +18,9 @@ const AM_MET_CLASE={body_combat:7.3, spinning:7, rpm:7, bootcamp:8, funcional:6,
 const AM_DIAS=[['lun','Lun'],['mar','Mar'],['mie','Mié'],['jue','Jue'],['vie','Vie'],['sab','Sáb'],['dom','Dom']];
 const AM_JS=['dom','lun','mar','mie','jue','vie','sab'];
 
+// MET de la clase: el valor medido para las clases base; para las que agrega o edita el director, según su tipo
+const AM_MET_TIPO={cardio:7, mixto:7, fuerza:5, 'fuerza-resistencia':5, flexibilidad:2.5, bajo_impacto:3};
+function amMetClase(c){ if(!c) return 5; if(!c._editada&&AM_MET_CLASE[c.id]) return AM_MET_CLASE[c.id]; return AM_MET_TIPO[c.tipo]||5; }
 function amClasesPlan(s,dia){ const out=[]; comoArray(s&&s.clasesGrupales).forEach(c=>{ if(c&&(c.dias||[]).includes(dia)&&!out.includes(c.clase)) out.push(c.clase); }); return out; }
 function amMarcas(s){ return comoArray(s&&s.logs&&s.logs.clases); }
 function amMarca(s,fecha,clase){ return amMarcas(s).find(x=>x&&x.fecha===fecha&&x.clase===clase)||null; }
@@ -57,7 +60,7 @@ function amGastoDia(s,fecha,kg){
     k+=(AM_MET_GYM-1)*kg*((min-car)/60)+(AM_MET_CARDIO-1)*kg*(car/60); que.push('gym');
   });
   amMarcas(s).filter(x=>x&&x.fecha===fecha&&x.fue).forEach(x=>{
-    const c=typeof KB_CLASES_IDX!=='undefined'&&KB_CLASES_IDX[x.clase], met=(c&&AM_MET_CLASE[c.id])||5;
+    const c=typeof kbClase==='function'&&kbClase(x.clase), met=amMetClase(c);
     k+=(met-1)*kg; que.push(x.clase);
   });
   return {k:Math.round(k), que};

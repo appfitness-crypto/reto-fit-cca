@@ -335,8 +335,8 @@ function bloqueClasesGrupales(){
   const lista=(qAnswers.clasesGrupales||[]).filter(c=>c.dias&&c.dias.length);
   if(!lista.length) return '';
   const filas=lista.map(c=>{
-    const kb=KB_CLASES_IDX[c.clase];
-    const detalle=kb?`Tipo: ${kb.tipo}. Enfoque muscular: ${kb.enfoque.map(e=>KB_ENFOQUES[e]||e).join(', ')}. ${kb.desc}`:'';
+    const kb=kbClase(c.clase);
+    const detalle=kb?`Tipo: ${kb.tipo}. Impacto articular: ${kb.impacto}.${kb.nivel?' Nivel: '+kb.nivel+'.':''} Enfoque muscular: ${(kb.enfoque||[]).map(e=>KB_ENFOQUES[e]||e).join(', ')}. ${kb.desc}`:'';
     return `   - ${c.clase}: ${detalle}`;
   }).join('\n');
   return `
@@ -726,9 +726,9 @@ function buildFallback(){
   // ── Sesión LIGERA para días donde el socio también toma una clase grupal ──
   // Evita a propósito el enfoque muscular de esa clase y usa bajo volumen para no sumar demasiada carga al día.
   function ejsComplemento(info){
-    const kb=info?KB_CLASES_IDX[info.clase]:null;
-    const evitar=kb?kb.enfoque:[];
-    const evitaPierna=evitar.some(e=>['cuadriceps','gluteo','femoral'].includes(e));
+    const kb=info?kbClase(info.clase):null;
+    const evitar=kb?(kb.enfoque||[]):[];
+    const evitaPierna=evitar.some(e=>['cuadriceps','gluteo','femoral','pierna'].includes(e));
     const evitaSuperior=evitar.some(e=>['pecho','dorsal','deltoide'].includes(e));
     const L=[];
     function add(nm,series,reps,peso,ms,tip){ L.push({nombre:nm,series,reps,peso,musculo:ms,tip}); }
