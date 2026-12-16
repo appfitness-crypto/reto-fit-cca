@@ -43,11 +43,12 @@ function cuentaSinFirebase(errId){
 function abrirRegistro(tipo){
   cuentaTipo = tipo==='entrenador' ? 'entrenador' : 'cliente';
   const ent = cuentaTipo==='entrenador';
-  document.getElementById('reg-title').innerHTML = ent ? 'Crea tu cuenta<br>de <span>entrenador</span>' : 'Empieza<br>tu <span>reto</span>';
+  document.getElementById('reg-title').innerHTML = ent ? 'Crea tu cuenta<br>del <span>staff</span>' : 'Empieza<br>tu <span>reto</span>';
   document.getElementById('reg-sub').textContent = ent
-    ? 'Recibirás un código para tus clientes. Tú defines tu filosofía y las rutinas salen con tu estilo.'
+    ? 'Entrenador o nutriólogo: entra con tu correo y tu contraseña. Si la olvidas, la recuperas tú con tu correo.'
     : 'Crea tu cuenta, responde tu evaluación y la app arma tu plan.';
-  document.getElementById('reg-btn-t').textContent = ent ? 'Crear cuenta de entrenador' : 'Crear cuenta y empezar';
+  document.getElementById('reg-btn-t').textContent = ent ? 'Crear mi cuenta del staff' : 'Crear cuenta y empezar';
+  const rs=document.getElementById('reg-staff'); if(rs) rs.hidden=!ent;
   cuentaErr('reg-err','');
   go('s-registro');
 }
@@ -60,6 +61,7 @@ async function crearCuenta(){
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)){ cuentaErr('reg-err','Revisa el correo: no parece válido.'); return; }
   if(pass.length<6){ cuentaErr('reg-err','La contraseña debe tener al menos 6 caracteres.'); return; }
   if(cuentaSinFirebase('reg-err')) return;
+  if(cuentaTipo==='entrenador') return altaStaffCrear(nombre, correo, pass);   // js/79-alta-staff.js
   cuentaErr('reg-err','');
   const btn=document.getElementById('reg-btn'); btn.disabled=true;
   try{
@@ -96,10 +98,14 @@ async function crearCuenta(){
 
 // ── Alta del perfil del entrenador: rol → código único → perfil ──
 async function entRegistrarPerfil(uid, nombre, extra){
-  await fbDB.ref('/roles/'+uid).set('entrenador');
-  const codigo=await entReservarCodigo(uid);
+  // El rol ya lo pone el alta con clave (js/79); solo se escribe si todavía no existe
+  const r0=await fbDB.ref('/roles/'+uid).once('value').catch(()=>null);
+  if(!(r0 && r0.val()==='entrenador')) await fbDB.ref('/roles/'+uid).set('entrenador');
+  // Solo quien entrena recibe código para sus socios (un nutriólogo ve a todos sin código)
+  const entrena=!(extra && Array.isArray(extra.funciones)) || extra.funciones.includes('entrenamiento');
+  const codigo=entrena ? await entReservarCodigo(uid) : null;
   const ent=Object.assign({ id:uid, uid, rol:'entrenador', nombre, especialidades:[], funciones:['entrenamiento'],
-    filosofia:null, codigo, creado:fechaISO(new Date()) }, extra||{});
+    filosofia:null, creado:fechaISO(new Date()) }, codigo?{codigo}:{}, extra||{});
   DB.entrenadores[uid]=ent;
   guardarLocal();
   await fbDB.ref('/entrenadores/'+uid).set(limpio(ent));
@@ -335,8 +341,8 @@ function loginModo(ent){
   sc.classList.toggle('modo-ent',ent);
   const t=document.getElementById('in-title'), sb=document.getElementById('in-sub'), l=document.getElementById('in-correo-l'), i=document.getElementById('in-correo');
   if(t) t.innerHTML=ent?'Entra como<br><span>entrenador</span>':'Regresa<br>al <span>reto</span>';
-  if(sb) sb.textContent=ent?'Usa el usuario (o correo) y la contraseña que te dio el director.':'Tu rutina, tus pesos y tu mascota te están esperando. Entrenadores también entran aquí.';
-  if(l) l.textContent=ent?'Usuario o correo':'Tu correo';
+  if(sb) sb.textContent=ent?'Entra con tu correo y tu contraseña. ¿Eres nuevo? Toca “Soy nuevo” y usa la clave que te dio el director.':'Tu rutina, tus pesos y tu mascota te están esperando. Entrenadores también entran aquí.';
+  if(l) l.textContent=ent?'Correo (o usuario)':'Tu correo';
   const ic=i&&i.parentElement.querySelector('use'); if(ic) ic.setAttribute('href',ent?'#i-user':'#i-mail');
   if(i){ i.type=ent?'text':'email'; i.setAttribute('inputmode',ent?'text':'email'); i.setAttribute('autocomplete',ent?'username':'email'); }
   cuentaErr('in-err','');

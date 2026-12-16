@@ -3,7 +3,7 @@
     "roles": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('roles').child(auth.uid).val() === 'coordinador')",
-        ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'coordinador' || (auth.uid === $uid && !newData.exists() && data.val() === 'entrenador'))",
+        ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'coordinador' || (auth.uid === $uid && !newData.exists() && data.val() === 'entrenador') || (auth.uid === $uid && auth.provider !== 'anonymous' && !data.exists() && newData.val() === 'entrenador' && ((root.child('staffClaves/entrenador').exists() && root.child('altaStaff').child($uid).child('clave').val() === root.child('staffClaves/entrenador').val()) || (root.child('staffClaves/nutricion').exists() && root.child('altaStaff').child($uid).child('clave').val() === root.child('staffClaves/nutricion').val()))))",
         ".validate": "newData.val() === 'coordinador' || newData.val() === 'entrenador'"
       }
     },
@@ -139,16 +139,16 @@
       }
     },
     "oficial": {
-      ".read": "auth != null && (root.child('roles').child(auth.uid).val() === 'coordinador' || root.child('roles').child(auth.uid).val() === 'entrenador')",
+      ".read": "auth != null && (root.child('roles').child(auth.uid).val() === 'coordinador' || root.child('nutris').child(auth.uid).val() === true)",
       "$socio": {
-        ".read": "auth != null && (auth.uid === $socio || root.child('roles').child(auth.uid).val() === 'coordinador' || root.child('roles').child(auth.uid).val() === 'entrenador')",
-        ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'coordinador' || root.child('roles').child(auth.uid).val() === 'entrenador')"
+        ".read": "auth != null && (auth.uid === $socio || root.child('roles').child(auth.uid).val() === 'coordinador' || root.child('nutris').child(auth.uid).val() === true || (root.child('roles').child(auth.uid).val() === 'entrenador' && root.child('socios').child($socio).child('entrenadorId').val() === auth.uid))",
+        ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'coordinador' || root.child('nutris').child(auth.uid).val() === true || (root.child('roles').child(auth.uid).val() === 'entrenador' && root.child('socios').child($socio).child('entrenadorId').val() === auth.uid))"
       }
     },
     "nutris": {
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || root.child('roles').child(auth.uid).val() === 'coordinador')",
-        ".write": "auth != null && root.child('roles').child(auth.uid).val() === 'coordinador'",
+        ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'coordinador' || (auth.uid === $uid && auth.provider !== 'anonymous' && (!newData.exists() || (newData.val() === true && (root.child('staffClaves/nutricion').exists() && root.child('altaStaff').child($uid).child('clave').val() === root.child('staffClaves/nutricion').val())))))",
         ".validate": "newData.isBoolean()"
       }
     },
@@ -172,6 +172,21 @@
         "$id": {
           ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'coordinador' || root.child('nutris').child(auth.uid).val() === true)"
         }
+      }
+    },
+    "staffClaves": {
+      ".read": "auth != null && root.child('roles').child(auth.uid).val() === 'coordinador'",
+      ".write": "auth != null && root.child('roles').child(auth.uid).val() === 'coordinador'",
+      "$k": {
+        ".validate": "($k === 'entrenador' || $k === 'nutricion') && newData.isString() && newData.val().length >= 6 && newData.val().length <= 40"
+      }
+    },
+    "altaStaff": {
+      ".read": "auth != null && root.child('roles').child(auth.uid).val() === 'coordinador'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'coordinador' || (auth.uid === $uid && auth.provider !== 'anonymous' && !root.child('roles').child($uid).exists()))",
+        ".validate": "newData.hasChildren(['clave','tipo','ts']) && newData.child('clave').isString() && newData.child('clave').val().length <= 40 && newData.child('tipo').isString() && newData.child('tipo').val().matches(/^(entrenador|nutricion|ambos)$/) && newData.child('ts').isNumber()"
       }
     }
   }

@@ -249,7 +249,7 @@ S.removeItem=function(x){return this===L?r.call(this,k(x)):r.call(this,x);};
       <button type="button" class="lg-ver" aria-label="Ver contraseña" aria-pressed="false" onclick="const i=document.getElementById('in-pass'),v=i.type==='password';i.type=v?'text':'password';this.setAttribute('aria-pressed',v);this.setAttribute('aria-label',v?'Ocultar contraseña':'Ver contraseña')"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button></label>
     <div class="login-err" id="in-err" role="alert"></div>
     <button type="submit" class="lg-go" id="in-btn"><span class="lg-d"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>Entrar</button>
-    <div class="lg-links"><button type="button" onclick="recuperarPass()">Olvidé mi contraseña</button><button type="button" class="lg-solo-socio" onclick="abrirRegistro('cliente')">Soy nuevo</button><button type="button" class="lg-solo-ent" onclick="go('s-login')">¿Eres socio? Entra aquí</button></div>
+    <div class="lg-links"><button type="button" onclick="recuperarPass()">Olvidé mi contraseña</button><button type="button" class="lg-solo-socio" onclick="abrirRegistro('cliente')">Soy nuevo</button><button type="button" class="lg-solo-ent" onclick="abrirRegistro('entrenador')">Soy nuevo: crear mi cuenta</button><button type="button" class="lg-solo-ent" onclick="go('s-login')">¿Eres socio? Entra aquí</button></div>
   </form>
 </div>
 
@@ -792,9 +792,17 @@ S.removeItem=function(x){return this===L?r.call(this,k(x)):r.call(this,x);};
     <label class="lg-f"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg><input type="email" id="reg-correo" placeholder="correo" autocomplete="email" inputmode="email" autocapitalize="off"><span>Tu correo</span></label>
     <label class="lg-f"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><input type="password" id="reg-pass" placeholder="contraseña" autocomplete="new-password"><span>Contraseña (mínimo 6)</span>
       <button type="button" class="lg-ver" aria-label="Ver contraseña" aria-pressed="false" onclick="const i=document.getElementById('reg-pass'),v=i.type==='password';i.type=v?'text':'password';this.setAttribute('aria-pressed',v);this.setAttribute('aria-label',v?'Ocultar contraseña':'Ver contraseña')"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></button></label>
+    <div id="reg-staff" hidden>
+      <div class="reg-func" role="radiogroup" aria-label="Qué haces en el reto">
+        <label><input type="radio" name="reg-func" value="entrenador" checked><span>Entrenador</span></label>
+        <label><input type="radio" name="reg-func" value="nutricion"><span>Nutriólogo</span></label>
+        <label><input type="radio" name="reg-func" value="ambos"><span>Los dos</span></label>
+      </div>
+      <label class="lg-f"><svg class="ico" aria-hidden="true"><use href="#i-key"/></svg><input type="text" id="reg-clave" placeholder="clave" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"><span>Clave de registro (te la da el director)</span></label>
+    </div>
     <div class="login-err" id="reg-err" role="alert"></div>
     <button type="submit" class="lg-go" id="reg-btn"><span class="lg-d"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span><span id="reg-btn-t">Crear cuenta y empezar</span></button>
-    <div class="lg-links lg-links-c"><button type="button" onclick="go('s-login')">¿Ya tienes cuenta? <b>Entra</b></button></div>
+    <div class="lg-links lg-links-c"><button type="button" onclick="if(cuentaTipo==='entrenador')loginEntPend=true;go('s-login')">¿Ya tienes cuenta? <b>Entra</b></button></div>
   </form>
 </div>
 
@@ -812,6 +820,7 @@ S.removeItem=function(x){return this===L?r.call(this,k(x)):r.call(this,x);};
       <div class="tb-btn" id="btn-mi-filosofia" onclick="abrirMiFilosofia()" style="display:none;color:var(--p);border-color:color-mix(in srgb,var(--p) 25%,transparent)">🧬 Mi filosofía</div>
       <div class="tb-btn" id="btn-nutri" onclick="abrirNutricionStaff()" style="display:none;color:var(--n);border-color:color-mix(in srgb,var(--n) 25%,transparent)">🥗 Nutrición: filosofía y recetas</div>
       <div class="tb-btn" id="btn-ver-ent" onclick="abrirEntrenadores()" style="display:none;color:var(--n);border-color:color-mix(in srgb,var(--n) 20%,transparent)">👥 Entrenadores</div>
+      <div class="tb-btn" id="btn-claves-staff" onclick="clavesStaffAbrir()" style="display:none"><svg class="ico" aria-hidden="true"><use href="#i-key"/></svg>Claves de registro del staff</div>
       <div class="tb-btn" id="btn-nuevo-ent" onclick="abrirNuevoEntrenador()" style="display:none;color:var(--v);border-color:color-mix(in srgb, var(--v) 30%, transparent)">➕ Nuevo entrenador o nutriólogo</div>
       <div class="tb-btn" id="btn-conocimiento" onclick="abrirConocimiento()" style="color:var(--p);border-color:color-mix(in srgb,var(--p) 25%,transparent)">📚 Conocimiento</div>
       <div class="tb-btn" id="btn-reglas" onclick="retoReglasAbrir()" style="display:none">📍 Ubicación y reglas del reto</div>
@@ -954,6 +963,7 @@ S.removeItem=function(x){return this===L?r.call(this,k(x)):r.call(this,x);};
 <script defer src="js/76-transicion-portada.js"></script>
 <script defer src="js/77-patrocinadores-lugares.js"></script>
 <script defer src="js/78-calentamiento-coach.js"></script>
+<script defer src="js/79-alta-staff.js"></script>
 <script defer src="js/99-arranque.js"></script>
 
 <!-- ═══ MODAL AVISO DE PRIVACIDAD ═══ -->
