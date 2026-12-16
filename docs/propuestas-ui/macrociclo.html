@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Reto Fit CCA · Macrociclo</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --petrol:#0F3E55; --petrol-2:#145678; --petrol-3:#1D6B92; --on-p:#EAF3F7; --on-p-mu:#9EC0D1;
+  --ground:#F2F4F1; --paper:#FFFFFF; --ink:#13191E; --ink-2:#4D5862; --ink-3:#7D8791;
+  --rule:#DCE1DD; --rule-2:#ECEFEC;
+  --f1:#8FB04F; --f1-bg:#EEF4E2; --f2:#1D6B92; --f2-bg:#E3EEF4; --f3:#C98A2B; --f3-bg:#F8EEDC;
+  --lime:#C4E36B; --red:#C0322B; --red-bg:#FBE9E7; --amber:#9A5C00; --amber-bg:#FCEFD6;
+  --lane:180px; --wk:calc((100% - var(--lane) - 120px)/12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-family:"Hanken Grotesk",system-ui,sans-serif;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+body{width:1440px;height:900px;overflow:hidden;background:var(--ground);display:flex;flex-direction:column}
+::selection{background:#D5E7F0}
+[data-i]{display:inline-grid;place-items:center;width:16px;height:16px;flex:none}[data-i] svg{width:100%;height:100%}
+
+.top{height:56px;flex:none;background:var(--paper);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:6px;padding:0 20px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:22px}
+.brand .lg{width:28px;height:28px;border-radius:7px;background:linear-gradient(150deg,#7FA83C 0 45%,#145678 46%)}
+.brand b{font-size:14.5px;font-weight:700;letter-spacing:-.01em}
+.tb{height:56px;display:flex;align-items:center;gap:7px;padding:0 12px;font-size:13.5px;color:var(--ink-2);position:relative}
+.tb.on{color:var(--ink);font-weight:600}.tb.on::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;background:var(--petrol-2);border-radius:2px}
+.tb .n{min-width:18px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.sp{margin-left:auto}
+.srch{width:220px;height:32px;border-radius:8px;background:var(--ground);display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--ink-3)}
+.btn{height:32px;padding:0 13px;border-radius:8px;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;border:1px solid var(--rule);background:var(--paper);color:var(--ink);white-space:nowrap}
+.btn.p{background:var(--petrol-2);border-color:var(--petrol-2);color:#fff}
+.av{width:32px;height:32px;border-radius:50%;background:var(--petrol-3);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+
+.wrap{flex:1;display:grid;grid-template-columns:1fr 360px;min-height:0}
+.left{display:flex;flex-direction:column;min-width:0;padding:16px 0 16px 20px;gap:14px}
+
+/* macrocycle band (signature) */
+.macro{background:var(--petrol);color:var(--on-p);border-radius:12px;padding:16px 18px 12px;position:relative;flex:none}
+.mh{display:flex;align-items:baseline;gap:12px}
+.mh h1{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.mh span{color:var(--on-p-mu);font-size:12.5px}
+.mh .sw{margin-left:auto;display:flex;gap:2px;padding:2px;border-radius:8px;background:rgba(255,255,255,.08)}
+.mh .sw i{font-style:normal;font-size:12px;padding:4px 10px;border-radius:6px;color:var(--on-p-mu)}
+.mh .sw i.on{background:rgba(255,255,255,.14);color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:var(--lane) repeat(12,1fr) 120px;margin-top:12px}
+.phase{grid-row:1;align-self:start;height:24px;display:flex;align-items:center;padding:0 10px;font-size:11.5px;font-weight:600;border-radius:5px;margin:0 2px}
+.phase.a{grid-column:2/6;background:rgba(143,176,79,.22);color:#D7EBB0}
+.phase.b{grid-column:6/10;background:rgba(98,170,210,.22);color:#BFE0F2}
+.phase.c{grid-column:10/14;background:rgba(201,138,43,.25);color:#F3D7A6}
+.ylab{grid-column:1;grid-row:2;display:flex;flex-direction:column;justify-content:space-between;padding:8px 14px 4px 0;font-size:11.5px;color:var(--on-p-mu)}
+.ylab b{color:#fff;font-weight:600;display:flex;align-items:center;gap:7px}
+.ylab b i{width:10px;height:10px;border-radius:2px;background:rgba(196,227,107,.85)}
+.ylab b i.l{height:2px;border-radius:2px;background:#fff}
+.chart{grid-column:2/14;grid-row:2;height:132px;position:relative}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wkn{grid-row:3;text-align:center;font-size:11px;color:var(--on-p-mu);padding-top:6px}
+.wkn.cur{color:var(--lime);font-weight:700}
+.rlab{grid-column:14;grid-row:2;padding:8px 0 4px 14px;font-size:11.5px;color:var(--on-p-mu);display:flex;flex-direction:column;gap:8px}
+.rlab b{display:block;color:#fff;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.now{position:absolute;top:150px;bottom:38px;width:2px;background:var(--lime);z-index:3;pointer-events:none}
+.now em{position:absolute;top:-2px;left:6px;font-style:normal;font-size:11px;font-weight:700;color:#1E2B0B;background:var(--lime);padding:2px 6px;border-radius:4px;white-space:nowrap}
+
+/* lanes */
+.lanes{background:var(--paper);border-radius:12px;box-shadow:0 0 0 1px var(--rule),0 6px 16px -12px rgba(19,25,30,.25);flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.lh{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--rule)}
+.lh h2{font-size:14px;font-weight:700}
+.lh small{color:var(--ink-3);font-size:12px}
+.chip{height:28px;padding:0 10px;border-radius:7px;font-size:12.5px;display:flex;align-items:center;gap:6px;color:var(--ink-2);border:1px solid var(--rule)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+.chip b{font-weight:700}
+.lh .r{margin-left:auto;display:flex;gap:6px}
+.ln{display:grid;grid-template-columns:var(--lane) repeat(12,1fr) 120px;align-items:center;height:47px;border-bottom:1px solid var(--rule-2);padding:0 18px}
+.ln.sel{background:#F2F7FA}
+.ln .who b{display:block;font-size:13px;font-weight:600}.ln .who small{font-size:11.5px;color:var(--ink-3)}
+.c{height:22px;margin:0 1px;position:relative;display:flex;align-items:flex-end}
+.c i{display:block;width:100%;border-radius:3px}
+.c.f1 i{background:var(--f1)}.c.f2 i{background:var(--f2)}.c.f3 i{background:var(--f3)}
+.c.miss i{height:22px!important;background:repeating-linear-gradient(135deg,var(--red-bg) 0 4px,#fff 4px 8px);box-shadow:inset 0 0 0 1px rgba(192,50,43,.45)}
+.c.fut i{height:2px!important;background:var(--rule)}
+.c.cur i{opacity:.55}
+.c.bg{background:var(--rule-2);border-radius:3px}
+.st{text-align:right;font-size:11.5px;font-weight:600}
+.st span{padding:3px 8px;border-radius:5px}
+.st .r{background:var(--red-bg);color:var(--red)}.st .a{background:var(--amber-bg);color:var(--amber)}.st .g{color:var(--ink-3);font-weight:500}
+.lf{margin-top:auto;display:flex;gap:16px;align-items:center;padding:9px 18px;border-top:1px solid var(--rule);font-size:11.5px;color:var(--ink-2)}
+.lf i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.lf .ex{margin-left:auto;color:var(--ink-3)}
+
+/* right: today queue */
+.right{padding:16px 20px 16px 16px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.q{background:var(--paper);border-radius:12px;box-shadow:0 0 0 1px var(--rule),0 6px 16px -12px rgba(19,25,30,.25);display:flex;flex-direction:column;overflow:hidden}
+.qh{padding:14px 16px 10px;display:flex;align-items:baseline}
+.qh h2{font-size:15px;font-weight:700}.qh small{margin-left:auto;color:var(--ink-3);font-size:12px}
+.qi{padding:12px 16px;border-top:1px solid var(--rule-2);display:grid;grid-template-columns:30px 1fr;gap:3px 11px}
+.qi .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;grid-row:span 3}
+.qi .ic [data-i]{width:16px;height:16px}
+.qi.r .ic{background:var(--red-bg);color:var(--red)}.qi.a .ic{background:var(--amber-bg);color:var(--amber)}.qi.b .ic{background:var(--f2-bg);color:var(--petrol-2)}.qi.g .ic{background:var(--f1-bg);color:#4E6E1F}
+.qi b{font-size:13px;font-weight:600}.qi p{font-size:12px;color:var(--ink-2);line-height:1.4}
+.qi .acts{display:flex;gap:6px;margin-top:6px}.qi .btn{height:28px;font-size:12px;padding:0 10px}
+.qi.on{background:#FBFCFD}
+.fp{background:var(--paper);border-radius:12px;box-shadow:0 0 0 1px var(--rule);padding:14px 16px;margin-top:auto}
+.fp b{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.fp p{font-size:12px;color:var(--ink-2);margin:4px 0 10px;line-height:1.4}
+.fp .row{display:flex;gap:8px}
+.fp .row div{flex:1;padding:8px 10px;border-radius:8px;background:var(--ground);font-size:11.5px;color:var(--ink-2)}
+.fp .row div strong{display:block;font-size:13px;color:var(--ink)}
+.fp .row .pd strong{color:var(--amber)}
+</style></head><body>
+
+<header class="top">
+ <div class="brand"><span class="lg"></span><b>Reto Fit CCA</b></div>
+ <span class="tb">Hoy</span>
+ <span class="tb on">Macrociclo</span>
+ <span class="tb">Socios <span class="n">4</span></span>
+ <span class="tb">Mediciones</span>
+ <span class="tb">Nutrición</span>
+ <span class="tb">Mensajes</span>
+ <span class="sp"></span>
+ <div class="srch"><span data-i="search"></span>Buscar socio</div>
+ <span class="btn p"><span data-i="cam"></span>Registrar medidas</span>
+ <span class="av">LF</span>
+</header>
+
+<div class="wrap">
+ <section class="left">
+  <div class="macro" id="macro">
+   <div class="mh"><h1>Tu macrociclo</h1><span>Lo arma tu filosofía: hipertrofia con progresión lineal, 4 días por semana</span>
+    <div class="sw"><i class="on">Entrenamiento</i><i>Nutrición</i></div></div>
+   <div class="grid">
+    <div class="phase a">Adaptación</div><div class="phase b">Fuerza e hipertrofia</div><div class="phase c">Definición y cierre</div>
+    <div class="ylab"><b><i></i>Series por semana</b><b><i class="l"></i>Intensidad, % 1RM</b><span>Lo planeado, igual para todos tus socios</span></div>
+    <div class="chart"><svg id="ch" viewBox="0 0 1200 132" preserveAspectRatio="none"></svg></div>
+    <div class="rlab"><span>Asistencia del grupo<b>81%</b></span><span>Semana 5, en curso<b>14 de 38</b></span></div>
+   </div>
+   <div class="grid" id="wkn"></div>
+   <div class="now" id="now"></div>
+  </div>
+
+  <div class="lanes">
+   <div class="lh"><h2>Tus socios en el macrociclo</h2><small>cada barra: sesiones hechas contra su meta</small>
+    <div class="r"><span class="chip on">Necesitan atención <b>4</b></span><span class="chip">Todos <b>10</b></span><span class="chip">Objetivo<span data-i="down"></span></span></div></div>
+   <div id="lanes"></div><div id="colhoy" style="position:absolute;top:53px;bottom:37px;background:rgba(196,227,107,.16);box-shadow:inset 1px 0 0 rgba(120,160,40,.35),inset -1px 0 0 rgba(120,160,40,.35);pointer-events:none"></div>
+   <div class="lf"><span><i style="background:var(--f1)"></i>Adaptación</span><span><i style="background:var(--f2)"></i>Fuerza e hipertrofia</span><span><i style="background:var(--f3)"></i>Definición</span><span><i style="background:repeating-linear-gradient(135deg,var(--red-bg) 0 3px,#fff 3px 6px);box-shadow:inset 0 0 0 1px rgba(192,50,43,.45)"></i>No entrenó</span><span class="ex">Altura de la barra = sesiones hechas / meta · Datos de ejemplo</span></div>
+  </div>
+ </section>
+
+ <aside class="right">
+  <div class="q">
+   <div class="qh"><h2>Para hoy</h2><small>4 pendientes · 1 logro</small></div>
+   <div class="qi r on"><span class="ic"><span data-i="alert"></span></span><b>Jorge López reportó dolor</b><p>Rodilla derecha en sentadilla búlgara, martes. No ha vuelto.</p><div class="acts"><span class="btn">Cambiar ejercicio</span><span class="btn">Escribirle</span></div></div>
+   <div class="qi r"><span class="ic"><span data-i="clock"></span></span><b>Daniel no ha empezado</b><p>Se inscribió hace 4 semanas. Le falta la medición inicial.</p><div class="acts"><span class="btn">Escribirle</span><span class="btn">Capturar medición</span></div></div>
+   <div class="qi a"><span class="ic"><span data-i="flat"></span></span><b>Emilio Herrera se estancó</b><p>Press de banca en 70 kg desde la semana 2.</p><div class="acts"><span class="btn">Ajustar progresión</span></div></div>
+   <div class="qi b"><span class="ic"><span data-i="ruler"></span></span><b>Evaluación media la próxima semana</b><p>10 socios. Agenda la foto de la hoja InBody de cada uno.</p><div class="acts"><span class="btn">Ver agenda</span></div></div>
+   <div class="qi g"><span class="ic"><span data-i="flat"></span></span><b>Sofía Ortega subió su sentadilla</b><p>85 kg por 5, su mejor marca del reto.</p><div class="acts"><span class="btn">Felicitarla</span></div></div>
+  </div>
+  <div class="fp"><b><span data-i="dna"></span>Tus filosofías</b><p>De aquí salen las rutinas y los planes de alimentación de tus socios.</p>
+   <div class="row"><div>Entrenamiento<strong>Lista</strong></div><div class="pd">Nutrición<strong>Pendiente</strong></div></div></div>
+ </aside>
+</div>
+
+<script>
+const I={search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',down:'<path d="m7 10 5 5 5-5"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',flat:'<path d="M3 17l5-5 4 4 9-9"/><path d="M15 7h6v6"/>',ruler:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 7v4M11 7v3M15 7v4M19 7v3"/>',dna:'<path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12M8 7h8M8 17h8"/>'};
+// Plan de la filosofía (ejemplo): series por semana y % 1RM
+const vol=[10,12,14,12,16,18,20,14,16,16,14,8], ints=[55,58,60,58,65,68,72,65,70,72,75,60];
+const W=1200,H=132,cw=W/12;
+let svg='';
+for(let k=0;k<12;k++){const h=vol[k]/22*(H-10);const col=k<4?'rgba(143,176,79,.75)':k<8?'rgba(110,180,220,.7)':'rgba(214,160,70,.8)';
+ svg+=`<rect x="${k*cw+cw*.22}" y="${H-h}" width="${cw*.56}" height="${h}" rx="4" fill="${col}" ${k===4?'':''}/>`;
+ svg+=`<text x="${k*cw+cw/2}" y="${H-h-6}" fill="#CFE2EC" font-size="11" text-anchor="middle" font-family="Hanken Grotesk">${vol[k]}</text>`;}
+const pts=ints.map((v,k)=>[k*cw+cw/2,H-(v-40)/45*(H-20)]);
+svg+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+pts.forEach((p,k)=>svg+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${k===4?'#C4E36B':'#fff'}"/>`);
+[0,6,12].forEach(w=>{const x=w===0?2:w===12?W-2:w*cw;svg+=`<path d="M${x-6} ${H+2} L${x} ${H-8} L${x+6} ${H+2}Z" fill="#F0B34A"/>`;});
+document.getElementById('ch').innerHTML=svg;
+document.getElementById('wkn').innerHTML='<span class="wkn" style="grid-column:1;text-align:left;color:#9EC0D1">Semana</span>'+Array.from({length:12},(_,k)=>`<span class="wkn ${k===4?'cur':''}" style="grid-column:${k+2}">${k===4?'Hoy · 5':k+1}</span>`).join('');
+// Socios (ejemplo): sesiones por semana y meta
+const S=[
+ ['Jorge López','Bajar % de grasa',4,[4,4,3,4,1],['Dolor','r'],1],
+ ['Daniel','Masa muscular',4,[0,0,0,0,0],['Sin inicio','r']],
+ ['Mariana Ruiz','Bajar % de grasa',5,[5,4,3,1,0],['8 días sin venir','r']],
+ ['Emilio Herrera','Masa muscular',4,[4,4,4,4,2],['Estancado','a']],
+ ['Ricardo Méndez','Recomposición',4,[4,3,4,3,2],['2 de 4','a']],
+ ['Sofía Ortega','Masa muscular',5,[5,5,5,5,3],['Al corriente','g']],
+ ['Andrea Silva','Recomposición',3,[3,3,3,3,2],['Al corriente','g']],
+ ['Paola García','Bajar % de grasa',3,[3,3,2,3,1],['Al corriente','g']],
+ ['Lucía Torres','Recomposición',3,[3,3,3,3,1],['Al corriente','g']],
+];
+document.getElementById('lanes').innerHTML=S.map(([n,o,m,s,st,sel])=>`<div class="ln ${sel?'sel':''}"><div class="who"><b>${n}</b><small>${o} · ${m} por semana</small></div>${Array.from({length:12},(_,k)=>{const ph=k<4?'f1':k<8?'f2':'f3';if(k>4)return `<div class="c fut"><i></i></div>`;const v=s[k];if(v===0&&k<4)return `<div class="c miss"><i></i></div>`;const h=Math.max(3,Math.min(1,v/m)*22);return `<div class="c bg ${ph} ${k===4?'cur':''}"><i style="height:${h}px"></i></div>`;}).join('')}<div class="st"><span class="${st[1]}">${st[0]}</span></div></div>`).join('');
+document.querySelectorAll('[data-i]').forEach(e=>{e.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[e.dataset.i]||''}</svg>`;});
+// línea de "hoy" alineada con la semana 5
+requestAnimationFrame(()=>{const m=document.getElementById('macro').getBoundingClientRect();const c=document.querySelector('#wkn .wkn.cur').getBoundingClientRect();document.getElementById('now').style.left=(c.left+c.width/2-m.left-1)+'px';const L=document.querySelector('.lanes').getBoundingClientRect(),h=document.getElementById('colhoy');h.style.left=(c.left-L.left)+'px';h.style.width=c.width+'px';});
+</script>
+</body></html>
