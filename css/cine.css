@@ -1829,6 +1829,13 @@ html[data-theme="dark"] #s-panel .staff-topbar{background:rgba(10,14,19,.96);}
 .fx-tabs .tb{position:static!important;top:auto!important;z-index:auto!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
 /* Ficha del socio: resumen de mediciones oficiales (js/67-mediciones-oficiales.js) */
 .ofi-fx{margin-bottom:18px;}
+.fx-grid>.ofi-fx{margin-bottom:0;}
+/* Sin mediciones: el aviso y el botón en una fila, como las filas de la evaluación inicial */
+.ofi-vacio{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;}
+.ofi-vacio .ofi-mu{flex:1 1 280px;margin:0;font-size:14px;color:var(--tx);}
+.ofi-vacio .ofi-fx-b{flex:none;min-height:44px;margin:0;padding:0 18px;border-radius:99px;background:var(--cine-deep);color:#fff;border:0;font:700 13.5px/1 var(--fb);}
+html[data-theme="dark"] .ofi-vacio .ofi-fx-b{background:var(--cine-acc);color:#0A0E13;}
+@media(max-width:520px){ .ofi-vacio .ofi-fx-b{flex:1 1 100%;} }
 .ofi-fx-t{width:100%;border-collapse:collapse;font-size:var(--fs-sm,13.5px);}
 .ofi-fx-t th,.ofi-fx-t td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--b);white-space:nowrap;}
 .ofi-fx-t tr:first-child th{font-weight:700;color:var(--mu);font-size:12px;}
