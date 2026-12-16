@@ -1,3 +1,34 @@
+# Cambios — El plan de nutrición usa todas las mediciones oficiales
+- **Motor automático (js/03, `nutMedicion` + `NUT_MED`):** toma la última medición oficial (Inicial, Intermedia o Final) y la compara con la anterior.
+  - **Peso:** el de la medición si es igual o más reciente que su último pesaje.
+  - **% de grasa:** InBody → cintura oficial (RFM) → cintura de la ficha → 4 pliegues (Faulkner, PENDIENTE de verificar; subestima en no deportistas). Con él se fija el peso de referencia para proteína y grasa.
+  - **Gasto basal:** Cunningham solo con la masa libre de grasa del InBody (las estimaciones no mueven el basal).
+  - **Grasa visceral ≥ 10, cintura-cadera alta (0.90 H / 0.85 M) o cintura alta (102 / 88 cm):** para aumento muscular se aplica recomposición en vez de superávit; en los demás objetivos, recomendaciones de azúcar, alcohol, fritos y fibra.
+  - **MME ≥ 47 % del peso (H) o 40 % (M):** se considera musculoso y el superávit es de 5 % (PENDIENTE: regla de diseño).
+  - **Somatotipo:** suma puntos al superávit para ganar músculo (ecto +5, ecto-meso +2, meso 0, endo-meso −3, endo −5; regla de diseño).
+  - **Cambio entre mediciones:** si al ganar músculo subió ≥ 1.5 kg de grasa y < 0.5 kg de MME, el superávit baja a 5 %. Si al perder grasa bajó ≥ 1 kg de MME, el déficit se suaviza a 15 % y la proteína sube a 2.4 g/kg.
+  - Todas las cifras son constantes configurables en `NUT_MED`.
+- **Filosofía del nutriólogo (js/70):** respeta los mismos ajustes por mediciones.
+- **Plan manual del nutriólogo, paso 1 (js/70):** tarjeta **Composición corporal** con todas las medidas, el cambio desde la medición anterior y qué mueve cada una en el cálculo. Avisos nuevos: superávit con grasa visceral o cintura alta, proteína baja por kg de masa libre de grasa en déficit, pérdida de músculo y superávit alto.
+- **Ficha del staff (js/26):** paso **0 · Mediciones oficiales** en el desglose del cálculo.
+- Service worker: `retofit-cca-v107`.
+
+---
+
+# Cambios — Foto de la hoja InBody en las mediciones oficiales
+- **Ficha del socio → Mediciones oficiales (js/67):** en el bloque **InBody** de cada medición (Inicial, Intermedia, Final) hay dos botones nuevos: **Tomar foto de la hoja** y **Subir de la galería**. La app lee la hoja en el celular (el mismo lector de "Registrar medidas", js/68), llena los datos que encontró, los marca en verde y no guarda nada hasta que el staff toca Guardar. Antes la foto solo estaba en el botón "Registrar medidas" de la lista del staff.
+  - Si la hoja trae un nombre que no se parece al del socio, avisa para confirmar.
+- **Lector de la hoja más preciso (js/68, `ocrLeerHoja`):**
+  - Ya no se pierde un dato cuando el lector no ve el paréntesis de cierre del rango normal (ej. `34.9 ( 33.1~40.5`): ahora quita solo unidades y rangos.
+  - Un peso como `69.0` ya cuenta como dato con decimales (antes se descartaba por ser entero).
+  - % de grasa: busca también en la línea siguiente.
+  - Grasa visceral: toma el número que sigue a "Nivel" bajo el título (antes podía tomar otro número).
+  - Puntuación InBody: reconoce el formato "72 / 100 Puntos" partido en dos líneas.
+  - Con una foto real de una hoja InBody: antes leía 3 de 8 datos (uno mal); ahora 7 de 8 correctos. La masa muscular esquelética de esa foto no se leyó y se escribe a mano.
+- Service worker: `retofit-cca-v106`.
+
+---
+
 # Cambios — Clases grupales editables desde Conocimiento
 - **Dirección → Conocimiento → Clases grupales del club (js/23):** el director puede **agregar** clases nuevas (nombre, tipo, impacto articular, nivel, músculos que trabaja y de qué trata), **editar** cualquiera (también las de base; botón **Original** para regresarla) y **ocultar/quitar** las que ya no se dan. Se guardan en `/config/kb/clases` y se mezclan con el catálogo base (`kbAplicarClases`).
   - Ocultar no borra: la clase sale del cuestionario, pero los socios que ya la tienen en su plan la conservan (también si se le cambió el nombre: se guardan los nombres anteriores en `aka`).

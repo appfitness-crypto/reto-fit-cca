@@ -67,7 +67,8 @@ function ocrPreparar(file){
 
 // ═════════════ Leer los datos de la hoja InBody ═════════════
 function ocrNum(t){ const m=String(t||'').replace(/(\d),(\d)/g,'$1.$2').match(/-?\d+(?:\.\d+)?/); return m?parseFloat(m[0]):null; }
-function ocrSinRangos(t){ return String(t||'').replace(/\([^)]*\)?/g,' '); }
+// Quita unidades "(L)" "(kg)" y rangos normales "33.1~40.5" (el lector a veces pierde los paréntesis de cierre)
+function ocrSinRangos(t){ return String(t||'').replace(/(\d),(\d)/g,'$1.$2').replace(/\(\s*(?:l|kg|%|kcal)\s*\)?/gi,' ').replace(/\d+(?:\.\d+)?\s*[~\-–]\s*\d+(?:\.\d+)?/g,' ').replace(/[()]/g,' '); }
 function ocrNorm(t){ return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
 function ocrLeerHoja(texto){
   const L=String(texto||'').split(/\n+/).map(x=>x.trim()).filter(Boolean), N=L.map(ocrNorm);
@@ -77,8 +78,9 @@ function ocrLeerHoja(texto){
       const m=N[i].match(re); if(!m) continue;
       for(let j=0;j<lineas && i+j<L.length;j++){
         let resto=j===0?L[i].slice(m.index+m[0].length):L[i+j];
-        resto=ocrSinRangos(resto).replace(/(\d),(\d)/g,'$1.$2');
-        const ns=(resto.match(/\d+(?:\.\d+)?/g)||[]).map(parseFloat).filter(v=>(!dec||v%1!==0) && (!rango||(v>=rango[0]&&v<=rango[1])));
+        resto=ocrSinRangos(resto);
+        // "dec": el dato de la hoja lleva punto decimal (69.0 cuenta aunque sea entero)
+        const ns=(resto.match(/\d+(?:\.\d+)?/g)||[]).filter(x=>!dec||x.includes('.')).map(parseFloat).filter(v=>!rango||(v>=rango[0]&&v<=rango[1]));
         if(ns.length) return ns[0];
       }
     }
@@ -89,10 +91,11 @@ function ocrLeerHoja(texto){
   C.mg=valorTras(/masa\s*grasa\s*corporal|grasa\s*corporal/,{dec:true,rango:[2,90]});
   C.peso=valorTras(/suma\s*de\s*lo\s*anterior[^0-9]*peso|\bpeso\b/,{dec:true,rango:[25,250]});
   C.mme=valorTras(/\bmme\b|musculo\s*esquel/,{dec:true,rango:[8,70]});
-  C.pgc=valorTras(/\bpgc\b|porcentaje\s*de\s*grasa/,{dec:true,rango:[3,70]});
-  C.visc=valorTras(/grasa\s*visceral/,{rango:[1,30],lineas:3});
+  C.pgc=valorTras(/\bpgc\b|porcentaje\s*de\s*grasa/,{dec:true,rango:[3,70],lineas:2});
+  const vm=N.join('\n').match(/grasa\s*visceral[\s\S]{0,160}?nivel\s*[:.]?\s*(\d{1,2})\b/);   // "Nivel 9" bajo el título
+  C.visc=vm && +vm[1]>=1 && +vm[1]<=30 ? +vm[1] : valorTras(/grasa\s*visceral/,{rango:[1,30],lineas:3});
   C.rcc=valorTras(/ratio\s*cintura|cintura\s*-?\s*cadera/,{dec:true,rango:[0.5,1.4],lineas:4});
-  const sc=String(texto).match(/(\d{2,3})\s*\/\s*100/) || String(texto).match(/\b(\d{2})\s+100\b/); if(sc && +sc[1]<=100 && +sc[1]>=20) C.score=+sc[1];
+  const sc=String(texto).match(/(\d{2,3})\s*\/\s*100/) || String(texto).match(/\b(\d{2})\s*\n?\s*1\s?0\s?0\s*pu/i) || String(texto).match(/\b(\d{2})\s+100\b/); if(sc && +sc[1]<=100 && +sc[1]>=20) C.score=+sc[1];
   // Verificaciones: el % de grasa debe cuadrar con masa grasa ÷ peso
   if(C.mg && C.peso){ const calc=Math.round(C.mg/C.peso*1000)/10; if(!C.pgc || Math.abs(C.pgc-calc)>2) C.pgc=calc; }
   if(C.mme && C.peso && C.mme>C.peso*0.7) delete C.mme;

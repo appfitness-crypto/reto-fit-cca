@@ -72,10 +72,36 @@ function pnId(){ return Date.now().toString(36)+Math.random().toString(36).slice
 // ═════════════ Cálculo ═════════════
 // Datos para el dietocálculo: InBody (si hay) o la ficha
 function pnDatos(s){
-  const ib=typeof nutInbody==='function'?nutInbody(s):null;
-  const peso=ib&&ib.peso?ib.peso:(+pesoActual(s)||0);
-  return {peso:pnR1(peso), est:+s.estatura||0, edad:+s.edad||0, sexo:pnMujer(s)?'m':pnHombre(s)?'h':'', mlg:ib?ib.mlg:0,
-    fuente:ib?'InBody del '+ib.fecha:'ficha del socio'};
+  const md=typeof nutMedicion==='function'?nutMedicion(s):null;
+  const peso=md&&md.peso?md.peso:(+pesoActual(s)||0);
+  return {peso:pnR1(peso), est:+s.estatura||0, edad:+s.edad||0, sexo:pnMujer(s)?'m':pnHombre(s)?'h':'', mlg:md&&md.mlg?md.mlg:0,
+    fuente:md?'medición '+((typeof OFI_TOMAS!=='undefined'&&OFI_TOMAS[md.toma])||'oficial').toLowerCase()+(md.fecha?' del '+fmtFecha(md.fecha):''):'ficha del socio'};
+}
+// Tarjeta del paso 1: todas las mediciones oficiales y qué cambian en el plan
+function pnMedHTML(s,base,M){
+  const md=base&&base.med;
+  if(!md) return `<section class="pn-card"><h3>Composición corporal</h3><p class="pn-nota">Sin mediciones oficiales todavía. Captúralas en la ficha → Mediciones oficiales (InBody, pliegues, perímetros y somatotipo) y el plan las usará solo.</p></section>`;
+  const v=(x,u)=>x!=null&&x!==''?esc(String(x))+(u?' '+u:''):'—', sg=x=>x==null?'—':(x>0?'+':'')+x;
+  const filas=[['Peso',v(md.peso,'kg')],['% de grasa',md.pgc!=null?v(md.pgc,'%')+' <small>InBody</small>':base.grasaPct!=null?v(base.grasaPct,'%')+' <small>'+esc(base.grasaFuente)+'</small>':'—'],['Masa libre de grasa',v(md.mlg,'kg')],
+    ['Masa muscular esquelética',v(md.mme,'kg')+(md.mmePct?' <small>'+Math.round(md.mmePct*100)+' % del peso</small>':'')],['Grasa visceral',v(md.visc)],['Cintura-cadera',v(md.rcc)],
+    ['Cintura / cadera',v(md.cint,'cm')+' / '+v(md.cad,'cm')],['Brazo contraído',v(md.brazo,'cm')],['Suma de 4 pliegues',v(md.sumaPl,'mm')+(md.pgcPl?' <small>≈ '+md.pgcPl+' % (Faulkner)</small>':'')],
+    ['Somatotipo',md.somato?esc((OFI_SOMATO[md.somato])||md.somato):'—']];
+  const P=md.prog, mlgK=md.mlg&&M?pnR1(M.prot/md.mlg):null;
+  const usa=[];
+  if(md.mlg) usa.push('Gasto basal con Cunningham ('+pnNum(500+22*md.mlg)+' kcal) con su masa libre de grasa del InBody.');
+  else usa.push('Sin InBody el gasto basal sigue con Mifflin-St Jeor: los pliegues y la cintura son estimaciones.');
+  if(base.grasaPct!=null) usa.push('Proteína y grasa sobre '+base.pesoRef+' kg de referencia (por su '+base.grasaPct+' % de grasa'+(base.grasaFuente?', '+esc(base.grasaFuente):'')+').');
+  if(md.riesgo.length) usa.push('Riesgo: '+md.riesgo.join(', ')+(s.objetivo==='GANAR MÚSCULO'?' → recomposición en vez de superávit.':' → recomendaciones de azúcar, alcohol, fritos y fibra.'));
+  if(base.medAjuste&&base.medAjuste.pts) usa.push('Somatotipo: '+(base.medAjuste.pts>0?'+':'')+base.medAjuste.pts+' puntos al superávit para ganar músculo.');
+  if(base.medAjuste&&base.medAjuste.subeGrasa) usa.push('Subió más grasa que músculo: superávit máximo de 5 %.');
+  if(base.medAjuste&&base.medAjuste.pierdeMme) usa.push('Bajó su masa muscular: déficit de 15 % y proteína de 2.4 g/kg.');
+  return `<section class="pn-card">
+    <h3>Composición corporal <small>Medición ${esc(((OFI_TOMAS&&OFI_TOMAS[md.toma])||'').toLowerCase())}${md.fecha?' · '+esc(fmtFecha(md.fecha)):''}</small></h3>
+    <dl class="pn-med">${filas.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+    ${P?`<p class="pn-nota">Desde la medición ${esc(((OFI_TOMAS&&OFI_TOMAS[P.desde])||'').toLowerCase())}: peso ${sg(P.dPeso)} kg · masa muscular ${sg(P.dMme)} kg · masa grasa ${sg(P.dMg)} kg${P.dCint!=null?' · cintura '+sg(P.dCint)+' cm':''}.</p>`:''}
+    ${usa.length?`<h4 class="pn-med-h">Qué cambia en el cálculo</h4><ul class="pn-med-u">${usa.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+    ${mlgK?`<p class="pn-nota">La proteína de este plan es ${mlgK} g por kg de masa libre de grasa.</p>`:''}
+  </section>`;
 }
 function pnTabla(t,edad,peso){ let f=t[0]; t.forEach(r=>{ if(edad>=r[0]) f=r; }); return f[1]*peso+f[2]; }
 // Gasto basal con la fórmula elegida. Devuelve null si faltan datos para esa fórmula.
@@ -118,6 +144,14 @@ function pnAvisos(s,M){
   if(P>3.1) a.push('Proteína muy alta ('+pnR1(P)+' g/kg). Revisa función renal si se mantiene así.');
   if(G<0.5||gPct<15) a.push('Grasa baja ('+pnR1(G)+' g/kg, '+Math.round(gPct)+' % de las kcal). La guía pide al menos 0.5 g/kg y 15 a 20 %.');
   if(M.kcal-M.prot*4-M.grasas*9<0) a.push('Proteína y grasa ya pasan de las calorías: no queda lugar para carbohidratos.');
+  // Con las mediciones oficiales
+  const md=typeof nutMedicion==='function'?nutMedicion(s):null;
+  if(md){
+    if(md.riesgo.length && M.get && M.kcal>M.get*1.02) a.push('Tiene '+md.riesgo.join(' y ')+': un superávit suma grasa. Considera recomposición o déficit.');
+    if(md.mlg && M.get && M.kcal<M.get && M.prot/md.mlg<2.3) a.push('En déficit, la guía sugiere 2.3 a 3.1 g de proteína por kg de masa libre de grasa; este plan da '+pnR1(M.prot/md.mlg)+'.');
+    if(md.prog && md.prog.dMme!=null && md.prog.dMme<=-NUT_MED.prog.pierdeMmeKg) a.push('Bajó '+Math.abs(md.prog.dMme)+' kg de masa muscular desde la medición anterior: revisa déficit y proteína.');
+    if(md.prog && md.prog.dMg!=null && md.prog.dMme!=null && md.prog.dMg>=NUT_MED.prog.grasaKg && md.prog.dMme<NUT_MED.prog.mmeKg && M.get && M.kcal>M.get*1.05) a.push('Subió '+md.prog.dMg+' kg de grasa y '+md.prog.dMme+' kg de músculo: el superávit parece alto.');
+  }
   return a;
 }
 // Aporte de un conjunto de equivalentes {GRUPO: n}
@@ -295,13 +329,20 @@ function pnFiloDe(s){
       let bmr=b.bmr, metodo=b.bmrMetodo;
       if(F.formula!=='auto'){ const g=pnGEB(F.formula,d,b); if(g){ bmr=Math.round(g); metodo=(PN_FORMULAS.find(x=>x[0]===F.formula)||[,''])[1]; } }
       const tdee=Math.round(bmr*b.factor*(b.tdee/(b.tdeeEst||b.tdee)));   // conserva la recalibración con el peso
-      const aj=+(F.ajuste[obj]??PN_FILO_DEF.ajuste[obj]??0);
-      let kcal=Math.round(tdee*(1+aj/100)), ajusteTxt=(aj>0?'Superávit':aj<0?'Déficit':'Mantenimiento')+' ('+(aj>0?'+':'')+aj+'% del gasto total, filosofía de '+F.autor+')';
+      // Las mediciones oficiales también mueven el ajuste de la filosofía (reglas NUT_MED de js/03)
+      const MA=b.medAjuste||{};
+      let aj=+(F.ajuste[obj]??PN_FILO_DEF.ajuste[obj]??0), porMed='';
+      if(obj==='GANAR MÚSCULO' && aj>0){
+        if(MA.subeGrasa){ aj=Math.min(aj,5); porMed='subió más grasa que músculo'; }
+        else if(MA.pts){ aj=Math.max(3,Math.min(20,aj+MA.pts)); porMed=(MA.pts>0?'+':'')+MA.pts+' por somatotipo'; }
+      }
+      if(obj==='PERDER PESO' && MA.pierdeMme && aj<-15){ aj=-15; porMed='bajó su masa muscular'; }
+      let kcal=Math.round(tdee*(1+aj/100)), ajusteTxt=(aj>0?'Superávit':aj<0?'Déficit':'Mantenimiento')+' ('+(aj>0?'+':'')+aj+'% del gasto total, filosofía de '+F.autor+(porMed?'; '+porMed:'')+')';
       const edad=+s.edad||0, menor=edad>0&&edad<18;
       if(aj<0&&kcal<bmr) kcal=bmr;
       if(menor&&kcal<tdee){ kcal=tdee; ajusteTxt='Mantenimiento (menor de edad, sin déficit)'; }
       const piso=Math.min(tdee,pnMujer(s)?1200:pnHombre(s)?1500:1350); if(kcal<piso) kcal=piso;
-      const pRef=b.pesoRef||b.pesoBase, protKg=+(F.protKg[obj]??b.protKg);
+      const pRef=b.pesoRef||b.pesoBase, protKg=Math.max(+(F.protKg[obj]??b.protKg), MA.pierdeMme&&obj==='PERDER PESO'?2.4:0);
       const prot=Math.round(protKg*pRef), grasas=Math.round(Math.max(0.6*pRef,kcal*F.grasaPct/100/9));
       const carbs=Math.max(0,Math.round((kcal-prot*4-grasas*9)/4));
       return Object.assign({},b,{bmr, bmrMetodo:metodo, tdee, tdeeRango:[Math.round(tdee*0.9),Math.round(tdee*1.1)], kcal, prot, protKg, grasas, carbs,
@@ -523,8 +564,9 @@ function pnPaso1(s,M){
         <label><span>Sexo</span><select class="ti" onchange="pnDato('sexo',this.value)"><option value="m" ${d.sexo==='m'?'selected':''}>Femenino</option><option value="h" ${d.sexo==='h'?'selected':''}>Masculino</option><option value="" ${!d.sexo?'selected':''}>Sin dato</option></select></label>
         <label><span>Masa libre de grasa</span><div class="pn-in"><input inputmode="decimal" value="${d.mlg||''}" placeholder="InBody" onchange="pnDato('mlg',this.value)"><span>kg</span></div></label>
       </div>
-      <p class="pn-nota">Estos datos solo se usan para este cálculo; no cambian la ficha del socio.${d.mlg?'':' Con una medición InBody se habilitan Cunningham y Katch-McArdle.'}</p>
+      <p class="pn-nota">Estos datos solo se usan para este cálculo; no cambian la ficha del socio.${d.mlg?'':' Con una medición InBody o los 4 pliegues se habilitan Cunningham y Katch-McArdle.'}</p>
     </section>
+    ${pnMedHTML(s,base,M)}
     <section class="pn-card">
       <h3>Cálculo de necesidades energéticas</h3>
       <div class="pn-calc">

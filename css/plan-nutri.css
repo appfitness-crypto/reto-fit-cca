@@ -305,3 +305,12 @@ html[data-theme="dark"] .am-chk.on .am-box{color:#0A0E13;}
 .am-nota{font-size:var(--fs-2xs)!important;color:var(--mu)!important;}
 .am-usar{display:inline-flex;width:auto;min-height:44px;margin:4px 0 0;}
 .am-li small{display:block;}
+/* Composición corporal (mediciones oficiales) en el paso 1 */
+.pn-med{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 14px;margin:0;}
+.pn-med div{min-width:0;}
+.pn-med dt{font-size:12px;font-weight:700;color:var(--mu);}
+.pn-med dd{margin:2px 0 0;font-weight:800;color:var(--tx);font-variant-numeric:tabular-nums;}
+.pn-med dd small{font-weight:600;color:var(--mu);}
+.pn-med-h{margin:12px 0 4px;font:800 13px/1.2 var(--fb);color:var(--tx);}
+.pn-med-u{margin:0;padding-left:18px;font-size:13px;line-height:1.45;color:var(--tx);}
+.pn-med-u li{margin-bottom:3px;}
