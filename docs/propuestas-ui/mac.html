@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ac:#13906B;--ac2:#0E6E52;--tx:#1D1D1F;--mu:#6E6E73;--li:rgba(0,0,0,.08);--red:#FF3B30;--or:#FF9500;--gr:#34C759}
+body{width:1440px;height:900px;font-family:Inter,-apple-system,system-ui,sans-serif;color:var(--tx);font-size:13px;letter-spacing:-.005em;
+background:radial-gradient(1200px 700px at 15% 10%,#3E7C6A 0,transparent 60%),radial-gradient(900px 700px at 90% 90%,#2B4F7A 0,transparent 60%),linear-gradient(135deg,#21363A,#162330);display:grid;place-items:center;overflow:hidden}
+[data-i]{display:inline-grid;place-items:center;width:16px;height:16px}[data-i] svg{width:100%;height:100%}
+.win{width:1360px;height:830px;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:232px 300px 1fr;background:#fff;box-shadow:0 40px 90px rgba(0,0,0,.45),0 0 0 .5px rgba(0,0,0,.4),inset 0 0 0 .5px rgba(255,255,255,.4)}
+/* sidebar */
+.sb{background:rgba(236,240,240,.86);backdrop-filter:blur(40px);padding:14px 10px;display:flex;flex-direction:column;gap:2px;border-right:.5px solid var(--li);position:relative}
+.sb::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(220,236,230,.7),rgba(232,236,242,.6));z-index:-1}
+.tl{display:flex;gap:8px;padding:2px 6px 18px}.tl i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.15)}
+.tl i:nth-child(1){background:#FF5F57}.tl i:nth-child(2){background:#FEBC2E}.tl i:nth-child(3){background:#28C840}
+.me{display:flex;align-items:center;gap:10px;padding:8px 8px 14px}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#1FB57E,#11507E);display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.35)}
+.me b{display:block;font-size:13px;font-weight:650}.me small{color:var(--mu);font-size:11.5px}
+.sec{font-size:11px;font-weight:600;color:#8A8A8E;padding:14px 10px 5px}
+.it{display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:7px;font-size:13px;color:#2C2C2E}
+.it [data-i]{color:var(--ac);width:17px;height:17px}
+.it.on{background:rgba(0,0,0,.075);font-weight:550}
+.it .n{margin-left:auto;font-size:11.5px;color:var(--mu);font-variant-numeric:tabular-nums}
+.it .n.r{background:var(--red);color:#fff;border-radius:99px;padding:1px 7px;font-weight:600}
+.pr{margin:auto 4px 2px;padding:12px;border-radius:12px;background:rgba(255,255,255,.65);box-shadow:0 0 0 .5px rgba(0,0,0,.06)}
+.pr b{font-size:12.5px;display:flex;align-items:center;gap:6px}.pr b [data-i]{color:var(--ac)}
+.pr p{font-size:11.5px;color:var(--mu);margin:4px 0 9px;line-height:1.35}
+.bar{height:5px;border-radius:9px;background:rgba(0,0,0,.08);overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:9px}
+/* list */
+.ls{background:#FBFBFC;border-right:.5px solid var(--li);display:flex;flex-direction:column}
+.lh{padding:16px 14px 10px;border-bottom:.5px solid var(--li)}
+.lh h2{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}.lh h2 span{color:var(--mu);font-weight:500;font-size:14px}
+.lh h2 .ib{margin-left:auto;color:var(--mu)}
+.srch{margin-top:10px;display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border-radius:7px;background:rgba(0,0,0,.055);color:#8A8A8E;font-size:13px}
+.seg{margin-top:10px;display:grid;grid-template-columns:repeat(3,1fr);padding:2px;border-radius:8px;background:rgba(0,0,0,.06)}
+.seg span{text-align:center;padding:4px 0;font-size:12px;border-radius:6px;color:#3A3A3C}
+.seg .on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.05);font-weight:600}
+.seg b{font-weight:700;margin-left:3px}.seg .rd b{color:var(--red)}.seg .og b{color:var(--or)}
+.row{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;padding:9px 14px;margin:2px 6px;border-radius:9px}
+.row.on{background:var(--ac);color:#fff}.row.on small,.row.on .t{color:rgba(255,255,255,.82)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:13px;color:#fff;position:relative}
+.av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:var(--d,var(--red));box-shadow:0 0 0 2px #FBFBFC}
+.row.on .av::after{box-shadow:0 0 0 2px var(--ac)}
+.row b{font-size:13px;font-weight:600;display:block}.row small{font-size:11.5px;color:var(--mu)}
+.row .t{font-size:11px;color:#8A8A8E;align-self:start;margin-top:2px}
+/* detail */
+.dt{display:flex;flex-direction:column;background:#fff;min-width:0}
+.tb{height:52px;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:.5px solid var(--li);background:rgba(255,255,255,.85)}
+.tb .seg2{display:flex;padding:2px;border-radius:8px;background:rgba(0,0,0,.06);margin:0 auto}
+.tb .seg2>span{display:flex;align-items:center;gap:6px;padding:4px 14px;border-radius:6px;font-size:12.5px;color:#3A3A3C}
+.tb .seg2>span [data-i]{width:14px;height:14px}
+.tb .seg2>.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.tbtn{width:30px;height:28px;border-radius:7px;display:grid;place-items:center;color:#5A5A5F}
+.tbtn:hover{background:rgba(0,0,0,.05)}
+.pill{height:28px;padding:0 12px;border-radius:7px;background:var(--ac);color:#fff;font-weight:600;font-size:12.5px;display:flex;align-items:center;gap:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 1px 2px rgba(0,0,0,.2)}
+.sc{padding:22px 26px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-content:start}
+.hero{grid-column:1/-1;display:flex;align-items:center;gap:16px}
+.hero .av{width:60px;height:60px;font-size:22px}
+.hero .av::after{width:14px;height:14px;box-shadow:0 0 0 3px #fff}
+.hero h1{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.tags{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}.tags span{font-size:11.5px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.05);color:#3A3A3C}
+.tags .st{background:rgba(52,199,89,.14);color:#1E7A39;font-weight:600}
+.hero .who{margin-left:auto;text-align:right;color:var(--mu);font-size:12px}.hero .who b{display:block;color:var(--tx);font-size:13px;font-weight:600}
+.card{border-radius:14px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.09),0 2px 8px rgba(0,0,0,.04);padding:16px}
+.card h3{font-size:13px;font-weight:650;display:flex;align-items:center;gap:7px}.card h3 [data-i]{color:var(--ac)}
+.card h3 .r{margin-left:auto;font-size:11.5px;color:var(--mu);font-weight:500}
+.kpi{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:10px;font-variant-numeric:tabular-nums}.kpi small{font-size:13px;color:var(--mu);font-weight:500;margin-left:4px}
+.sub{font-size:12px;color:var(--mu);margin-top:2px}
+.span2{grid-column:span 2}
+.meds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.med{border-radius:11px;padding:12px;background:#F5F6F7;position:relative}
+.med b{font-size:12.5px;display:block}.med small{font-size:11.5px;color:var(--mu)}
+.med.now{background:linear-gradient(160deg,rgba(19,144,107,.12),rgba(19,144,107,.04));box-shadow:inset 0 0 0 1px rgba(19,144,107,.35)}
+.med .dot{position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%;background:#C7C7CC}.med.now .dot{background:var(--ac);box-shadow:0 0 0 4px rgba(19,144,107,.18)}
+.cta{display:flex;gap:8px;margin-top:14px}
+.btn{white-space:nowrap;height:30px;padding:0 13px;border-radius:8px;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.08)}
+.btn.p{background:var(--ac);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 1px 2px rgba(0,0,0,.2)}
+.btn [data-i]{width:15px;height:15px}
+.ring{width:92px;height:92px;margin:6px auto 0;position:relative}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:700}
+.chk{margin-top:12px;display:grid;gap:7px}
+.chk div{display:flex;align-items:center;gap:9px;font-size:12.5px}
+.chk i{width:18px;height:18px;border-radius:50%;border:1.5px solid #C7C7CC;display:grid;place-items:center;flex:none}
+.chk .ok i{background:var(--ac);border-color:var(--ac);color:#fff}.chk .ok i [data-i]{width:11px;height:11px}
+.chk .ok span{color:var(--mu);text-decoration:line-through}
+.chk .nx span{font-weight:600}.chk .nx em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--ac);font-weight:600}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.week div{text-align:center;font-size:11px;color:var(--mu)}
+.week i{display:block;height:46px;border-radius:8px;margin-top:5px;background:#F2F2F4}
+.week .tr i{background:rgba(19,144,107,.16);box-shadow:inset 0 -3px 0 var(--ac)}
+.week .hoy{color:var(--ac);font-weight:700}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:11px;background:rgba(255,59,48,.07);margin-top:12px}
+.alert [data-i]{color:var(--red);flex:none;margin-top:1px}.alert b{font-size:12.5px;display:block}.alert small{font-size:11.5px;color:var(--mu)}
+.macro{display:flex;gap:12px;margin-top:12px}.macro div{flex:1}.macro small{font-size:11px;color:var(--mu);display:block}.macro b{font-size:15px}
+.macro .bar{margin-top:5px}
+.tlx{display:grid;grid-template-columns:repeat(13,1fr);gap:8px;align-items:end;height:96px;margin-top:14px}
+.tlx div{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.tlx i{width:100%;border-radius:6px;background:linear-gradient(180deg,rgba(19,144,107,.35),rgba(19,144,107,.12))}
+.tlx small{font-size:11px;color:var(--mu)}.tlx .h i{background:var(--ac)}.tlx .h small{color:var(--ac);font-weight:700}
+.leg{display:flex;gap:16px;margin-top:10px;font-size:11.5px;color:#3A3A3C}.leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}.leg .mu{margin-left:auto;color:var(--mu)}
+</style></head><body>
+<div class="win">
+ <aside class="sb">
+  <div class="tl"><i></i><i></i><i></i></div>
+  <div class="me"><div class="logo">C</div><div><b>Reto Fit CCA</b><small>Dirección · faltan 26 días</small></div></div>
+  <div class="it"><span data-i="home"></span>Hoy</div>
+  <div class="it on"><span data-i="users"></span>Socios<span class="n r">8</span></div>
+  <div class="it"><span data-i="chat"></span>Mensajes<span class="n">3</span></div>
+  <div class="it"><span data-i="ruler"></span>Mediciones<span class="n">0/30</span></div>
+  <div class="it"><span data-i="chart"></span>Resumen del reto</div>
+  <div class="sec">Mi trabajo</div>
+  <div class="it"><span data-i="dna"></span>Filosofía de entrenamiento</div>
+  <div class="it"><span data-i="leaf"></span>Filosofía de nutrición</div>
+  <div class="sec">Club</div>
+  <div class="it"><span data-i="dumb"></span>Entrenadores<span class="n">6</span></div>
+  <div class="it"><span data-i="key"></span>Claves de registro</div>
+  <div class="it"><span data-i="trophy"></span>Ranking</div>
+  <div class="pr"><b><span data-i="flame"></span>Semana 0 de 12</b><p>Faltan las mediciones iniciales de 10 socios antes del arranque.</p><div class="bar"><i style="width:8%"></i></div></div>
+ </aside>
+ <section class="ls">
+  <div class="lh"><h2>Socios <span>10</span><span class="ib" data-i="filter"></span></h2>
+   <div class="srch"><span data-i="search"></span>Buscar</div>
+   <div class="seg"><span class="on rd">Urgente<b>8</b></span><span class="og">Atención<b>2</b></span><span>Al día<b>0</b></span></div></div>
+  <div style="padding-top:6px">
+   <div class="row on"><div class="av" style="background:#5E8CC9">D</div><div><b>Daniel</b><small>Aún no registra sesiones</small></div><span class="t">Hoy</span></div>
+   <div class="row"><div class="av" style="background:#C77E5E">MR</div><div><b>Mariana Ruiz</b><small>8 días sin entrenar</small></div><span class="t">Lun</span></div>
+   <div class="row"><div class="av" style="background:#8B6BC4">JL</div><div><b>Jorge López</b><small>Reportó dolor de rodilla</small></div><span class="t">Dom</span></div>
+   <div class="row"><div class="av" style="background:#4FA58A">AS</div><div><b>Andrea Silva</b><small>Aún no registra sesiones</small></div><span class="t">Sáb</span></div>
+   <div class="row"><div class="av" style="background:#D19A3B;--d:var(--or)">RM</div><div><b>Ricardo Méndez</b><small>2 de 4 sesiones esta semana</small></div><span class="t">Vie</span></div>
+   <div class="row"><div class="av" style="background:#C45E7E">PG</div><div><b>Paola García</b><small>Aún no registra sesiones</small></div><span class="t">Vie</span></div>
+   <div class="row"><div class="av" style="background:#5E9EC9;--d:var(--or)">EH</div><div><b>Emilio Herrera</b><small>Se estancó en sentadilla</small></div><span class="t">Jue</span></div>
+   <div class="row"><div class="av" style="background:#7A8A5E">LT</div><div><b>Lucía Torres</b><small>Aún no registra sesiones</small></div><span class="t">Jue</span></div>
+   <div class="row"><div class="av" style="background:#9C6B5E">FN</div><div><b>Fernanda Núñez</b><small>Aún no registra sesiones</small></div><span class="t">Mié</span></div>
+  </div>
+ </section>
+ <main class="dt">
+  <div class="tb"><span class="tbtn" data-i="side"></span>
+   <div class="seg2"><span class="on"><span data-i="chart"></span>Resumen</span><span><span data-i="dumb"></span>Rutina</span><span><span data-i="leaf"></span>Nutrición</span><span><span data-i="trophy"></span>Progresión</span></div>
+   <span class="tbtn" data-i="chat"></span><span class="tbtn" data-i="bell"></span><span class="pill"><span data-i="cam"></span>Registrar medidas</span></div>
+  <div class="sc">
+   <div class="hero"><div class="av" style="background:#5E8CC9">D</div>
+    <div><h1>Daniel</h1><div class="tags"><span class="st">● Activo</span><span>Varonil</span><span>Principiante</span><span>Ganar músculo</span><span>4 días</span><span>#RF-SU2MC</span></div></div>
+    <div class="who">Entrenador<b>Luis Fernando Jaime Frausto</b></div></div>
+
+   <div class="card span2"><h3><span data-i="ruler"></span>Mediciones oficiales<span class="r">0 de 3 · cuentan 40 pts</span></h3>
+    <div class="meds"><div class="med now"><span class="dot"></span><b>Inicial</b><small>Antes del arranque</small></div><div class="med"><span class="dot"></span><b>Media</b><small>Semana 6</small></div><div class="med"><span class="dot"></span><b>Final</b><small>Semana 12</small></div></div>
+    <div class="cta"><span class="btn p"><span data-i="cam"></span>Foto de la hoja InBody</span><span class="btn"><span data-i="plus"></span>Capturar a mano</span></div></div>
+
+   <div class="card"><h3><span data-i="check"></span>Evaluación inicial<span class="r">1 de 5</span></h3>
+    <div class="chk"><div class="ok"><i><span data-i="check" data-w="3"></span></i><span>Datos y objetivo</span></div>
+     <div class="nx"><i></i><span>Peso, cintura y % de grasa</span><em>Anotar</em></div>
+     <div><i></i><span>Fuerza: sentadilla y empuje</span></div><div><i></i><span>Movilidad</span></div><div><i></i><span>Cardio: prueba de 12 min</span></div></div></div>
+
+   <div class="card"><h3><span data-i="cal"></span>Primera semana<span class="r">4 días</span></h3>
+    <div class="week"><div class="hoy">L<i></i></div><div class="tr">M<i></i></div><div>M<i></i></div><div class="tr">J<i></i></div><div>V<i></i></div><div class="tr">S<i></i></div><div class="tr">D<i></i></div></div>
+    <div class="sub" style="margin-top:10px">Rutina generada con la filosofía de su entrenador.</div></div>
+
+   <div class="card"><h3><span data-i="leaf"></span>Alimentación<span class="r">Automático</span></h3>
+    <div class="kpi">2,650<small>kcal/día</small></div>
+    <div class="macro"><div><small>Proteína</small><b>160 g</b><div class="bar"><i style="width:70%"></i></div></div><div><small>Carbs</small><b>320 g</b><div class="bar"><i style="width:85%;background:#5E9EC9"></i></div></div><div><small>Grasa</small><b>80 g</b><div class="bar"><i style="width:45%;background:#FF9500"></i></div></div></div></div>
+
+   <div class="card"><h3><span data-i="alert"></span>Pendiente</h3>
+    <div class="alert"><span data-i="alert"></span><div><b>Aún no registra sesiones</b><small>Mándale un mensaje para que empiece esta semana.</small></div></div>
+    <div class="cta"><span class="btn"><span data-i="chat"></span>Escribirle</span><span class="btn"><span data-i="swap"></span>Cambiar</span></div></div>
+   <div class="card" style="grid-column:1/-1"><h3><span data-i="chart"></span>Su reto en 12 semanas<span class="r">Meta: +2 kg de músculo</span></h3>
+    <div class="tlx"><div class="h"><i style="height:14px"></i><small>S0</small></div><div class=""><i style="height:19px"></i><small>S1</small></div><div class=""><i style="height:24px"></i><small>S2</small></div><div class=""><i style="height:29px"></i><small>S3</small></div><div class=""><i style="height:34px"></i><small>S4</small></div><div class=""><i style="height:39px"></i><small>S5</small></div><div class=""><i style="height:44px"></i><small>S6</small></div><div class=""><i style="height:49px"></i><small>S7</small></div><div class=""><i style="height:54px"></i><small>S8</small></div><div class=""><i style="height:59px"></i><small>S9</small></div><div class=""><i style="height:64px"></i><small>S10</small></div><div class=""><i style="height:69px"></i><small>S11</small></div><div class=""><i style="height:74px"></i><small>S12</small></div></div>
+    <div class="leg"><span><i style="background:var(--ac)"></i>Músculo esperado</span><span><i style="background:#C7C7CC"></i>Registrado</span><span class="mu">Las mediciones media y final marcan la curva real.</span></div></div>
+  </div>
+ </main>
+</div>
+<script src="iconos.js"></script>
+</body></html>

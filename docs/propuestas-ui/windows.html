@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ac:#0F7B5F;--acl:#E3F2EC;--tx:#1B1B1B;--mu:#616161;--st:rgba(0,0,0,.0578);--card:rgba(255,255,255,.72);--red:#C42B1C;--or:#9D5D00}
+body{width:1440px;height:900px;font-family:"Segoe UI Variable","Segoe UI","Noto Sans",sans-serif;font-size:13.5px;color:var(--tx);overflow:hidden;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='900'%3E%3Cdefs%3E%3CradialGradient id='a' cx='.3' cy='.7' r='.8'%3E%3Cstop offset='0' stop-color='%234B8FD6'/%3E%3Cstop offset='1' stop-color='%23152A52'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1440' height='900' fill='url(%23a)'/%3E%3Cpath d='M0 640C300 520 520 760 860 610S1260 480 1440 560V900H0z' fill='%23264E8F' opacity='.6'/%3E%3Cpath d='M0 720C360 640 640 860 1000 720S1320 640 1440 690V900H0z' fill='%231B3A6E' opacity='.8'/%3E%3C/svg%3E") center/cover}
+[data-i]{display:inline-grid;place-items:center;width:16px;height:16px}[data-i] svg{width:100%;height:100%}
+.win{position:absolute;left:40px;top:26px;width:1360px;height:806px;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;
+background:linear-gradient(120deg,#E6EEEC 0%,#EEF1F3 45%,#E9ECF2 100%);box-shadow:0 32px 64px rgba(0,0,0,.37),0 0 0 1px rgba(0,0,0,.25)}
+.tbar{height:48px;display:flex;align-items:center;gap:12px;padding-left:16px;flex:none}
+.tbar .lg{width:20px;height:20px;border-radius:5px;background:linear-gradient(145deg,#1FB57E,#11507E);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.tbar .tt{font-size:12px}.tbar .tt span{color:var(--mu);margin-left:8px}
+.tbar .sb{margin:0 auto;width:420px;height:32px;border-radius:5px;background:rgba(255,255,255,.7);box-shadow:inset 0 -1px 0 rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between;padding:0 11px;color:var(--mu);font-size:13px}
+.cap{display:flex;align-self:stretch}.cap span{width:46px;display:grid;place-items:center;color:#333}.cap svg{width:10px;height:10px}
+.body{flex:1;display:grid;grid-template-columns:260px 1fr;min-height:0}
+/* nav */
+.nav{padding:4px 6px;display:flex;flex-direction:column;gap:3px}
+.nv{height:38px;display:flex;align-items:center;gap:14px;padding:0 12px;border-radius:5px;position:relative;color:#1B1B1B}
+.nv [data-i]{width:18px;height:18px}
+.nv.on{background:rgba(0,0,0,.05)}.nv.on::before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:3px;border-radius:3px;background:var(--ac)}
+.nv .bd{margin-left:auto;min-width:18px;height:16px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font-size:10.5px;font-weight:600;display:grid;place-items:center}
+.nv .ct{margin-left:auto;color:var(--mu);font-size:12px}
+.hd{font-size:12px;font-weight:600;color:var(--mu);padding:14px 12px 4px}
+.navf{margin-top:auto;padding:12px;border-radius:7px;background:var(--card);border:1px solid var(--st);margin-bottom:8px}
+.navf b{font-size:13px;font-weight:600}.navf p{font-size:12px;color:var(--mu);margin:3px 0 9px}
+.pb{height:4px;border-radius:9px;background:rgba(0,0,0,.1);overflow:hidden}.pb i{display:block;height:100%;background:var(--ac);border-radius:9px}
+/* content layer */
+.lay{background:rgba(249,249,249,.62);border-top-left-radius:8px;border:1px solid rgba(0,0,0,.06);border-right:0;border-bottom:0;display:grid;grid-template-columns:330px 1fr;min-height:0}
+.lst{border-right:1px solid rgba(0,0,0,.06);display:flex;flex-direction:column;min-height:0}
+.lst .h{padding:18px 16px 10px}.lst h1{font-size:20px;font-weight:600}
+.pv{display:flex;gap:4px;margin-top:12px}
+.pv span{height:30px;padding:0 11px;border-radius:5px;display:flex;align-items:center;gap:7px;font-size:13px;background:rgba(255,255,255,.7);border:1px solid var(--st)}
+.pv .on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.pv b{font-weight:600}
+.cmd{display:flex;gap:4px;margin-top:10px;color:var(--mu);font-size:12.5px}.cmd span{white-space:nowrap;display:flex;align-items:center;gap:6px;height:30px;padding:0 8px;border-radius:5px}
+.it{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;margin:2px 6px;padding:8px 10px;border-radius:5px;position:relative}
+.it.on{background:rgba(255,255,255,.85);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.it.on::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:3px;background:var(--ac)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px}
+.it b{display:block;font-weight:600;font-size:13.5px}.it small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--mu)}
+.it .tg{white-space:nowrap;font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px;background:#FDE7E9;color:var(--red)}
+.it .tg.a{background:#FFF4CE;color:var(--or)}
+/* detail */
+.det{padding:20px 24px;display:flex;flex-direction:column;gap:14px;min-width:0;overflow:hidden}
+.top{display:flex;align-items:center;gap:16px}
+.top .av{flex:none;width:64px;height:64px;font-size:24px}
+.top h2{font-size:28px;font-weight:600;letter-spacing:-.01em}
+.top .m{white-space:nowrap;color:var(--mu);font-size:13px;margin-top:2px}
+.chips{display:flex;gap:6px;margin-top:8px}.chips span{white-space:nowrap;font-size:12px;padding:3px 9px;border-radius:4px;background:rgba(0,0,0,.05);border:1px solid rgba(0,0,0,.04)}
+.chips .ok{background:#DFF6DD;color:#0E700E;border-color:transparent;font-weight:600}
+.top .acts{margin-left:auto;display:flex;gap:8px}
+.b{white-space:nowrap;height:32px;padding:0 14px;border-radius:5px;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;background:rgba(255,255,255,.8);border:1px solid rgba(0,0,0,.07);border-bottom-color:rgba(0,0,0,.16)}
+.b.p{background:var(--ac);color:#fff;border-color:rgba(255,255,255,.08);border-bottom-color:rgba(0,0,0,.4)}
+.b [data-i]{width:16px;height:16px}
+.tabs{display:flex;gap:22px;border-bottom:1px solid rgba(0,0,0,.08)}
+.tabs>span{padding:8px 2px 10px;font-size:14px;color:var(--mu);display:flex;align-items:center;gap:8px;position:relative}
+.tabs>.on{color:var(--tx);font-weight:600}.tabs>.on::after{content:"";position:absolute;left:30%;right:30%;bottom:-1px;height:3px;border-radius:3px;background:var(--ac)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cd{background:var(--card);border:1px solid var(--st);border-radius:7px;padding:16px;box-shadow:0 2px 4px rgba(0,0,0,.03)}
+.cd h4{white-space:nowrap;font-size:14px;font-weight:600;display:flex;align-items:center;gap:9px}.cd h4 [data-i]{color:var(--ac);width:18px;height:18px}
+.cd h4 .r{margin-left:auto;font-size:12px;color:var(--mu);font-weight:400}
+.big{grid-row:span 2}
+.steps{display:grid;gap:0;margin-top:14px}
+.stp{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(0,0,0,.06)}
+.stp:first-child{border-top:0}
+.stp i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:600;background:rgba(0,0,0,.06);color:var(--mu)}
+.stp.ok i{background:var(--ac);color:#fff}.stp.ok i [data-i]{width:14px;height:14px}
+.stp.nx i{background:var(--acl);color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}
+.stp b{font-weight:600;display:block;font-size:13.5px}.stp small{display:block;color:var(--mu);font-size:12px}
+.stp.ok b{color:var(--mu);font-weight:400}
+.n{font-size:32px;font-weight:600;margin-top:10px;font-variant-numeric:tabular-nums}.n small{font-size:13px;color:var(--mu);font-weight:400;margin-left:4px}
+.ms{display:flex;gap:6px;margin-top:12px}
+.ms div{flex:1;padding:10px;border-radius:5px;background:rgba(0,0,0,.035);font-size:12px;color:var(--mu)}
+.ms div b{display:block;color:var(--tx);font-size:13px;font-weight:600}
+.ms .now{background:var(--acl);box-shadow:inset 0 0 0 1px rgba(15,123,95,.4)}.ms .now b{color:var(--ac)}
+.cta{display:flex;gap:8px;margin-top:14px}
+.info{display:flex;gap:12px;padding:12px 14px;border-radius:5px;background:#FDE7E9;border:1px solid rgba(196,43,28,.12);align-items:center}
+.info [data-i]{color:var(--red);width:18px;height:18px}.info b{font-weight:600}.info span{color:#5E1A14}
+.info .b{margin-left:auto;height:28px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:14px}
+.wk div{text-align:center;font-size:11.5px;color:var(--mu)}
+.wk i{display:block;height:30px;border-radius:4px;margin-top:5px;background:rgba(0,0,0,.04)}
+.wk .t i{background:linear-gradient(180deg,var(--acl),#CBE8DC);border-bottom:3px solid var(--ac)}
+.mc{margin-top:12px;display:grid;gap:9px}.mc div{display:grid;grid-template-columns:70px 1fr 48px;align-items:center;gap:10px;font-size:12.5px}
+.mc em{font-style:normal;text-align:right;font-weight:600}
+.it>div:nth-child(2){min-width:0}.it small{display:block}</style></head><body>
+<div class="win">
+ <div class="tbar"><span class="lg">C</span><span class="tt">Reto Fit CCA<span>Director</span></span>
+  <div class="sb">Buscar socios, entrenadores o mensajes<span data-i="search"></span></div>
+  <div class="cap"><span><svg viewBox="0 0 10 10"><path d="M0 5h10" stroke="#333"/></svg></span><span><svg viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="#333"/></svg></span><span><svg viewBox="0 0 10 10"><path d="m0 0 10 10M10 0 0 10" stroke="#333"/></svg></span></div></div>
+ <div class="body">
+  <nav class="nav">
+   <div class="nv"><span data-i="home"></span>Inicio</div>
+   <div class="nv on"><span data-i="users"></span>Socios<span class="bd">8</span></div>
+   <div class="nv"><span data-i="chat"></span>Mensajes<span class="ct">3</span></div>
+   <div class="nv"><span data-i="ruler"></span>Mediciones</div>
+   <div class="nv"><span data-i="chart"></span>Resumen del reto</div>
+   <div class="hd">Mi trabajo</div>
+   <div class="nv"><span data-i="dna"></span>Filosofía de entrenamiento</div>
+   <div class="nv"><span data-i="leaf"></span>Filosofía de nutrición</div>
+   <div class="hd">Club</div>
+   <div class="nv"><span data-i="dumb"></span>Entrenadores<span class="ct">6</span></div>
+   <div class="nv"><span data-i="key"></span>Claves de registro</div>
+   <div class="nv"><span data-i="trophy"></span>Ranking</div>
+   <div class="navf"><b>El reto arranca en 26 días</b><p>Faltan 10 mediciones iniciales.</p><div class="pb"><i style="width:8%"></i></div></div>
+   <div class="nv"><span data-i="gear"></span>Configuración</div>
+  </nav>
+  <div class="lay">
+   <section class="lst">
+    <div class="h"><h1>Socios</h1>
+     <div class="pv"><span class="on">Urgente <b>8</b></span><span>Atención <b>2</b></span><span>Al día <b>0</b></span></div>
+     <div class="cmd"><span><span data-i="filter"></span>Todos los entrenadores</span><span style="margin-left:auto"><span data-i="more"></span></span></div></div>
+    <div class="it on"><div class="av" style="background:#3F78B5">D</div><div><b>Daniel</b><small>Ganar músculo · Principiante</small></div><span class="tg">Sin sesiones</span></div>
+    <div class="it"><div class="av" style="background:#B5683F">MR</div><div><b>Mariana Ruiz</b><small>Perder grasa · Intermedio</small></div><span class="tg">8 días</span></div>
+    <div class="it"><div class="av" style="background:#7454B0">JL</div><div><b>Jorge López</b><small>Rendimiento · Avanzado</small></div><span class="tg">Dolor</span></div>
+    <div class="it"><div class="av" style="background:#2E8C6E">AS</div><div><b>Andrea Silva</b><small>Recomposición · Principiante</small></div><span class="tg">Sin sesiones</span></div>
+    <div class="it"><div class="av" style="background:#B58A2E">RM</div><div><b>Ricardo Méndez</b><small>Ganar músculo · Intermedio</small></div><span class="tg a">2 de 4</span></div>
+    <div class="it"><div class="av" style="background:#B04F72">PG</div><div><b>Paola García</b><small>Perder grasa · Principiante</small></div><span class="tg">Sin sesiones</span></div>
+    <div class="it"><div class="av" style="background:#3F8EB5">EH</div><div><b>Emilio Herrera</b><small>Fuerza · Intermedio</small></div><span class="tg a">Estancado</span></div>
+    <div class="it"><div class="av" style="background:#6B7A48">LT</div><div><b>Lucía Torres</b><small>Salud · Principiante</small></div><span class="tg">Sin sesiones</span></div>
+   </section>
+   <section class="det">
+    <div class="top"><div class="av" style="background:#3F78B5">D</div>
+     <div><h2>Daniel</h2><div class="m">#RF-SU2MC · entrena con Luis Fernando J. Frausto</div>
+      <div class="chips"><span class="ok">Activo</span><span>Varonil</span><span>Principiante</span><span>Ganar músculo</span><span>4 días</span></div></div>
+     <div class="acts"><span class="b"><span data-i="chat"></span>Mensaje</span><span class="b"><span data-i="swap"></span>Entrenador</span></div></div>
+    <div class="info"><span data-i="alert"></span><div><b>Aún no registra sesiones.</b> <span>Escríbele para que empiece esta semana.</span></div><span class="b">Escribirle</span></div>
+    <div class="tabs"><span class="on"><span data-i="chart"></span>Resumen</span><span><span data-i="dumb"></span>Rutina</span><span><span data-i="leaf"></span>Nutrición</span><span><span data-i="trophy"></span>Progresión</span></div>
+    <div class="grid">
+     <div class="cd big"><h4><span data-i="check"></span>Evaluación inicial<span class="r">1 de 5 hechas</span></h4>
+      <div class="pb" style="margin-top:12px"><i style="width:20%"></i></div>
+      <div class="steps">
+       <div class="stp ok"><i><span data-i="check" data-w="3"></span></i><div><b>Datos y objetivo</b></div></div>
+       <div class="stp nx"><i>2</i><div><b>Peso, cintura y % de grasa</b><small>El % de grasa sale de la cintura y la estatura.</small></div><span class="b p">Anotar</span></div>
+       <div class="stp"><i>3</i><div><b>Fuerza</b><small>Sentadilla y empuje</small></div></div>
+       <div class="stp"><i>4</i><div><b>Movilidad</b><small>Cadera, hombro y tobillo</small></div></div>
+       <div class="stp"><i>5</i><div><b>Cardio</b><small>Prueba de 12 minutos</small></div></div></div></div>
+     <div class="cd"><h4><span data-i="ruler"></span>Mediciones oficiales<span class="r">0 de 3 · 40 pts del reto</span></h4>
+      <div class="ms"><div class="now"><b>Inicial</b>Antes del arranque</div><div><b>Media</b>Semana 6</div><div><b>Final</b>Semana 12</div></div>
+      <div class="cta"><span class="b p"><span data-i="cam"></span>Foto de la hoja InBody</span><span class="b"><span data-i="plus"></span>Capturar a mano</span></div></div>
+     <div class="cd"><h4><span data-i="leaf"></span>Plan de alimentación<span class="r">Automático</span></h4>
+      <div class="n">2,650<small>kcal/día</small></div>
+      <div class="mc"><div>Proteína<div class="pb"><i style="width:70%"></i></div><em>160 g</em></div><div>Carbs<div class="pb"><i style="width:85%;background:#3F8EB5"></i></div><em>320 g</em></div><div>Grasa<div class="pb"><i style="width:45%;background:#C27C0E"></i></div><em>80 g</em></div></div></div>
+
+     <div class="cd" style="grid-column:1/-1"><h4><span data-i="cal"></span>Primera semana<span class="r">4 días</span></h4>
+      <div class="wk"><div>L<i></i></div><div class="t">M<i></i></div><div>M<i></i></div><div class="t">J<i></i></div><div>V<i></i></div><div class="t">S<i></i></div><div class="t">D<i></i></div></div></div>
+    </div>
+   </section>
+  </div>
+ </div>
+</div>
+<script src="iconos.js"></script>
+</body></html>
