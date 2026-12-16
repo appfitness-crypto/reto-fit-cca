@@ -1,3 +1,17 @@
+# Cambios — Entrenadores y nutriólogos crean su propia cuenta con una clave
+- **Alta propia (js/79-alta-staff.js):** en la portada → "Soy entrenador del reto" → **Soy nuevo: crear mi cuenta**. Piden nombre, correo, contraseña, qué hacen (Entrenador, Nutriólogo o Los dos) y la **clave de registro**. Con su correo recuperan su contraseña solos ("Olvidé mi contraseña").
+  - Orden de escritura: `/altaStaff/<uid>` → `/nutris/<uid>` (si es nutriólogo) → `/roles/<uid>` → su perfil. Si la clave no coincide, se borra la cuenta recién creada.
+  - Solo quien entrena recibe código para sus socios; el nutriólogo no lo necesita.
+- **Director → Menú → Claves de registro del staff:** una clave para entrenadores y otra para nutriólogos, en `/staffClaves` (solo el director las lee). Botones Nueva y Copiar (copia la clave con las instrucciones). Sin clave, el registro queda cerrado. Cambiarla no afecta las cuentas ya creadas. Sigue existiendo "Nuevo entrenador o nutriólogo" para darlos de alta a mano.
+- **Qué ve cada quien (firebase-rules.json):**
+  - El entrenador solo ve a sus socios asignados. Antes podía leer las mediciones oficiales de todos los socios; ahora solo las de los suyos (js/67 escucha una por socio).
+  - El nutriólogo ve a todos los socios y todas sus mediciones.
+  - Un entrenador ya registrado no puede volverse nutriólogo ni director por su cuenta.
+- **Reglas probadas con el emulador de Firebase:** 31 casos (clave correcta, equivocada, sin clave, sesión anónima, alta ajena, escalar permisos, lectura de socios y mediciones por rol).
+- Service worker: `retofit-cca-v108`.
+
+---
+
 # Cambios — El plan de nutrición usa todas las mediciones oficiales
 - **Motor automático (js/03, `nutMedicion` + `NUT_MED`):** toma la última medición oficial (Inicial, Intermedia o Final) y la compara con la anterior.
   - **Peso:** el de la medición si es igual o más reciente que su último pesaje.

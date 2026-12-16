@@ -34,13 +34,31 @@ const OFI_ESP_DEF={
 function ofiEsp(){ const c=(DB.config&&DB.config.esperado)||{}; const d=JSON.parse(JSON.stringify(OFI_ESP_DEF)); Object.keys(c).forEach(k=>{ d[k]=typeof c[k]==='object'&&c[k]?Object.assign(d[k]||{},c[k]):c[k]; }); return d; }
 
 // ── Cargar ──
+let ofiRefs=[];   // entrenador: una escucha por cada uno de sus socios
 function ofiEscuchar(){
   if(!fbListo || !fbDB) return;
   let clave='', ref=null;
-  if(typeof fbEsStaff!=='undefined' && fbEsStaff && typeof staffRol!=='undefined' && (staffRol==='coordinador'||staffActivoEntId)){ clave='staff'; ref=fbDB.ref('/oficial'); }
+  const staff=typeof fbEsStaff!=='undefined' && fbEsStaff && typeof staffRol!=='undefined' && (staffRol==='coordinador'||staffActivoEntId);
+  // Director y nutriólogo leen todas; el entrenador solo las de sus socios (reglas en firebase-rules.json)
+  if(staff && (staffRol==='coordinador' || (typeof fbVeTodos==='function' && fbVeTodos()))){ clave='staff'; ref=fbDB.ref('/oficial'); }
+  else if(staff){
+    const codes=(typeof staffGetSocios==='function'?staffGetSocios():[]).map(x=>x&&x.code).filter(Boolean).sort();
+    clave='ent:'+codes.join(',');
+    if(clave===ofiClave) return;
+    if(ofiRef){ try{ ofiRef.off(); }catch(e){} ofiRef=null; }
+    ofiRefs.forEach(r=>{ try{ r.off(); }catch(e){} }); ofiRefs=[];
+    ofiClave=clave; OFI={};
+    codes.forEach(c=>{
+      const r=fbDB.ref('/oficial/'+c); ofiRefs.push(r);
+      r.on('value', sn=>{ const v=sn.val(); if(v) OFI[c]=v; else delete OFI[c]; if(document.getElementById('ofi-ov')) ofiPintar(); ofiFichaPintar(); },
+        e=>console.warn('oficial',c,e&&e.code));
+    });
+    return;
+  }
   else if(typeof activeSocio!=='undefined' && activeSocio && activeSocio.code){ clave='s:'+activeSocio.code; ref=fbDB.ref('/oficial/'+activeSocio.code); }
   if(clave===ofiClave) return;
   if(ofiRef){ try{ ofiRef.off(); }catch(e){} }
+  ofiRefs.forEach(r=>{ try{ r.off(); }catch(e){} }); ofiRefs=[];
   ofiClave=clave; ofiRef=ref; OFI={};
   if(!ref) return;
   ref.on('value', sn=>{
