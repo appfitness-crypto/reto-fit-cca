@@ -1,3 +1,10 @@
+# Cambios — Al entrar, el staff define primero su filosofía
+- **Bienvenida (js/79-alta-staff.js):** al entrar, el entrenador ve "Filosofía de entrenamiento" (con ella salen las rutinas de los socios que entran con su código) y el nutriólogo ve "Filosofía de nutrición" (con ella salen los planes de alimentación de los socios que dirección le asigna). Quien hace las dos cosas ve las dos, en orden. Al guardar una, vuelve la lista con la palomita y la que falta; al terminar las dos se cierra.
+- Puede tocar "Hacerlo después"; vuelve a salir en cada entrada hasta que estén listas.
+- La de entrenamiento cuenta como lista al tocar **Guardar** del cuestionario (`/entrenadores/<id>/filoLista`), porque las respuestas se guardan desde la primera pregunta. Las cuentas que ya existían con filosofía no la vuelven a ver.
+- Cada socio usa la filosofía de **su** entrenador para la rutina y la de **su** nutriólogo para el plan (si no tiene nutriólogo, la de su entrenador si también hace nutrición; si no, la del club).
+- Service worker: `retofit-cca-v109`.
+
 # Cambios — Entrenadores y nutriólogos crean su propia cuenta con una clave
 - **Alta propia (js/79-alta-staff.js):** en la portada → "Soy entrenador del reto" → **Soy nuevo: crear mi cuenta**. Piden nombre, correo, contraseña, qué hacen (Entrenador, Nutriólogo o Los dos) y la **clave de registro**. Con su correo recuperan su contraseña solos ("Olvidé mi contraseña").
   - Orden de escritura: `/altaStaff/<uid>` → `/nutris/<uid>` (si es nutriólogo) → `/roles/<uid>` → su perfil. Si la clave no coincide, se borra la cuenta recién creada.

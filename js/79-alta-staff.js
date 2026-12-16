@@ -107,3 +107,66 @@ async function clavesStaffGuardar(){
     return r;
   };
 })();
+
+// ═════════════ Bienvenida del staff: primero su filosofía ═════════════
+// Al entrar, el entrenador define su filosofía de entrenamiento (con ella salen las rutinas de los socios que lo eligen)
+// y el nutriólogo la de nutrición (con ella salen los planes de alimentación de los socios que dirección le asigna).
+// Quien hace las dos cosas define las dos. Se muestra en cada entrada hasta que las termine; puede dejarlo para después.
+let bienvActiva=false;
+function bienvPendientes(){
+  if(staffRol==='coordinador' || !staffActivoEntId) return null;
+  const e=getEntrenador(staffActivoEntId); if(!e) return null;
+  // Entrenamiento: lista al tocar "Guardar" en el cuestionario. Las cuentas anteriores con filosofía ya cuentan como listas.
+  const entOk=!entHace(e,'entrenamiento') || !!e.filoLista || (!!e.filosofia && e.alta!=='propia');
+  const nutOk=!entHace(e,'nutricion') || !!e.nutFilo;
+  return {e, entrena:entHace(e,'entrenamiento'), nutre:entHace(e,'nutricion'), entOk, nutOk, todo:entOk&&nutOk};
+}
+function staffBienvenida(forzar){
+  const P=bienvPendientes(); if(!P) return;
+  if(P.todo && !forzar){ if(bienvActiva){ bienvActiva=false; bienvCerrar(); showToast('✓ Tu filosofía está lista: tus socios ya reciben lo tuyo'); } return; }
+  bienvActiva=true;
+  let m=document.getElementById('modal-bienv'); if(!m){ m=document.createElement('div'); m.className='modal'; m.id='modal-bienv'; document.body.appendChild(m); }
+  const paso=(n,ok,tit,sub,fn)=>`<li class="bv-p${ok?' ok':''}"><i>${ok?ico('check'):n}</i><div><b>${tit}</b><small>${sub}</small></div>
+    <button type="button" class="${ok?'sd-b':'sd-pri'}" onclick="${fn}">${ok?'Editar':'Empezar'}</button></li>`;
+  const pasos=[];
+  if(P.entrena) pasos.push(paso(pasos.length+1,P.entOk,'Filosofía de entrenamiento','15 preguntas. Con ella la app arma las rutinas de los socios que entran con tu código.','bienvIr(\'ent\')'));
+  if(P.nutre) pasos.push(paso(pasos.length+1,P.nutOk,'Filosofía de nutrición','Fórmula, comidas al día, proteína y ajuste por objetivo. Con ella salen los planes de alimentación de los socios que dirección te asigna.','bienvIr(\'nut\')'));
+  const nombre=String(P.e.nombre||'').split(' ')[0];
+  m.innerHTML=`<div class="mbox rg-box" role="dialog" aria-modal="true" aria-labelledby="bv-t">
+    <div class="rg-h"><h2 id="bv-t">${P.todo?'Tu filosofía':'Bienvenido'+(nombre?', '+esc(nombre):'')}</h2></div>
+    <p class="rg-p">${P.todo?'Ya está lista. Puedes ajustarla cuando quieras desde el menú.':'Antes de atender a tus socios, define tu forma de trabajar. La app la usa para generar lo de cada socio que te corresponde, y tú lo ajustas después si hace falta.'}</p>
+    <ol class="bv-l">${pasos.join('')}</ol>
+    <button type="button" class="sd-b bv-d" onclick="bienvActiva=false;bienvCerrar()">${P.todo?'Cerrar':'Hacerlo después'}</button>
+  </div>`;
+  m.classList.add('open');
+}
+function bienvCerrar(){ const m=document.getElementById('modal-bienv'); if(m) m.classList.remove('open'); }
+function bienvIr(q){ bienvCerrar(); if(q==='ent') abrirMiFilosofia(); else abrirNutricionStaff('filo'); }
+// Al guardar cada filosofía se marca y, si falta la otra, vuelve la bienvenida
+(function(){
+  if(typeof guardarFilosofia==='function'){
+    const o=guardarFilosofia;
+    window.guardarFilosofia=guardarFilosofia=function(){
+      const id=filoEditId, r=o.apply(this,arguments);
+      try{ if(id && id===staffActivoEntId && DB.entrenadores[id]){ DB.entrenadores[id].filoLista=fechaISO(new Date()); fbEncolar('/entrenadores/'+id+'/filoLista','set',DB.entrenadores[id].filoLista); guardarLocal(); }
+        if(bienvActiva) setTimeout(()=>staffBienvenida(),500); }catch(e){ console.warn('bienv',e); }
+      return r;
+    };
+  }
+  if(typeof nrFiloGuardar==='function'){
+    const o=nrFiloGuardar;
+    window.nrFiloGuardar=nrFiloGuardar=function(reset){
+      const r=o.apply(this,arguments);
+      try{ if(bienvActiva && !reset){ const m=document.getElementById('modal-nr'); if(m) m.classList.remove('open'); setTimeout(()=>staffBienvenida(),400); } }catch(e){ console.warn('bienv',e); }
+      return r;
+    };
+  }
+  if(typeof entrarComoStaff==='function'){
+    const o=entrarComoStaff;
+    window.entrarComoStaff=entrarComoStaff=function(){
+      const r=o.apply(this,arguments);
+      setTimeout(()=>{ try{ if(!document.querySelector('.modal.open')) staffBienvenida(); else setTimeout(()=>staffBienvenida(),2500); }catch(e){ console.warn('bienv',e); } },900);
+      return r;
+    };
+  }
+})();

@@ -1975,3 +1975,13 @@ html[data-theme="dark"] .pm-sem button.on{color:#0A0E13;}
 .ci-scene.ih.con-cm .ci-title{margin-top:var(--cm,64px);}
 @media (min-width:700px){ .pat-cm-i{width:104px;height:54px;} .pat-cm-k{max-width:none;} }
 @media (prefers-reduced-motion:reduce){ .pat-cm.mueve .pat-cm-f{animation:none;} }
+/* Bienvenida del staff: primero su filosofía (js/79) */
+.bv-l{list-style:none;margin:14px 0;padding:0;display:grid;gap:10px;}
+.bv-p{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;padding:14px;border:1px solid var(--b);border-radius:16px;}
+.bv-p>i{grid-row:1/3;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--lime) 18%,transparent);color:var(--tx);font:800 15px/1 var(--fb);font-style:normal;}
+.bv-p.ok>i{background:#2F9E5B;color:#fff;}
+.bv-p>i .ico{width:18px;height:18px;}
+.bv-p b{display:block;font:800 15.5px/1.2 var(--fb);color:var(--tx);}
+.bv-p small{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:var(--mu);}
+.bv-p>button{grid-column:2;justify-self:start;min-height:44px;padding:0 18px;}
+.bv-d{width:100%;min-height:46px;}
