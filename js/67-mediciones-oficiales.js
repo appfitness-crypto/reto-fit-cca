@@ -125,6 +125,7 @@ function ofiPintar(){
       <div class="ofi-tomas" role="tablist">${Object.entries(OFI_TOMAS).map(([k,nm])=>`<button type="button" role="tab" aria-selected="${k===ofiToma}" onclick="ofiToma='${k}';ofiPintar()">${nm}${m[k]?' ✓':''}<small>${m[k]&&m[k].fecha?esc(fmtFecha(m[k].fecha)):'pendiente'}</small></button>`).join('')}</div>
       <form class="ofi-f" novalidate onsubmit="event.preventDefault();ofiGuardar()">
         ${OFI_CAMPOS.map(([g,cs])=>`<fieldset><legend>${g}${g==='Pliegues'?' <small>suma: <b id="ofi-suma">'+(['tri','sub','supra','abd'].reduce((a,k)=>a+(+t[k]||0),0)||'—')+'</b> mm</small>':''}</legend>
+          ${g==='InBody'?ofiFotoHTML():''}
           <div class="ofi-g">${cs.map(([k,nm,u])=>`<label><span>${nm}</span><div><input type="number" inputmode="decimal" step="any" min="0" name="${k}" value="${esc(ofiNum(t[k]))}" ${g==='Pliegues'?'oninput="ofiSuma()"':''}>${u?`<em>${u}</em>`:''}</div></label>`).join('')}</div></fieldset>`).join('')}
         <fieldset><legend>Somatotipo</legend>
           <select class="ti" name="somato"><option value="">Sin definir</option>${Object.entries(OFI_SOMATO).map(([k,nm])=>`<option value="${k}"${(t.somato||(ofiToma!=='ini'?somIni:''))===k?' selected':''}>${nm}</option>`).join('')}</select>
@@ -150,6 +151,46 @@ function ofiPintar(){
         ${P.j?`<ul class="ofi-jl">${P.j.lista.map(x=>`<li><b>${esc(x.nm||'Juez')}</b> ${esc(String(x.p))}/20${x.n?' · '+esc(x.n):''}</li>`).join('')}</ul>`:''}
       </section>
     </div>`;
+}
+// ── Leer la hoja InBody con una foto y llenar los datos de esta medición (el lector está en js/68-nutriologo.js) ──
+function ofiFotoHTML(){
+  return `<div class="ofi-foto">
+    <label class="ofi-foto-b on">${ico('camera')}<span>Tomar foto de la hoja</span><input type="file" accept="image/*" capture="environment" hidden onchange="ofiFoto(this)"></label>
+    <label class="ofi-foto-b">${ico('file')}<span>Subir de la galería</span><input type="file" accept="image/*" hidden onchange="ofiFoto(this)"></label>
+    <p class="ofi-mu" id="ofi-foto-st" role="status">Llena estos datos con una foto de la hoja InBody: toda la hoja, derecha y con buena luz. Luego revisa y guarda.</p>
+  </div>`;
+}
+async function ofiFoto(inp){
+  const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
+  const st=t=>{ const el=document.getElementById('ofi-foto-st'); if(el) el.innerHTML=t; };
+  if(typeof ocrLeerHoja!=='function'){ st('El lector de hojas no está disponible. Captura a mano.'); return; }
+  const code=ofiCode, toma=ofiToma;
+  document.querySelectorAll('.ofi-foto-b').forEach(b=>b.classList.add('ocupado'));
+  try{
+    st('<b>Preparando la foto…</b>');
+    const canvas=await ocrPreparar(f);
+    const w=await ocrCargar(m=>{ const p=Math.round((m.progress||0)*100);
+      if(/load|initial/.test(m.status)) st('<b>Descargando el lector… '+p+' %</b><br>Solo la primera vez (unos 12 MB).');
+      else if(/recogniz/.test(m.status)) st('<b>Leyendo la hoja… '+p+' %</b>'); });
+    st('<b>Leyendo la hoja…</b>');
+    const {data}=await w.recognize(canvas);
+    if(code!==ofiCode || toma!==ofiToma) return;   // cambiaron de socio o de medición mientras leía
+    const hoja=ocrLeerHoja(data.text), C=hoja.campos, form=document.querySelector('.ofi-f'); if(!form) return;
+    let n=0;
+    form.querySelectorAll('.ofi-g input.leido').forEach(i=>i.classList.remove('leido'));
+    Object.keys(C).forEach(k=>{ const i=form.elements[k]; if(i && C[k]!=null){ i.value=C[k]; i.classList.add('leido'); n++; } });
+    const s=getSocio(code)||(typeof idxLite==='function'?idxLite(code):null);
+    let aviso='';
+    if(s && hoja.nombre && hoja.nombre.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,'').length>=5 && !(hoja.id && hoja.id===s.id) && typeof ocrParecido==='function' && ocrParecido(hoja.nombre,s.nombre)<0.45)
+      aviso=`<br><b class="ofi-alerta">La hoja dice “${esc(hoja.nombre)}”: confirma que sea de ${esc(tc(s.nombre))}.</b>`;
+    st(n?`<b>Leí ${n} de 8 datos</b> (marcados en verde). Compáralos con la hoja, corrige lo necesario y toca <b>Guardar</b>.${n<8?' Lo que falte, escríbelo a mano.':''}${aviso}`
+        :'<b>No encontré datos en la foto.</b> Tómala de nuevo más cerca, derecha y sin sombras, o captura a mano.');
+  }catch(e){
+    console.warn('ofi ocr',e);
+    st('No se pudo leer la hoja'+(e&&e.message?' ('+esc(e.message)+')':'')+'. La primera vez necesita internet para bajar el lector. También puedes capturar a mano.');
+  }finally{
+    document.querySelectorAll('.ofi-foto-b').forEach(b=>b.classList.remove('ocupado'));
+  }
 }
 function ofiSuma(){ const f=document.querySelector('.ofi-f'); if(!f) return; const v=['tri','sub','supra','abd'].reduce((a,k)=>a+(+f.elements[k].value||0),0); const el=document.getElementById('ofi-suma'); if(el) el.textContent=v?Math.round(v*10)/10:'—'; }
 function ofiStaffNombre(){ const e=staffActivoEntId&&getEntrenador(staffActivoEntId); return (e&&e.nombre)||(staffRol==='coordinador'?'Director':'Staff'); }

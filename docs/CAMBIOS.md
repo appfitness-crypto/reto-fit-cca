@@ -1,3 +1,17 @@
+# Cambios — Foto de la hoja InBody en las mediciones oficiales
+- **Ficha del socio → Mediciones oficiales (js/67):** en el bloque **InBody** de cada medición (Inicial, Intermedia, Final) hay dos botones nuevos: **Tomar foto de la hoja** y **Subir de la galería**. La app lee la hoja en el celular (el mismo lector de "Registrar medidas", js/68), llena los datos que encontró, los marca en verde y no guarda nada hasta que el staff toca Guardar. Antes la foto solo estaba en el botón "Registrar medidas" de la lista del staff.
+  - Si la hoja trae un nombre que no se parece al del socio, avisa para confirmar.
+- **Lector de la hoja más preciso (js/68, `ocrLeerHoja`):**
+  - Ya no se pierde un dato cuando el lector no ve el paréntesis de cierre del rango normal (ej. `34.9 ( 33.1~40.5`): ahora quita solo unidades y rangos.
+  - Un peso como `69.0` ya cuenta como dato con decimales (antes se descartaba por ser entero).
+  - % de grasa: busca también en la línea siguiente.
+  - Grasa visceral: toma el número que sigue a "Nivel" bajo el título (antes podía tomar otro número).
+  - Puntuación InBody: reconoce el formato "72 / 100 Puntos" partido en dos líneas.
+  - Con una foto real de una hoja InBody: antes leía 3 de 8 datos (uno mal); ahora 7 de 8 correctos. La masa muscular esquelética de esa foto no se leyó y se escribe a mano.
+- Service worker: `retofit-cca-v106`.
+
+---
+
 # Cambios — Clases grupales editables desde Conocimiento
 - **Dirección → Conocimiento → Clases grupales del club (js/23):** el director puede **agregar** clases nuevas (nombre, tipo, impacto articular, nivel, músculos que trabaja y de qué trata), **editar** cualquiera (también las de base; botón **Original** para regresarla) y **ocultar/quitar** las que ya no se dan. Se guardan en `/config/kb/clases` y se mezclan con el catálogo base (`kbAplicarClases`).
   - Ocultar no borra: la clase sale del cuestionario, pero los socios que ya la tienen en su plan la conservan (también si se le cambió el nombre: se guardan los nombres anteriores en `aka`).
