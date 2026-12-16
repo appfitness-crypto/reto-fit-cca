@@ -162,3 +162,14 @@ html[data-theme="dark"] .nf-b1.undo{background:#EEF2F6;color:#0A0E13;}
 @media (prefers-reduced-motion:reduce){
   .nf-veil,.nf-veil img,.nf-glass,.nx-calc,.nx-calc-b .ico,.nx-res-bar>i,.nx-mb>i,.nx-cf img,.nx-chk{transition:none;}
 }
+
+/* Generar PDF del plan (js/81-pdf-comida.js) */
+.nx-pdf{display:grid;justify-items:center;gap:8px;margin:22px 0 8px;text-align:center;}
+.nx-pdf-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:420px;min-height:52px;padding:0 24px;border:0;border-radius:999px;background:var(--cine-deep,#17231F);color:#fff;font:700 16px var(--fb);cursor:pointer;box-shadow:0 10px 24px -12px rgba(0,0,0,.45);transition:transform .16s var(--ease-out,ease),filter .2s ease;}
+.nx-pdf-b .ico{width:18px;height:18px;}
+.nx-pdf-b:hover{filter:brightness(1.12);}
+.nx-pdf-b:active{transform:scale(.98);}
+.nx-pdf-b:disabled{opacity:.7;cursor:progress;}
+.nx-pdf-b:focus-visible{outline:3px solid color-mix(in srgb,var(--v,#2E7A3A) 55%,transparent);outline-offset:3px;}
+html[data-theme="dark"] .nx-pdf-b{background:var(--cine-acc,#C8F542);color:#0A0E13;}
+.nx-pdf small{max-width:420px;font-size:var(--fs-sm);color:var(--mu);line-height:1.4;}
