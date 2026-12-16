@@ -8,7 +8,7 @@
    → Los datos de Firebase NUNCA pasan por aquí (van directo).
    → Al desplegar cambios, sube CACHE_VERSION.
    ════════════════════════════════════════════════════════ */
-const CACHE_VERSION = 'retofit-cca-v110';
+const CACHE_VERSION = 'retofit-cca-v111';
 const PRECACHE_LOCAL = [
   './',
   './index.html',
@@ -21,6 +21,7 @@ const PRECACHE_LOCAL = [
   './css/plan-nutri.css',
   './css/nutricion-socio.css',
   './css/transicion.css',
+  './css/panel-pro.css',
   './js/config.js',
   './js/00-conocimiento.js',
   './js/01-datos-firebase.js',
@@ -93,6 +94,7 @@ const PRECACHE_LOCAL = [
   './js/77-patrocinadores-lugares.js',
   './js/78-calentamiento-coach.js',
   './js/79-alta-staff.js',
+  './js/80-panel-pro.js',
   './img/qr/app.png',
   './js/22-resumen-coordinacion.js',
   './js/23-conocimiento-staff.js',
