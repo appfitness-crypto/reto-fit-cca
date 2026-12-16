@@ -174,7 +174,10 @@ function rtEditorHTML(s){
   const pesoEnLista=ST_PESOS.includes(e.peso);
   const verPesoIn=rtOtroPeso||(!pesoEnLista&&!kg&&!!e.peso);
   const fn=(f,v)=>`rtSet('${f}','${esc(String(v)).replace(/'/g,"\\'")}')`;
-  let b=`<button type="button" class="rt-exn" onclick="epAbrir('${c}','${k}',${ei})">
+  // Foto del ejercicio para reconocerlo de un vistazo (si no hay foto propia, la del grupo muscular)
+  const fc=e.nm&&typeof imgCands==='function'?imgCands(basesEjercicio(e)):[];
+  const foto=e.nm?`<span class="rt-exf" aria-hidden="true">${ico('dumbbell')}${fc.length?`<img alt="" decoding="async" src="${imgSrc(fc[0])}" data-c="${fc.slice(1).join('|')}" onerror="imgErr(this)">`:''}</span>`:'';
+  let b=`<button type="button" class="rt-exn${foto?' con-f':''}" onclick="epAbrir('${c}','${k}',${ei})">${foto}
       <span class="rt-nm"><b>${e.nm?esc(e.nm):'Elegir ejercicio…'}</b><small>${RT_KIND_TAG[kind]?`<span class="rt-tag k-${kind}">${RT_KIND_TAG[kind]}</span>`:''}${esc(String(e.ms||'').replace(/^Movilidad\s*·?\s*/i,''))}</small></span><span class="rt-chg">Cambiar</span></button>`;
   if(RT_KIND_NOTA[kind]) b+=`<div class="rt-note">${ico('info')}<span>${RT_KIND_NOTA[kind]}</span></div>`;
   if(mal.length) b+=`<div class="rt-note w">${ico('warn')}<span><b>Revisar:</b> se evita con lesión de ${esc(mal.join(', '))}. Toca el nombre para cambiarlo por otro.</span></div>`;

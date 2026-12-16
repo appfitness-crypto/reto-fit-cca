@@ -7,7 +7,7 @@
    La lógica vive en js/80-panel-pro.js. Se carga después de las demás hojas.
    Al final: barra de título propia cuando la app instalada en Windows usa "Window Controls Overlay". ═══ */
 
-#s-panel{
+#s-panel,.pn-box{
   --sp-font:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,"SF Pro Text",Ubuntu,"Noto Sans",Inter,"Helvetica Neue",Arial,sans-serif;
   --sp-disp:"Segoe UI Variable Display","Segoe UI",-apple-system,BlinkMacSystemFont,"SF Pro Display",Ubuntu,"Noto Sans","Inter Display",Inter,Arial,sans-serif;
   --sp-card:rgba(255,255,255,.80);
@@ -29,7 +29,7 @@
   font-family:var(--sp-font);
   font-feature-settings:"tnum";
 }
-html[data-theme="dark"] #s-panel{
+html[data-theme="dark"] #s-panel,html[data-theme="dark"] .pn-box{
   --sp-card:rgba(255,255,255,.05);
   --sp-line:rgba(255,255,255,.10); --sp-line2:rgba(255,255,255,.06);
   --sp-fill:rgba(255,255,255,.07);
@@ -254,3 +254,77 @@ html[data-theme="dark"] #s-panel{
   .det-prog{top:calc(69px + var(--wco))!important;}
   #s-panel[data-vista] .staff-side{top:calc(96px + var(--wco))!important;max-height:calc(100vh - 110px - var(--wco))!important;}
 }
+
+/* ── Editor de la rutina: foto del ejercicio para reconocerlo ── */
+.rt-exn.con-f{align-items:center;gap:14px;padding:8px 12px 8px 8px;}
+.rt-exf{position:relative;flex:none;width:96px;aspect-ratio:4/5;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(150deg,#1B2733,#0E141B);color:rgba(255,255,255,.35);}
+.rt-exf>.ico{width:34%;height:34%;}
+.rt-exf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+@media(min-width:1024px){ .rt-exf{width:112px;} }
+
+/* ══ Plan de alimentación (Dietocálculo, Porciones, Distribuye, Entrega) con el mismo estilo del panel ══ */
+.pn-box{--sp-bg:#F2F5F3;--sp-bar:rgba(242,245,243,.92);}
+html[data-theme="dark"] .pn-box{--sp-bg:#151B18;--sp-bar:rgba(21,27,24,.92);}
+.pn-box :is(div,span,p,b,strong,small,em,i,a,label,button,input,select,textarea,h1,h2,h3,h4,h5,h6,li,dt,dd,th,td,summary,option){font-family:var(--sp-font)!important;}
+.pn-box{background:var(--sp-bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:0 24px 60px -12px rgba(0,0,0,.35),0 0 0 1px var(--sp-line)!important;color:var(--sp-tx);}
+@media (min-width:900px){ .pn-box{border-radius:14px!important;} }
+.pn-box>.mx{top:14px;right:14px;width:32px;height:32px;font-size:13px;background:var(--sp-fill);border:0;color:var(--sp-tx2);}
+.pn-box>.mx:hover{background:var(--sp-seg);color:var(--sp-tx);}
+.pn-box .m-tag{margin:0 44px 2px 0;font:500 13px var(--sp-font);color:var(--sp-tx2);}
+.pn-box .m-title{font:700 26px/1.15 var(--sp-disp)!important;letter-spacing:-.01em;color:var(--sp-tx);}
+/* Pasos: control segmentado */
+.pn-box .pn-pasos{gap:2px;padding:3px;margin:12px 0 12px;border-radius:10px;background:var(--sp-seg);}
+.pn-box .pn-pasos button{min-height:36px;padding:4px 10px;border:0;border-radius:8px;background:transparent;box-shadow:none;color:var(--sp-tx2);font:500 13px var(--sp-font);justify-content:center;}
+.pn-box .pn-pasos button:hover{color:var(--sp-tx);}
+.pn-box .pn-pasos button.on{background:var(--sp-seg-on);color:var(--sp-tx);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.10),0 0 0 .5px rgba(0,0,0,.06);}
+.pn-box .pn-pasos button i{width:20px;height:20px;font:600 11px var(--sp-font);background:var(--sp-fill);color:var(--sp-tx2);}
+.pn-box .pn-pasos button.on i{background:var(--sp-ac);color:#fff;}
+.pn-box .pn-pasos button.ya i{background:var(--sp-ok-bg);color:var(--sp-ok);}
+/* Resumen fijo: Meta, Porciones, Menú */
+.pn-box .pn-sum{background:var(--sp-bar)!important;-webkit-backdrop-filter:saturate(1.6) blur(16px)!important;backdrop-filter:saturate(1.6) blur(16px)!important;border-bottom:1px solid var(--sp-line)!important;gap:8px;}
+.pn-box .pn-sum>div{padding:7px 12px;border:0;border-radius:10px;background:var(--sp-card);box-shadow:var(--sp-sh);}
+.pn-box .pn-sum small{font:600 11px var(--sp-font);letter-spacing:.02em;color:var(--sp-tx3);}
+.pn-box .pn-sum b{font:700 20px/1.2 var(--sp-disp)!important;color:var(--sp-tx);}
+.pn-box .pn-sum span{font-size:12px;color:var(--sp-tx2);}
+.pn-box .pn-sum .ok{box-shadow:0 0 0 1px color-mix(in srgb,var(--sp-ok) 40%,transparent);} .pn-box .pn-sum .ok span{color:var(--sp-ok);}
+.pn-box .pn-sum .warn{box-shadow:0 0 0 1px color-mix(in srgb,var(--sp-wa) 45%,transparent);} .pn-box .pn-sum .warn span{color:var(--sp-wa);}
+.pn-box .pn-sum .bad{box-shadow:0 0 0 1px color-mix(in srgb,var(--sp-bad) 45%,transparent);} .pn-box .pn-sum .bad span{color:var(--sp-bad);}
+/* Tarjetas */
+.pn-box :is(.pn-card,.pn-cta,.pn-comp){background:var(--sp-card)!important;border:0!important;border-radius:12px!important;box-shadow:var(--sp-sh)!important;}
+.pn-box .pn-card h3,.pn-box .pn-h{font:600 15px var(--sp-disp)!important;color:var(--sp-tx);}
+.pn-box .pn-card h3 small{font:400 12px var(--sp-font);color:var(--sp-tx3);}
+.pn-box :is(.pn-nota,.am-nota){color:var(--sp-tx2);}
+.pn-box :is(.pn-datos,.pn-calc,.pn-kcal,.pn-rc) label>span,.pn-box .pn-rc>span,.pn-box .f-lbl{font:500 12px var(--sp-font);color:var(--sp-tx2);}
+/* Campos */
+.pn-box .pn-in{min-height:34px;border:0;border-radius:8px;background:var(--sp-btn);box-shadow:var(--sp-btn-sh);}
+.pn-box .pn-in:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--sp-ac) 30%,transparent),0 0 0 1px var(--sp-ac);}
+.pn-box .pn-in input{height:34px;font:500 14px var(--sp-font);color:var(--sp-tx);}
+.pn-box .pn-in span{font-size:12px;color:var(--sp-tx3);}
+.pn-box .pn-big .pn-in input{height:44px;font:700 24px var(--sp-disp)!important;}
+.pn-box :is(select,.ti,.sf-in,.pn-ta){min-height:34px;border:0!important;border-radius:8px!important;background-color:var(--sp-btn)!important;box-shadow:var(--sp-btn-sh)!important;font:500 14px var(--sp-font)!important;color:var(--sp-tx)!important;}
+.pn-box :is(select,.ti,.sf-in,.pn-ta):focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--sp-ac) 30%,transparent),0 0 0 1px var(--sp-ac)!important;}
+.pn-box .pn-res{border:0;border-radius:8px;background:var(--sp-fill);}
+.pn-box .pn-res b{font:700 18px var(--sp-disp)!important;}
+/* Tablas */
+.pn-box :is(.pn-mac,.pn-tabla,.pn-dist,.pn-semana) :is(th,td){border-color:var(--sp-line2);}
+.pn-box :is(.pn-mac,.pn-tabla,.pn-dist,.pn-semana) thead th{font:600 11px var(--sp-font);color:var(--sp-tx3);letter-spacing:.02em;}
+/* Chips y sub-pestañas */
+.pn-box .ch{min-height:32px;border:0;border-radius:8px;background:var(--sp-btn);box-shadow:var(--sp-btn-sh);font:500 13px var(--sp-font);color:var(--sp-tx);}
+.pn-box .ch.on{background:var(--sp-ac-g);color:#fff;box-shadow:none;}
+.pn-box .pn-sub{background:var(--sp-seg);border-radius:9px;padding:3px;gap:2px;border:0;}
+.pn-box .pn-sub button{border:0;border-radius:7px;background:transparent;font:500 13px var(--sp-font);color:var(--sp-tx2);min-height:30px;}
+.pn-box .pn-sub button.on{background:var(--sp-seg-on);color:var(--sp-tx);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.10);}
+/* Botones */
+.pn-box :is(.sd-b,.sd-pri){height:auto;min-height:36px;padding:0 16px;border:0;border-radius:8px;font:500 14px var(--sp-font)!important;letter-spacing:0;text-transform:none;}
+.pn-box .sd-b{background:var(--sp-btn);box-shadow:var(--sp-btn-sh);color:var(--sp-tx);}
+.pn-box .sd-pri{background:var(--sp-ac-g);box-shadow:0 1px 2px rgba(20,86,120,.30),inset 0 1px 0 rgba(255,255,255,.14);color:#fff;font-weight:600!important;}
+.pn-box .sd-pri:hover{filter:brightness(1.07);}
+.pn-box .sd-pri .pn-sig{font-weight:inherit;}
+/* Barra inferior */
+.pn-box .pn-f{background:var(--sp-bar)!important;-webkit-backdrop-filter:saturate(1.6) blur(16px)!important;backdrop-filter:saturate(1.6) blur(16px)!important;border-top:1px solid var(--sp-line)!important;justify-content:flex-end;align-items:center;}
+.pn-box .pn-f>span:first-child{margin-right:auto;}
+.pn-box .pn-f>.sd-b:first-child{margin-right:auto;}
+.pn-box .pn-f :is(.sd-b,.sd-pri){min-height:38px;flex:0 0 auto;max-width:none;}
+.pn-box .pn-f .sd-pri{min-width:220px;}
+@media (max-width:560px){ .pn-box .pn-f .sd-pri{flex:1 1 auto;min-width:0;} .pn-box .m-title{font-size:22px!important;} }
+.pn-box .pn-f .sd-pri{gap:0;} .pn-box .pn-f .sd-pri .ico{margin-right:6px;} .pn-box .pn-f .sd-pri .pn-sig{white-space:pre;}
