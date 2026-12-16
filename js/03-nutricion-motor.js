@@ -22,19 +22,71 @@ function cinturaValida(c,est,imc){
   if((imc||0)<30 && r>0.68) return 0;   // p. ej. 126 cm de cintura con IMC 26: casi seguro un error de captura
   return c;
 }
-function composicionCorporal(s,peso){
+function composicionCorporal(s,peso,med){
   const est=+s.estatura||0, m=est/100, imc=m?peso/(m*m):0;
   const g=(s.genero||'').toUpperCase(), mujer=g.includes('MUJER')||g.includes('FEMENINO');
-  const cin=cinturaValida(s.cintura,est,imc)||0;
-  const grasa=(cin && est) ? Math.max(5,Math.min(60,64-20*est/cin+(mujer?12:0))) : null;
-  const grasaAlta=grasa!=null ? grasa>=(mujer?35:28) : (imc>=30 && !/AVAN/i.test(s.nivel||''));
-  const muscular=grasa!=null ? (imc>=27 && grasa<(mujer?28:20)) : (imc>=27 && /AVAN/i.test(s.nivel||''));
+  // % de grasa: medido (InBody o pliegues de la medición oficial) antes que estimado con la cintura (oficial o de la ficha)
+  const cin=cinturaValida(med&&med.cint||s.cintura,est,imc)||0;
+  // Orden: InBody → cintura (RFM, la oficial antes que la de la ficha) → 4 pliegues (Faulkner)
+  let grasa=null, fuenteGrasa='';
+  if(med && med.pgc>0){ grasa=med.pgc; fuenteGrasa=med.fuentePgc; }
+  else if(cin && est){ grasa=Math.max(5,Math.min(60,64-20*est/cin+(mujer?12:0))); fuenteGrasa='estimado con la cintura'+(med&&med.cint?' oficial':''); }
+  else if(med && med.pgcPl){ grasa=med.pgcPl; fuenteGrasa='estimado con 4 pliegues (Faulkner)'; }
+  const riesgo=!!(med && med.riesgo && med.riesgo.length);   // grasa visceral, cintura-cadera o cintura altas
+  const grasaAlta=(grasa!=null ? grasa>=(mujer?35:28) : (imc>=30 && !/AVAN/i.test(s.nivel||''))) || riesgo;
+  const muscAlta=!!(med && med.mmePct && med.mmePct>=(mujer?NUT_MED.mmeAlta.m:NUT_MED.mmeAlta.h));
+  const muscular=!grasaAlta && (muscAlta || (grasa!=null ? (imc>=27 && grasa<(mujer?28:20)) : (imc>=27 && /AVAN/i.test(s.nivel||''))));
   // Peso de referencia para proteína y grasas: masa magra si se conoce; con IMC ≥ 30 sin cintura, peso ajustado
   // (peso ideal de Devine + 40 % del exceso), para no recetar 190 g de proteína a quien pesa 95 kg por grasa.
   const pulg=est/2.54, ideal=Math.max(40,(mujer?45.5:50)+2.3*Math.max(0,pulg-60));
   const ref = grasa!=null ? peso*(1-grasa/100)/(mujer?0.75:0.82)   // masa magra llevada a un "peso sano" equivalente
             : (imc>=30 && !muscular) ? ideal+0.4*(peso-ideal) : peso;
-  return {imc:Math.round(imc*10)/10, grasa:grasa!=null?Math.round(grasa):null, grasaAlta, muscular, pesoRef:Math.round(Math.min(peso,ref)*10)/10, mujer};
+  return {imc:Math.round(imc*10)/10, grasa:grasa!=null?Math.round(grasa*10)/10:null, fuenteGrasa, grasaAlta, riesgo, muscular, pesoRef:Math.round(Math.min(peso,ref)*10)/10, mujer};
+}
+
+// ═════════ Mediciones oficiales (InBody, pliegues, perímetros, somatotipo: js/67) → datos para el plan ═════════
+// Reglas de diseño para usar las mediciones en el plan automático y en el del nutriólogo. Revisar con nutrición.
+const NUT_MED={
+  visceralAlta:10,                 // InBody: nivel de grasa visceral de 10 o más = alto
+  rccAlta:{h:0.90, m:0.85},        // índice cintura-cadera de riesgo (OMS)
+  cinturaAlta:{h:102, m:88},       // cintura de riesgo sustancialmente aumentado (OMS)
+  mmeAlta:{h:0.47, m:0.40},        // MME ÷ peso a partir de la cual se considera musculoso. PENDIENTE: regla de diseño
+  // Faulkner (1968) con los 4 pliegues que se miden (tríceps, subescapular, supraespinal, abdominal):
+  // % grasa = 0.153 × suma + 5.783. PENDIENTE: verificar con la fuente primaria. Solo si no hay InBody ni cintura.
+  faulkner:[0.153, 5.783],
+  // Puntos de % que se suman al superávit para ganar músculo según el somatotipo (regla de diseño)
+  somato:{ecto:5, ectomeso:2, meso:0, endomeso:-3, endo:-5},
+  prog:{grasaKg:1.5, mmeKg:0.5, pierdeMmeKg:1.0}   // cambios entre mediciones que mueven el plan (ver calcNutricion)
+};
+function nutMedicion(s){
+  if(typeof OFI==='undefined' || !s || !OFI[s.code]) return null;
+  const M=(OFI[s.code].med)||{}, tomas=['ini','mid','fin'].filter(k=>M[k]&&+M[k].peso>0);
+  if(!tomas.length) return null;
+  const k=tomas[tomas.length-1], t=M[k], peso=+t.peso;
+  const g=(s.genero||'').toUpperCase(), mujer=g.includes('MUJER')||g.includes('FEMENINO');
+  const mgDe=x=>+x.mg>0?+x.mg:(+x.pgc>0&&+x.peso>0?+x.peso*+x.pgc/100:null);
+  const pl=['tri','sub','supra','abd'].map(c=>+t[c]||0), sumaPl=pl.every(v=>v>0)?Math.round(pl.reduce((a,b)=>a+b,0)*10)/10:null;
+  // % de grasa medido = InBody (el de la hoja; si no, masa grasa ÷ peso). Solo con él se calcula la masa libre de grasa
+  // para el basal. Los pliegues dan una estimación aparte (Faulkner subestima en personas no deportistas).
+  const mg=mgDe(t);
+  const pgc=+t.pgc>0?+t.pgc:(mg!=null?Math.round(mg/peso*1000)/10:null), fuentePgc=pgc!=null?'InBody':'';
+  const pgcPl=sumaPl?Math.round((NUT_MED.faulkner[0]*sumaPl+NUT_MED.faulkner[1])*10)/10:null;
+  const out={toma:k, fecha:t.fecha||'', peso, pgc, fuentePgc, pgcPl, mlg:pgc!=null?Math.round(peso*(1-pgc/100)*10)/10:null,
+    mme:+t.mme>0?+t.mme:null, visc:+t.visc>0?+t.visc:null, rcc:+t.rcc>0?+t.rcc:null, cint:+t.cint>0?+t.cint:null, cad:+t.cad>0?+t.cad:null,
+    brazo:+t.brazo>0?+t.brazo:null, score:+t.score>0?+t.score:null, sumaPl, somato:t.somato||(M.ini&&M.ini.somato)||'', riesgo:[]};
+  out.mmePct=out.mme?Math.round(out.mme/peso*1000)/1000:null;
+  const rccC=out.rcc||(out.cint&&out.cad?Math.round(out.cint/out.cad*100)/100:null);
+  if(out.visc>=NUT_MED.visceralAlta) out.riesgo.push('grasa visceral alta (nivel '+out.visc+')');
+  out.rcc=rccC;
+  if(rccC && rccC>=(mujer?NUT_MED.rccAlta.m:NUT_MED.rccAlta.h)) out.riesgo.push('cintura-cadera alta ('+rccC+')');
+  if(out.cint && out.cint>=(mujer?NUT_MED.cinturaAlta.m:NUT_MED.cinturaAlta.h)) out.riesgo.push('cintura alta ('+out.cint+' cm)');
+  // Cambio desde la medición anterior (inicial → intermedia → final)
+  if(tomas.length>=2){
+    const a=M[tomas[tomas.length-2]], r1=x=>Math.round(x*10)/10, ma=mgDe(a);
+    out.prog={desde:tomas[tomas.length-2], dPeso:r1(peso-+a.peso), dMme:(out.mme&&+a.mme>0)?r1(out.mme-+a.mme):null, dMg:(mg!=null&&ma!=null)?r1(mg-ma):null,
+      dCint:(out.cint&&+a.cint>0)?r1(out.cint-+a.cint):null};
+  }
+  return out;
 }
 // Recalibración: tendencia del peso (mínimos cuadrados) de las últimas 6 semanas.
 // Necesita 3 pesajes o más que abarquen 14 días o más, y el último de hace 14 días o menos.
@@ -60,8 +112,12 @@ function nutRecalibrar(s, kcalPlan, tdeeEst){
   return {tdee:Math.round(tdeeEst+corr), corr:Math.round(corr), pendiente, semanas:Math.round((tN-t0)/(7*dia)*10)/10, pesajes:n, esperado:Math.round((kcalPlan-tdeeEst)*7/7700*100)/100};
 }
 function calcNutricion(s){
-  const peso = +pesoActual(s) || 70;
-  const faltan = [!(+s.edad>0)&&'edad', !(+s.estatura>0)&&'estatura', !(+pesoActual(s)>0)&&'peso'].filter(Boolean);
+  const med = nutMedicion(s);
+  // Peso: el de la medición oficial si es igual o más reciente que su último pesaje
+  const ultLog = (comoArray(s&&s.logs&&s.logs.pesoCorporal).slice(-1)[0])||null;
+  const pesoMed = med && med.peso>0 && (!ultLog || !ultLog.fecha || !med.fecha || med.fecha>=ultLog.fecha);
+  const peso = pesoMed ? med.peso : (+pesoActual(s) || 70);
+  const faltan = [!(+s.edad>0)&&'edad', !(+s.estatura>0)&&'estatura', !(pesoMed||+pesoActual(s)>0)&&'peso'].filter(Boolean);
   const est = +s.estatura || 170, edad = +s.edad || 30;
   // BMR Mifflin-St Jeor
   const bmrH = 10*peso + 6.25*est - 5*edad + 5;
@@ -70,14 +126,13 @@ function calcNutricion(s){
   const g=(s.genero||'').toUpperCase();
   const esHombre = g.includes('HOMBRE')||g.includes('MASCULINO');
   const esMujer = g.includes('MUJER')||g.includes('FEMENINO');
-  const comp = composicionCorporal(s,peso);
+  const comp = composicionCorporal(s,peso,med);
   // ── 1. Metabolismo basal (no depende del objetivo) ──
   // Con medición oficial InBody (masa libre de grasa medida) → Cunningham: 500 + 22 × MLG.
   // Sin ella → Mifflin-St Jeor. El % de grasa estimado con la cintura NO cambia el basal: es una estimación
   // y un error de captura en la cintura lo movía cientos de kcal (antes se usaba Katch-McArdle con ese dato).
-  const ib = typeof nutInbody==='function' ? nutInbody(s) : null;
   let bmr, bmrMetodo;
-  if(ib && ib.mlg>20){ bmr=Math.round(500+22*ib.mlg); bmrMetodo='Cunningham con InBody ('+ib.mlg+' kg de masa libre de grasa, '+ib.fecha+')'; }
+  if(med && med.mlg>20){ bmr=Math.round(500+22*med.mlg); bmrMetodo='Cunningham con InBody ('+med.mlg+' kg de masa libre de grasa'+(med.fecha?', '+fmtFecha(med.fecha):'')+')'; }
   else { bmr=Math.round(esHombre ? bmrH : esMujer ? bmrM : (bmrH+bmrM)/2); bmrMetodo='Mifflin-St Jeor'+(esHombre||esMujer?'':' (promedio: falta el sexo)'); }
 
   // Factor de actividad: actividad del trabajo (base) + cada día de entrenamiento.
@@ -89,16 +144,29 @@ function calcNutricion(s){
   // ── 2. Gasto energético total (basal × actividad), como rango de ±10 % ──
   let tdee = Math.round(bmr * factor);
 
+  // Lo que mueve el plan según las mediciones oficiales (reglas de diseño en NUT_MED)
+  const P=med&&med.prog, NP=NUT_MED.prog;
+  const medPts = med&&med.somato ? (NUT_MED.somato[med.somato]||0) : 0;
+  const medPtsTxt = medPts ? (medPts>0?'+':'')+medPts+' por somatotipo '+(typeof OFI_SOMATO!=='undefined'&&OFI_SOMATO[med.somato]?OFI_SOMATO[med.somato].toLowerCase():med.somato) : '';
+  const subeGrasa = !!(P && P.dMg!=null && P.dMme!=null && P.dMg>=NP.grasaKg && P.dMme<NP.mmeKg);
+  const pierdeMme = !!(P && P.dMme!=null && P.dMme<=-NP.pierdeMmeKg);
   // Ajuste calórico según objetivo (función del gasto total: se usa antes y después de recalibrar con el peso)
   const ajustar=(tdee)=>{
     let kcal, ajusteTxt, protKg, nota;
     switch(s.objetivo){
       case 'PERDER PESO':
-        kcal = Math.round(Math.max(tdee * 0.82, tdee - 500)); // déficit ~18 %, máximo 500 kcal/día
+        if(pierdeMme){   // perdió masa muscular entre mediciones: déficit más suave y más proteína
+          kcal = Math.round(Math.max(tdee * 0.85, tdee - 500));
+          ajusteTxt = 'Déficit suave (−15% del gasto total) por la masa muscular que bajó';
+          protKg = 2.4;
+          nota = 'Entre tus mediciones bajó tu masa muscular ('+med.prog.dMme+' kg): el déficit se suaviza y la proteína sube a 2.4 g/kg para cuidar tu músculo. Sigue con tus pesas.';
+        } else {
+          kcal = Math.round(Math.max(tdee * 0.82, tdee - 500)); // déficit ~18 %, máximo 500 kcal/día
+          ajusteTxt = tdee*0.18>500 ? 'Déficit moderado (−500 kcal del gasto total)' : 'Déficit moderado (−18% del gasto total)';
+          protKg = 2.0;
+          nota = 'Comes un poco menos de lo que gastas, sin restricción extrema. Proteína alta (2.0 g/kg) para preservar masa muscular. Sentirás más hambre: contrólala con volumen de verduras y proteína en cada comida.';
+        }
         if(kcal < bmr) kcal = bmr;      // nunca por debajo del basal
-        ajusteTxt = tdee*0.18>500 ? 'Déficit moderado (−500 kcal del gasto total)' : 'Déficit moderado (−18% del gasto total)';
-        protKg = 2.0;
-        nota = 'Comes un poco menos de lo que gastas, sin restricción extrema. Proteína alta (2.0 g/kg) para preservar masa muscular. Sentirás más hambre: contrólala con volumen de verduras y proteína en cada comida.';
         break;
       case 'RECOMPOSICIÓN CORPORAL':
         kcal = Math.round(tdee * 0.93); // ligeramente por debajo del mantenimiento
@@ -115,10 +183,16 @@ function calcNutricion(s){
           nota = 'Con tu composición actual conviene ganar músculo mientras bajas grasa (recomposición): calorías un poco por debajo de tu gasto y proteína alta. Tu peso puede bajar despacio mientras tu fuerza sube; eso es progreso.';
           break;
         }
-        kcal = Math.round(tdee * (comp.muscular ? 1.05 : 1.10)); // superávit ~10% (5% si ya es musculoso: gana más lento y con menos grasa)
-        ajusteTxt = comp.muscular ? 'Superávit ligero (+5% del gasto total)' : 'Superávit ligero (+10% del gasto total)';
+        { // superávit ~10% (5% si ya es musculoso: gana más lento y con menos grasa), ajustado por somatotipo y por lo que cambió entre mediciones
+          let pct = (comp.muscular ? 5 : 10) + medPts;
+          if(subeGrasa) pct = Math.min(pct, 5);
+          pct = Math.max(3, Math.min(20, pct));
+          kcal = Math.round(tdee * (1 + pct/100));
+          ajusteTxt = 'Superávit ligero (+'+pct+'% del gasto total)'+(subeGrasa?' · subió más grasa que músculo':medPtsTxt?' · '+medPtsTxt:'');
+        }
         protKg = 1.8;
         nota = 'Superávit controlado para construir músculo minimizando grasa. Prioriza carbohidratos alrededor del entrenamiento (antes y después). Creatina monohidratada 3–5 g/día es el suplemento con más evidencia.';
+        if(subeGrasa) nota += ' Entre tus mediciones subió tu grasa ('+(med.prog.dMg>0?'+':'')+med.prog.dMg+' kg) más que tu masa muscular ('+(med.prog.dMme>0?'+':'')+med.prog.dMme+' kg): el superávit baja a 5 % para que ganes con menos grasa.';
         break;
       case 'FUERZA PURA':
         kcal = Math.round(tdee * 1.05);
@@ -169,12 +243,18 @@ function calcNutricion(s){
 
   if(pRef<peso-0.5) nota += ' Proteína y grasas calculadas sobre '+pRef+' kg (peso de referencia por tu composición corporal), no sobre tu peso total.';
   if(comp.imc>=30 && comp.grasa==null) nota += ' Agrega tu medida de cintura en tu perfil para afinar este cálculo.';
+  if(med){
+    nota += ' Este plan usa tu medición '+(typeof OFI_TOMAS!=='undefined'&&OFI_TOMAS[med.toma]?OFI_TOMAS[med.toma].toLowerCase():'oficial')+(med.fecha?' del '+fmtFecha(med.fecha):'')+(comp.grasa!=null?': '+comp.grasa+' % de grasa ('+comp.fuenteGrasa+')':'')+'.';
+    if(med.riesgo.length && s.objetivo==='GANAR MÚSCULO') nota += ' Por tu '+med.riesgo.join(' y ')+', primero conviene bajar grasa mientras ganas músculo: por eso no hay superávit.';
+    else if(med.riesgo.length) nota += ' Tu '+med.riesgo.join(' y ')+': cuida azúcares y bebidas dulces, alcohol y fritos; prefiere fibra, verduras y grasas de aguacate, nueces y aceite de oliva.';
+  }
   if(faltan.length) nota += ' Falta tu '+faltan.join(' y ')+' en tu perfil: este cálculo es aproximado hasta que lo completes.';
   // ── 3. Ajuste por objetivo: lo único que cambia al pasar de ganar músculo a perder grasa ──
   const tdeeRango = [Math.round(tdee*0.9), Math.round(tdee*1.1)];
   const ajustePct = tdee ? Math.round((kcal/tdee-1)*1000)/10 : 0;
   const objetivoAplicado = (s.objetivo==='GANAR MÚSCULO' && comp.grasaAlta) ? 'RECOMPOSICIÓN CORPORAL' : s.objetivo;
-  return { bmr, bmrMetodo, factor, factorTxt, tdee, tdeeEst, recal, tdeeRango, ajustePct, objetivoAplicado, kcal, prot, protKg, grasas, carbs, agua, ajusteTxt, nota, pesoBase: peso, imc:comp.imc, grasaPct:comp.grasa, pesoRef:pRef, dias:parseInt(s.dias)||null };
+  const medAjuste={pts:(s.objetivo==='GANAR MÚSCULO'&&!comp.grasaAlta)?(subeGrasa?null:medPts):0, subeGrasa, pierdeMme};   // para la filosofía del nutriólogo (js/70)
+  return { bmr, bmrMetodo, factor, factorTxt, tdee, tdeeEst, recal, tdeeRango, ajustePct, objetivoAplicado, kcal, prot, protKg, grasas, carbs, agua, ajusteTxt, nota, pesoBase: peso, pesoFuente: pesoMed?'medición oficial':'su pesaje', imc:comp.imc, grasaPct:comp.grasa, grasaFuente:comp.fuenteGrasa, pesoRef:pRef, med, medAjuste, dias:parseInt(s.dias)||null };
 }
 // Reparto de kcal por número de comidas (regla de diseño de docs/NUTRICION-DEPORTIVA.md; respeta la comida fuerte de 14 a 17 h)
 const MEAL_TEMPLATES={

@@ -59,11 +59,15 @@ const nutBorrador={};   // código → requerimientos que se están ajustando en
 function nutDesgloseHTML(b,nut,obj){
   const f=n=>Number(n).toLocaleString('es-MX'), sig=b.ajustePct>0?'+':'';
   const cambio=obj && b.objetivoAplicado && b.objetivoAplicado!==obj;
+  const md=b.med, sg=x=>(x>0?'+':'')+x;
+  const medLi=md?`<li><span>0 · Mediciones oficiales</span><b>${b.grasaPct!=null?b.grasaPct+' %':'—'}</b><small>Medición ${esc((OFI_TOMAS[md.toma]||'').toLowerCase())}${md.fecha?' del '+esc(fmtFecha(md.fecha)):''}: peso ${md.peso} kg${b.grasaPct!=null?' · grasa '+b.grasaPct+' % ('+esc(b.grasaFuente||'')+')':''}${md.sumaPl?' · pliegues '+md.sumaPl+' mm':''}${md.mme?' · MME '+md.mme+' kg':''}${md.visc?' · visceral '+md.visc:''}${md.rcc?' · cintura-cadera '+md.rcc:''}${md.somato?' · '+esc((OFI_SOMATO[md.somato]||'').toLowerCase()):''}${md.prog?'. Desde la '+esc((OFI_TOMAS[md.prog.desde]||'').toLowerCase())+': '+[md.prog.dMme!=null?'músculo '+sg(md.prog.dMme)+' kg':'', md.prog.dMg!=null?'grasa '+sg(md.prog.dMg)+' kg':''].filter(Boolean).join(', '):''}${md.riesgo.length?'. <b>Riesgo:</b> '+esc(md.riesgo.join(', ')):''}.</small></li>`
+    :`<li><span>0 · Mediciones oficiales</span><b>—</b><small>Sin medición todavía: el cálculo usa la ficha${b.grasaPct!=null?' ('+esc(b.grasaFuente||'')+')':''}. Con InBody o pliegues se afina.</small></li>`;
   return `<ol class="nt-pasos">
+    ${medLi}
     <li><span>1 · Metabolismo basal</span><b>${f(b.bmr)} kcal</b><small>${esc(b.bmrMetodo||'')}</small></li>
     <li><span>2 · Gasto total</span><b>${f(b.tdee)} kcal</b><small>${f(b.bmr)} × ${b.factor} (${esc(b.factorTxt||'')}) · rango ${f(b.tdeeRango[0])}–${f(b.tdeeRango[1])}</small></li>
     ${b.recal?`<li><span>2b · Recalibrado con su peso</span><b>${b.recal.corr>0?'+':''}${f(b.recal.corr)} kcal</b><small>Estimado ${f(b.tdeeEst)} → ${f(b.tdee)}. En ${b.recal.semanas} semanas (${b.recal.pesajes} pesajes) su peso cambió ${b.recal.pendiente>0?'+':''}${b.recal.pendiente} kg/sem; con su plan se esperaba ${b.recal.esperado>0?'+':''}${b.recal.esperado}. Supone que comió lo de su plan; se corrige la mitad de la diferencia y máximo 15 %.</small></li>`:`<li><span>2b · Recalibración con su peso</span><b>—</b><small>Se activa con 3 pesajes o más en 2 semanas o más (los suyos o los del InBody).</small></li>`}
-    <li><span>3 · Ajuste por objetivo</span><b>${sig}${b.ajustePct} %</b><small>${esc(b.ajusteTxt||'')}${cambio?' · Su objetivo es aumento muscular, pero con su % de grasa estimado se aplica recomposición (sin superávit).':''}</small></li>
+    <li><span>3 · Ajuste por objetivo</span><b>${sig}${b.ajustePct} %</b><small>${esc(b.ajusteTxt||'')}${cambio?' · Su objetivo es aumento muscular, pero con su '+(b.med&&b.med.riesgo.length?esc(b.med.riesgo.join(' y ')):'% de grasa'+(b.grasaFuente?' ('+esc(b.grasaFuente)+')':''))+' se aplica recomposición (sin superávit).':''}</small></li>
     <li class="tot"><span>Meta automática</span><b>${f(b.kcal)} kcal</b><small>${f(b.tdee)} ${b.ajustePct<0?'−':'+'} ${Math.abs(b.ajustePct)} % · proteína ${b.protKg} g/kg sobre ${b.pesoRef} kg</small></li>
   </ol>
   ${nut.manual?`<p class="nt-aviso">${nut.adaptado?'El ajuste del staff se adaptó solo al nuevo peso o frecuencia (se escala con el gasto total). ':''}Lo que ve el socio es el ajuste del staff: ${f(nut.kcal)} kcal.</p>`:''}

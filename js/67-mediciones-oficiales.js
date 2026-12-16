@@ -51,11 +51,11 @@ function ofiEscuchar(){
   }, e=>{ console.warn('oficial',e&&e.code); ofiClave=''; });
 }
 function ofiDe(code){ return OFI[code]||{}; }
-// Última medición InBody con masa libre de grasa (para el metabolismo basal: js/03-nutricion-motor.js)
+// Última medición oficial con masa libre de grasa (para el metabolismo basal: js/03-nutricion-motor.js y js/70)
+// Usa la última medición: InBody o, si no hay, los 4 pliegues (nutMedicion en js/03)
 function nutInbody(s){
-  const m=(s&&OFI[s.code]&&OFI[s.code].med)||{}, t=m.fin||m.mid||m.ini; if(!t || !(+t.peso>0)) return null;
-  const mg=+t.mg>0?+t.mg:(+t.pgc>0?+t.peso*+t.pgc/100:null); if(mg==null) return null;
-  return {mlg:Math.round((+t.peso-mg)*10)/10, peso:+t.peso, fecha:t.fecha?fmtFecha(t.fecha):''};
+  const c=typeof nutMedicion==='function'?nutMedicion(s):null; if(!c || !(c.mlg>0)) return null;
+  return {mlg:c.mlg, peso:c.peso, fecha:c.fecha?fmtFecha(c.fecha):'', fuente:c.fuentePgc};
 }
 
 // ── Resultado y jueces ──
