@@ -1329,7 +1329,8 @@ function imgErr(el){
   if(r.length){ el.dataset.c=r.slice(1).join('|'); el.src=imgSrc(r[0]); } else { el.remove(); }
 }
 function iconoTipo(t){ t=slugImg(t); if(/cardio|hiit|resist/.test(t)) return 'heart'; if(/movil|yoga|flex|estir|core/.test(t)) return 'stretch'; if(/descanso|recuper/.test(t)) return 'moon'; return 'dumbbell'; }
-function basesSesion(tipo){ const t=slugImg(tipo), p=t.split('-')[0]; return ['sesiones/'+t,'sesiones/'+p,'sesiones/general']; }
+// "Hombros", "Glúteos"…: el plural usa la foto del singular (hombro.webp)
+function basesSesion(tipo){ const t=slugImg(tipo), p=t.split('-')[0], s=p.replace(/s$/,''); return [...new Set(['sesiones/'+t,'sesiones/'+p,'sesiones/'+s,'sesiones/general'])]; }
 // Nombres de ejercicio que usan la foto (y la ficha) de otro: en "X o Y" y "X / Y" va la del
 // primero, y una nota entre paréntesis no cambia el ejercicio.
 const EJ_ALIAS={
