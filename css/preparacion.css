@@ -45,6 +45,16 @@
 .cal-opts button.sel{background:var(--sp-ac-soft,rgba(20,86,120,.1));box-shadow:inset 0 0 0 1.5px var(--sp-ac,var(--p));}
 .cal-opts button.sel b{color:var(--sp-ac,var(--p));}
 .cal-eq:focus-visible,.cal-mov:focus-visible,.cal-opts button:focus-visible{outline:2px solid var(--sp-ac,var(--p));outline-offset:2px;}
+/* Aproximación: dónde va (primero de fuerza fijo + ejercicios elegidos) */
+.cal-apx-donde{display:grid;gap:0;min-width:0;}
+.cal-apx-donde .cal-movs{margin-bottom:8px;}
+.cal-apx-fijo{display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px 12px;border-radius:10px;background:var(--sp-fill,var(--gl));}
+.cal-apx-fijo .ico{width:16px;height:16px;flex:none;margin-top:2px;color:var(--sp-ac,var(--p));stroke-width:2.6;}
+.cal-apx-fijo b{display:block;font-size:13px;font-weight:600;color:var(--sp-tx,var(--t));}
+.cal-apx-fijo small{display:block;font-size:11.5px;color:var(--sp-tx3,var(--mu));margin-top:2px;line-height:1.3;}
+.cal-apx-add select{flex:1;min-width:0;width:100%;max-width:100%;text-overflow:ellipsis;}
+.cal-apx-base{justify-self:start;margin-top:8px;padding:6px 0;border:0;background:none;color:var(--sp-ac,var(--p));font:600 12.5px var(--sp-font,inherit);text-align:left;cursor:pointer;}
+.cal-apx-base:focus-visible{outline:2px solid var(--sp-ac,var(--p));outline-offset:2px;}
 @media (max-width:520px){
   .cal-seg{grid-template-columns:repeat(3,minmax(0,1fr));}
   .cal-opts{grid-template-columns:1fr;}

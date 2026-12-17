@@ -94,8 +94,10 @@ function introPrepHTML(cal,ejs){
     const t=b==='libre'&&cal.prep?'Además':tit;
     return `<div class="si-blq"><div class="si-blq-h"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div><div class="si-cal">${l.map(item).join('')}</div></div>`;
   }).join('');
-  const A=cal.aprox, iA=A&&A.on?aproxIndice(ejs,A):-1, pc=iA>=0?aproxPcts(A):null;   // solo en el primer ejercicio de fuerza
-  const apx=pc?`<div class="si-apx">${ico('up')}<p><b>Aproximación de carga</b>Antes de tu primer ejercicio de fuerza, ${esc(ejs[iA].nm)}, haces ${pc.length} series ligeras: ${pc.map(p=>APROX_REPS[p]+' reps al '+p+'%').join(', ')} de tu peso de trabajo. Así el músculo entra a la parte fuerte; los siguientes ya llegan calientes. En la sesión te decimos cuánto cargar.</p></div>`:'';
+  // Aproximación: el primer ejercicio de fuerza + los pesados que eligió el entrenador
+  const A=cal.aprox, iA=A&&A.on?aproxIndices(ejs,A):[], pc=iA.length?aproxPcts(A):null;
+  const nms=iA.map(i=>esc(ejs[i].nm)), donde=nms.length===1?nms[0]:nms.slice(0,-1).join(', ')+' y '+nms[nms.length-1];
+  const apx=pc?`<div class="si-apx">${ico('up')}<p><b>Aproximación de carga</b>Antes de ${donde} haces ${pc.length} series ligeras: ${pc.map(p=>APROX_REPS[p]+' reps al '+p+'%').join(', ')} de tu peso de trabajo, para que el cuerpo se acostumbre al peso antes de cargar fuerte. En la sesión te decimos cuánto cargar.</p></div>`:'';
   return grupos+apx;
 }
 function introHTML(s,k){
