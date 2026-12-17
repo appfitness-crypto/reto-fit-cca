@@ -571,7 +571,7 @@ function renderSes(){
   const nSer=seriesHoy(e0,aj)||parseInt(e0.series)||1, big=sesBigTxt(e0,i,especial,w,nSer), dist=sesEsDist(e0);
   const alts=e0.alternativas||[], altSel=reg.alt;
   const prog=ejs.map((x,j)=>{ const p=sesAvance(j,x); return `<button type="button" class="en-rail-i${p>=1?' ok':''}${j===i?' now':''}" onclick="sesIrA(${j})" aria-label="Ejercicio ${j+1}: ${esc(x.nm)}${p>=1?', hecho':''}"${j===i?' aria-current="step"':''}>${pic(basesEjercicioMini(x),'dumbbell','thumb')}<em class="en-rail-n" aria-hidden="true">${j+1}</em></button>`; }).join('');
-  const hechosN=ejs.filter((x,j)=>sesAvance(j,x)>=1).length;
+  const hechosN=ejs.filter((x,j)=>sesAvance(j,x)>=1).length, sig=ejs[i+1];
   let series='';
   if(especial){
     const r=rxTexto(e0,s), n=sesHechas(i);
@@ -614,7 +614,6 @@ function renderSes(){
     }
     series=`${btnTiempo?`<div class="en-tm-row">${btnTiempo}</div>`:''}<div class="en-sets en-sets-cine">${card}</div>`;
   }
-  const sig=ejs[i+1];
   cont.innerHTML=`
     <div class="en-s-top">
       <button type="button" class="en-icon-btn" aria-label="Salir de la sesión (se guarda lo que llevas)" onclick="sesSalir()">${ico('chevl')}</button>
