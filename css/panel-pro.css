@@ -7,7 +7,7 @@
    La lógica vive en js/80-panel-pro.js. Se carga después de las demás hojas.
    Al final: barra de título propia cuando la app instalada en Windows usa "Window Controls Overlay". ═══ */
 
-#s-panel,.pn-box{
+#s-panel,.pn-box,.filo-box{
   --sp-font:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,"SF Pro Text",Ubuntu,"Noto Sans",Inter,"Helvetica Neue",Arial,sans-serif;
   --sp-disp:"Segoe UI Variable Display","Segoe UI",-apple-system,BlinkMacSystemFont,"SF Pro Display",Ubuntu,"Noto Sans","Inter Display",Inter,Arial,sans-serif;
   --sp-card:rgba(255,255,255,.80);
@@ -29,7 +29,7 @@
   font-family:var(--sp-font);
   font-feature-settings:"tnum";
 }
-html[data-theme="dark"] #s-panel,html[data-theme="dark"] .pn-box{
+html[data-theme="dark"] #s-panel,html[data-theme="dark"] .pn-box,html[data-theme="dark"] .filo-box{
   --sp-card:rgba(255,255,255,.05);
   --sp-line:rgba(255,255,255,.10); --sp-line2:rgba(255,255,255,.06);
   --sp-fill:rgba(255,255,255,.07);
@@ -386,3 +386,48 @@ html[data-theme="dark"] .pn-box{--sp-bg:#151B18;--sp-bar:rgba(21,27,24,.92);}
 #s-panel .sp-zona .fx-del .ico{width:15px;height:15px;}
 /* Botón "ver perfil" sobre la fila elegida en azul */
 #staff-socio-list .sl-item.sel .sl-der>button,#staff-socio-list .sl-item.sel .sl-der .ver-perfil{background:rgba(255,255,255,.18)!important;color:#fff!important;box-shadow:none!important;border-color:transparent!important;}
+
+/* ══ Mi filosofía: asistente de 15 pasos con el estilo del panel ══ */
+.filo-box{--sp-bg:#F2F5F3;--sp-bar:rgba(242,245,243,.94);max-width:620px!important;padding:0 22px 0!important;background:var(--sp-bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:0 24px 60px -12px rgba(0,0,0,.35),0 0 0 1px var(--sp-line)!important;color:var(--sp-tx);}
+html[data-theme="dark"] .filo-box{--sp-bg:#151B18;--sp-bar:rgba(21,27,24,.94);}
+@media (min-width:700px){ .filo-box{border-radius:14px!important;} }
+.filo-box :is(div,span,p,b,strong,small,em,i,a,label,button,input,select,textarea,h1,h2,h3,h4,h5,h6,li,summary,option){font-family:var(--sp-font)!important;}
+.filo-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;margin:0 -22px;padding:14px 16px 10px 22px;background:var(--sp-bar);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);}
+#filo-modal-tag{flex:1;min-width:0;font:600 12px var(--sp-font)!important;letter-spacing:.04em;color:var(--sp-tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.filo-gs{min-height:32px;padding:0 12px;border:0;border-radius:8px;background:var(--sp-btn);box-shadow:var(--sp-btn-sh);color:var(--sp-tx);font:500 13px var(--sp-font);cursor:pointer;white-space:nowrap;}
+.filo-x{width:32px;height:32px;flex:none;border:0;border-radius:50%;background:var(--sp-fill);color:var(--sp-tx2);font-size:13px;cursor:pointer;}
+.filo-x:hover,.filo-gs:hover{filter:brightness(.96);}
+.filo-pasos{margin:2px 0 8px;}
+.filo-ir select{width:100%;min-height:34px;padding:0 30px 0 10px;border:0;border-radius:8px;background-color:var(--sp-btn);box-shadow:var(--sp-btn-sh);color:var(--sp-tx);font:500 13px var(--sp-font)!important;}
+.filo-box .filo-track{position:static;height:4px;margin:0 0 16px;border-radius:99px;background:var(--sp-fill);}
+.filo-box .filo-track .prog-fill{background:var(--sp-ac-g)!important;border-radius:99px;}
+.filo-paso{margin:0 0 4px;font:500 12px var(--sp-font)!important;color:var(--sp-tx3);}
+.filo-box .q-title{font:700 22px/1.2 var(--sp-disp)!important;letter-spacing:-.01em;text-transform:none;color:var(--sp-tx);margin:0 0 6px;}
+.filo-box .q-sub{font:500 13px/1.4 var(--sp-font)!important;color:var(--sp-tx2);margin:14px 0 8px!important;}
+.filo-box #filo-body>div:first-child+.q-title{margin-top:0;}
+.filo-box textarea{min-height:44px;padding:10px 12px!important;border:0!important;border-radius:8px!important;background:var(--sp-btn)!important;box-shadow:var(--sp-btn-sh);font:400 14px/1.45 var(--sp-font)!important;color:var(--sp-tx)!important;}
+.filo-box textarea:focus,.filo-ir select:focus,.filo-box select:focus,.filo-box input:not([type=range]):focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--sp-ac) 30%,transparent),0 0 0 1px var(--sp-ac)!important;}
+.filo-box :is(select.ti,.ti,input.ti,.sf-in){min-height:34px;border:0!important;border-radius:8px!important;background-color:var(--sp-btn)!important;box-shadow:var(--sp-btn-sh)!important;color:var(--sp-tx)!important;font:500 13.5px var(--sp-font)!important;}
+/* Deslizadores */
+.filo-box input[type=range]{height:4px;background:var(--sp-fill);accent-color:var(--sp-ac)!important;}
+.filo-box input[type=range]::-webkit-slider-thumb{width:20px;height:20px;border:0;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 2px 5px rgba(0,0,0,.22);}
+.filo-box input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 2px 5px rgba(0,0,0,.22);}
+.filo-box input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px color-mix(in srgb,var(--sp-ac) 40%,transparent);}
+.filo-box [id^="fs-"]{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:6px;background:var(--sp-ac-soft);color:var(--sp-ac)!important;font:600 12px var(--sp-font)!important;}
+/* Opciones */
+.filo-box .opts{gap:6px!important;}
+.filo-box .opt{padding:10px 12px!important;border:0!important;border-radius:10px!important;background:var(--sp-card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:var(--sp-sh)!important;}
+.filo-box .opt:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--sp-ac) 45%,transparent)!important;}
+.filo-box .opt.sel{background:var(--sp-ac-soft)!important;box-shadow:0 0 0 1.5px var(--sp-ac)!important;}
+.filo-box .opt .ol{font:600 14px var(--sp-font)!important;color:var(--sp-tx);}
+.filo-box .opt .os{font:400 12.5px var(--sp-font)!important;color:var(--sp-tx2);}
+.filo-box .opt.sel .ol{color:var(--sp-ac);}
+.filo-box .filo-chip{padding:6px 12px;border:0;border-radius:8px;background:var(--sp-btn);box-shadow:var(--sp-btn-sh);font:500 13px var(--sp-font)!important;color:var(--sp-tx);}
+.filo-box .filo-chip.fav{background:var(--sp-ok-bg);color:var(--sp-ok);box-shadow:0 0 0 1px color-mix(in srgb,var(--sp-ok) 40%,transparent);}
+.filo-box .filo-chip.no{background:var(--sp-bad-bg);color:var(--sp-bad);box-shadow:none;}
+.filo-box .filo-fija{background:var(--sp-card);box-shadow:var(--sp-sh);border-radius:10px;color:var(--sp-tx2);}
+/* Navegación inferior fija */
+.filo-box #filo-nav{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:10px;margin:16px -22px 0!important;padding:12px 22px calc(12px + var(--safe-b,0px));background:var(--sp-bar);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);border-top:1px solid var(--sp-line);}
+.filo-box .btn-prev{width:40px;height:40px;border:0;border-radius:8px;background:var(--sp-btn);box-shadow:var(--sp-btn-sh);font-size:16px;color:var(--sp-tx);}
+.filo-box .btn-next{flex:1;height:40px;border:0;border-radius:8px;background:var(--sp-ac-g);box-shadow:0 1px 2px rgba(20,86,120,.3);color:#fff;font:600 14px var(--sp-font)!important;letter-spacing:0;text-transform:none;text-align:center;padding:0 16px;}
+.filo-box .btn-next::after,.filo-box .btn-next::before{display:none!important;}

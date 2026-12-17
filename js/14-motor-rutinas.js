@@ -51,7 +51,7 @@ function ctxDesdePerfil(p, filo){
     dosisH:(f.dosis&&f.dosis.hipertrofia)||'', metodoInt:(f.structure&&f.structure.method)||'',
     evitaNm:[...String((f.seleccion&&f.seleccion.nunca)||'').split(/[,;\n]+/).map(kbNorm).filter(x=>x.length>2), ...evitaSeleccion(f.seleccion,nivelNum(p.nivel),p.objetivo)],   // lo que el entrenador nunca programa
     dosisR:(f.dosis&&f.dosis.resistencia)||'', descT:(f.dosis&&f.dosis.desc)||{}, pctT:(f.dosis&&f.dosis.pct)||{},
-    volT:f.volumen||{}, maxEj:maxEjSesion(f.sesion), seguidos:(f.sesion&&f.sesion.seguidos)||'', rirT:(f.progresion&&f.progresion.rir)||{},
+    volT:f.volumen||{}, maxEj:maxEjSesion(f.sesion), core:(f.sesion&&f.sesion.core)||'', seguidos:(f.sesion&&f.sesion.seguidos)||'', rirT:(f.progresion&&f.progresion.rir)||{},
     nivel:nivelNum(p.nivel), obj:objLetra(p.objetivo), objetivo:p.objetivo||'',
     les:lesionKeys(p.limitaciones), evita:m.evita||[],
     fav:[...new Set([...(m.favoritos||[]), ...((typeof filoModeloPara==='function'&&filoModeloPara(f,p.objetivo)&&filoAprenderRutina(filoModeloPara(f,p.objetivo).texto).metodos)||[])])].filter(id=>!(m.evita||[]).includes(id)),   // + los métodos que usa en su rutina modelo
@@ -430,6 +430,11 @@ function aplicarMetodo(e,id,extra){
       const p=repsOrig.split('—'), extra=M.reps.replace(/^[^·]*·\s*/,'');
       if(!repsOrig.includes(extra)) e.reps=p[0].trim()+' · '+extra+(p[1]?' — '+p[1].trim():'');
     }
+    else if((id==='piramide_asc'||id==='piramide_desc') && e.rir!=null && (repsOrig.split('—')[0].match(/\d{1,2}/g)||[]).length>=2){   // pirámide dentro del rango del entrenador
+      const p=repsOrig.split('—'), n=(p[0].match(/\d{1,2}/g)||[]).map(Number), a=Math.min(...n), b=Math.max(...n);
+      const esc=[0,1,2,3].map(i=>Math.round(b-(b-a)*i/3));
+      e.reps=(id==='piramide_asc'?esc:esc.reverse()).join('-')+(p[1]?' — '+p[1].trim():'');
+    }
     else { const prop=(repsOrig.split('—')[1]||'').trim(); e.reps=M.reps+(prop?' — '+prop:''); }
   }
 }
@@ -607,13 +612,15 @@ function limitarEjercicios(semana,ctx){
   const cubre=id=>{ const P=typeof MET_PATRONES!=='undefined'&&MET_PATRONES[id]; return P?(semana||[]).reduce((a,d)=>a+((d&&d.ejercicios)||[]).filter(e=>P.rx.test(kbNorm(e.nm||e.nombre))).length,0):0; };
   (semana||[]).forEach(d=>{
     if(!d || !Array.isArray(d.ejercicios)) return;
-    const trabajo=()=>d.ejercicios.filter(e=>!e.fase && !esEjMovilidad(e) && !esEjCardio(e) && !esEjRondas(e));
+    // El core que el entrenador pide (diario o 2-3 por semana) es un bloque aparte: no cuenta ni se quita
+    const coreFijo=e=>(ctx.core==='diario'||ctx.core==='semanal') && typeof metEsCore==='function' && metEsCore(e);
+    const trabajo=()=>d.ejercicios.filter(e=>!e.fase && !esEjMovilidad(e) && !esEjCardio(e) && !esEjRondas(e) && !coreFijo(e));
     let sobra=trabajo().length-ctx.maxEj;
     if(sobra<=0) return;
     const pr=principalesDia(d,ctx), prot=new Set([...pr].map(i=>d.ejercicios[i]));
     for(const tipo of ['a','c']) for(let k=d.ejercicios.length-1;k>=0&&sobra>0;k--){
       const e=d.ejercicios[k];
-      if(prot.has(e) || e.potencia || (e._patron && cubre(e._patron)<2) || e.fase || esEjMovilidad(e) || esEjCardio(e) || esEjRondas(e)) continue;
+      if(prot.has(e) || e.potencia || coreFijo(e) || (e._patron && cubre(e._patron)<2) || e.fase || esEjMovilidad(e) || esEjCardio(e) || esEjRondas(e)) continue;
       const kb=kbBuscar(e.nm||e.nombre); if((kb?kb.t:'c')!==tipo) continue;
       const g=grupoVol(e); if(g && d.ejercicios.filter(y=>grupoVol(y)===g).length<2) continue;
       d.ejercicios.splice(k,1); sobra--; quitados++;
