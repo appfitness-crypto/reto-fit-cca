@@ -79,7 +79,7 @@ function calDuplica(p,prep){
 function calPasosDia(s,d){
   const cat=introTipoCal(d&&d.tipo), f=calFuente(s), prep=f.prep, out=[];
   if(prep){
-    if(prep.lub!==false) out.push({t:'Lubricación articular',v:'2 min',det:CAL_LUB_DET,bloque:'lub'});
+    if(prep.lub!==false) out.push({t:'Lubricación articular',v:'2 min',det:CAL_LUB_DET,bloque:'lub',img:'movilidad-articular-dinamica'});
     const a=prep.aer||{};
     if(a.on){
       const [nm,img]=CAL_AER[a.eq]||CAL_AER.libre, m=Math.min(10,Math.max(5,parseInt(a.min)||5));
