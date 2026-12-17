@@ -236,3 +236,13 @@ Si un ejercicio todavía no tiene foto propia, la ficha (y la miniatura) muestra
 | Burpees | `img/ejercicios/burpees.webp` | `img/ejercicios/mini-burpees.webp` |
 | Empuje de trineo | `img/ejercicios/empuje-de-trineo.webp` | `img/ejercicios/mini-empuje-de-trineo.webp` |
 | Jumping jacks | `img/ejercicios/jumping-jacks.webp` | `img/ejercicios/mini-jumping-jacks.webp` |
+| Wall ball | `img/ejercicios/wall-ball.webp` | `img/ejercicios/mini-wall-ball.webp` |
+| Slam con balón medicinal | `img/ejercicios/slam-con-balon-medicinal.webp` | `img/ejercicios/mini-slam-con-balon-medicinal.webp` |
+| Pase de pecho con balón medicinal | `img/ejercicios/pase-de-pecho-con-balon-medicinal.webp` | `img/ejercicios/mini-pase-de-pecho-con-balon-medicinal.webp` |
+| Sprints | `img/ejercicios/sprints.webp` | `img/ejercicios/mini-sprints.webp` |
+| Cargada de potencia | `img/ejercicios/cargada-de-potencia.webp` | `img/ejercicios/mini-cargada-de-potencia.webp` |
+| Movilidad articular dinámica | `img/ejercicios/movilidad-articular-dinamica.webp` | `img/ejercicios/mini-movilidad-articular-dinamica.webp` |
+| Zancada con salto | `img/ejercicios/zancada-con-salto.webp` | `img/ejercicios/mini-zancada-con-salto.webp` |
+| Saltos suaves en el sitio | `img/ejercicios/saltos-suaves-en-el-sitio.webp` | `img/ejercicios/mini-saltos-suaves-en-el-sitio.webp` |
+| Escalera de agilidad | `img/ejercicios/escalera-de-agilidad.webp` | `img/ejercicios/mini-escalera-de-agilidad.webp` |
+| Rotación explosiva con balón | `img/ejercicios/rotacion-explosiva-con-balon.webp` | `img/ejercicios/mini-rotacion-explosiva-con-balon.webp` |

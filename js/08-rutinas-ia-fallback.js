@@ -1345,7 +1345,6 @@ const EJ_ALIAS={
   'rotacion-externa-con-banda-codo-fijo':'rotacion-externa-con-banda',
   'movilidad-de-columna-gato-camello':'gato-camello',
   // Movilidad y estiramiento: rutinas completas y sus movimientos usan la imagen de su postura principal
-  'movilidad-articular-dinamica':'sentadilla-profunda',
   'sentadilla-profunda-con-pausa':'sentadilla-profunda',
   'movilidad-de-cadera-y-hombro':'estocada-con-rotacion-toracica',
   'zancada-baja-con-rotacion-de-torso':'estocada-con-rotacion-toracica',
@@ -1368,7 +1367,11 @@ const EJ_ALIAS={
   'aperturas-en-cable':'cruce-de-poleas',
   'curl-femoral-tumbado':'curl-femoral-acostado',
   'hip-thrust-con-barra':'hip-thrust',
-  'elevacion-de-talones':'elevacion-de-talones-de-pie'
+  'elevacion-de-talones':'elevacion-de-talones-de-pie',
+  // Potencia y acondicionamiento: variantes que se ven igual que su movimiento base
+  'saltos-de-bajo-impacto-aterrizaje-suave':'saltos-suaves-en-el-sitio',
+  'swing-con-balon-medicinal':'rotacion-explosiva-con-balon',
+  'intervalos-hiit-sprint-descanso':'sprints'
 };
 function slugEj(nm){ const n=slugImg(nm); return EJ_ALIAS[n]||n; }
 // Fotos que hay en img/grupos (si subes una nueva con otro nombre, agrégala aquí; mientras, se intenta por su nombre)
