@@ -23,6 +23,8 @@ const PRECACHE_LOCAL = [
   './css/transicion.css',
   './css/panel-pro.css',
   './css/preparacion.css',
+  './css/fuentes/barlow.css',
+  './css/plan-energia.css',
   './js/config.js',
   './js/00-conocimiento.js',
   './js/01-datos-firebase.js',

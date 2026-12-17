@@ -20,12 +20,13 @@ function retoCalHTML(s,strip,b,semA){
   const faseHoy=e&&e.fase;
   const fasesHTML=fases.length?`<div class="rc-fases">${fases.map(f=>`<span class="${faseHoy&&faseHoy.nombre===f.nombre?'on':''}" style="flex:${(f.hasta-f.desde+1)||1}">${esc(f.nombre)}</span>`).join('')}</div>`:'';
   const evSem=e&&e.estado==='en curso'&&e.evalSem;
+  // Menos texto: título, cuántas llevas y los días. Fases, rango y bloque viven al abrir las 12 semanas.
+  const sub=evSem?'Semana de evaluación':faseHoy&&e.estado==='en curso'?faseHoy.nombre:'';
   return `<section class="rcal${rcAbierto?' abierto':''}${evSem?' eval':''}" aria-label="Calendario del reto">
-    <div class="rc-h"><div><h2 class="rc-t">${esc(tit)}</h2><p class="rc-s">${rcRango()}${evSem?' · <b class="rc-ev">semana de evaluación</b>':''}</p></div>${bloque}</div>
-    ${fasesHTML}
+    <div class="rc-h"><div><h2 class="rc-t">${esc(tit)}</h2>${sub?`<p class="rc-s">${evSem?`<b class="rc-ev">${esc(sub)}</b>`:esc(sub)}</p>`:''}</div><span class="rc-cuenta"><b class="num">${ev.estaSemana} de ${meta}</b> hechas</span></div>
     <div class="en-strip rc-strip" role="group" aria-label="Días de esta semana">${strip}</div>
-    ${e?`<div class="rc-doce" id="rc-doce"${rcAbierto?'':' hidden'}>${rcDoceHTML(s,e)}</div>`:''}
-    <div class="rc-f"><span><b>${ev.estaSemana} de ${meta}</b> sesiones · racha ${ev.racha} ${ev.racha===1?'semana':'semanas'}</span>${e?`<button type="button" aria-expanded="${rcAbierto}" aria-controls="rc-doce" onclick="rcAlternar(this)">${rcAbierto?'Ver solo esta semana':'Ver las 12 semanas'}${ico('chev')}</button>`:''}</div>
+    ${e?`<div class="rc-doce" id="rc-doce"${rcAbierto?'':' hidden'}><p class="rc-s">${rcRango()}${ev.racha?' · racha '+ev.racha+' '+(ev.racha===1?'semana':'semanas'):''}</p>${fasesHTML}${rcDoceHTML(s,e)}</div>`:''}
+    ${e||bloque?`<div class="rc-f">${bloque}${e?`<button type="button" aria-expanded="${rcAbierto}" aria-controls="rc-doce" onclick="rcAlternar(this)">${rcAbierto?'Ver solo esta semana':'Ver las 12 semanas'}${ico('chev')}</button>`:''}</div>`:''}
   </section>`;
 }
 function rcDoceHTML(s,e){
