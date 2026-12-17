@@ -650,7 +650,7 @@ function renderSes(){
 }
 // Tres datos grandes: series, repeticiones (o metros/segundos) y descanso, sin jerga
 function sesTresHTML(e0,aj,dist,dPlan,des){
-  const n=seriesHoy(e0,aj)||e0.series, r=String(e0.reps||''), m=r.match(/\d+(?:\s*[-–a]\s*\d+)?/);
+  const n=seriesHoy(e0,aj)||e0.series, r=String(e0.reps||'').split(/\s[·—]\s/)[0], m=r.match(/\d+(?:\s*[-–a]\s*\d+)?/);   // la unidad sale de la dosis, no del tempo o la pausa del método
   const u=dist?'metros':/min/i.test(r)?'minutos':/seg|\bs\b/i.test(r)?'segundos':(/c\/l|por lado|por pierna|por brazo/i.test(r)?'reps por lado':'repeticiones');
   const dTxt=dPlan.nada?'':dPlan.libre?(dPlan.meta?'~'+(dPlan.meta<120?dPlan.meta+' s':Math.round(dPlan.meta/6)/10+' min'):'libre'):des?(des<120?des+' s':Math.round(des/60*10)/10+' min'):'';
   return `<div class="en-tres"><div><b>${esc(n)}</b><small>series</small></div><div><b>${esc(m?m[0].replace(/\s+/g,''):r)}</b><small>${u}</small></div>${dTxt?`<div><b>${esc(dTxt)}</b><small>de descanso</small></div>`:''}</div>`;

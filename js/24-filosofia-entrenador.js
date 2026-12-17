@@ -91,8 +91,11 @@ function abrirMiFilosofia(idAjeno){
   filoEditId=id;
   const ent=getEntrenador(id);
   filoDraft = filoMezclar(filoBase(), ent&&ent.filosofia);
-  filoStep=1;
+  filoGuardado = JSON.stringify(filoDraft);
+  const ult = FILO_ULTIMO[id]||1;          // vuelve al paso donde se quedó (en esta sesión)
+  filoStep = Math.min(Math.max(1,ult),FILO_TOTAL);
   renderFiloStep();
+  if(filoStep>1) showToast('Sigues en el paso '+filoStep+': '+FILO_NOMBRES[filoStep-1]);
   const t=document.getElementById('filo-modal-tag'); if(t) t.textContent = idAjeno ? ('FILOSOFÍA DE '+(ent?ent.nombre:idAjeno).toUpperCase()) : 'TU FILOSOFÍA DE ENTRENAMIENTO';
   document.getElementById('modal-filosofia').classList.add('open');
 }
@@ -101,9 +104,26 @@ function filoGuardarProgreso(){
   if(!filoEditId) return;
   if(!DB.entrenadores[filoEditId]) DB.entrenadores[filoEditId]={id:filoEditId,nombre:document.getElementById('staff-nombre')?.textContent||filoEditId,rol:'entrenador',especialidades:[]};
   DB.entrenadores[filoEditId].filosofia = JSON.parse(JSON.stringify(filoDraft));
+  filoGuardado = JSON.stringify(filoDraft);
   dbSaveEntrenador(filoEditId);
 }
-function cerrarModalFilosofia(){ document.getElementById('modal-filosofia').classList.remove('open'); }
+function cerrarModalFilosofia(){ if(filoEditId) FILO_ULTIMO[filoEditId]=filoStep; document.getElementById('modal-filosofia').classList.remove('open'); }
+// El cuestionario no se cierra tocando fuera ni con Escape: solo con "Guardar y salir" o con la ✕ (que avisa si hay cambios sin guardar)
+let filoGuardado='';
+const FILO_ULTIMO={};
+const FILO_NOMBRES=['Tu método','Evaluación','Estructura semanal','Progreso y periodización','Dosis por objetivo','Intensidad','Métodos','Selección de ejercicios','Anatomía de la sesión','Core y cardio','Poblaciones especiales','Lesiones y dolor','Hora pico','Tu sello','Rutinas modelo'];
+function filoHayCambios(){ return !!filoDraft && JSON.stringify(filoDraft)!==filoGuardado; }
+function filoGuardarSalir(){ if(!filoEditId) return; filoGuardarProgreso(); FILO_ULTIMO[filoEditId]=filoStep; cerrarModalFilosofia(); showToast('Filosofía guardada. Puedes seguir después desde el paso '+filoStep); }
+function filoSalir(){
+  if(!filoHayCambios()){ cerrarModalFilosofia(); return; }
+  uiOpciones('Tienes cambios sin guardar en tu filosofía.',[
+    {value:'guardar',label:'Guardar y salir',sub:'Se guarda todo lo que llevas y sigues después donde te quedaste'},
+    {value:'salir',label:'Salir sin guardar',sub:'Se pierden los cambios desde la última vez que guardaste'}],v=>{
+      if(v==='guardar') filoGuardarSalir();
+      else if(v==='salir'){ cerrarModalFilosofia(); }
+    });
+}
+function filoIr(n){ filoGuardarProgreso(); filoStep=n; renderFiloStep(); }
 
 function filoSliderRow(label, val, path, extremos){
   const id='fs-'+path.replace('.','-');
@@ -119,12 +139,12 @@ function filoSliderRow(label, val, path, extremos){
 }
 function filoChoiceGroup(name, options, current){
   return `<div class="opts" style="grid-template-columns:1fr;max-height:none;gap:6px;margin-bottom:12px">` +
-    options.map(o=>`<div class="opt" style="padding:9px 12px;text-align:left;${current===o.value?'border-color:var(--p);background:color-mix(in srgb, var(--p) 6%, transparent)':''}" onclick="filoSetChoice(this,'${name}','${o.value}')"><div class="ol" style="font-size:var(--fs-sm)">${o.label}</div>${o.sub?`<div class="os" style="text-transform:none;letter-spacing:0">${o.sub}</div>`:''}</div>`).join('') +
+    options.map(o=>`<div class="opt${current===o.value?' sel':''}" style="padding:9px 12px;text-align:left" onclick="filoSetChoice(this,'${name}','${o.value}')"><div class="ol" style="font-size:var(--fs-sm)">${o.label}</div>${o.sub?`<div class="os" style="text-transform:none;letter-spacing:0">${o.sub}</div>`:''}</div>`).join('') +
     `</div>`;
 }
 function filoSetChoice(el,name,val){
-  el.parentElement.querySelectorAll('.opt').forEach(o=>{o.style.borderColor='';o.style.background='';});
-  el.style.borderColor='var(--p)'; el.style.background='color-mix(in srgb, var(--p) 6%, transparent)';
+  el.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
   const path=name.split('.');
   if(path.length===1) filoDraft[path[0]]=val; else filoDraft[path[0]][path[1]]=val;
 }
@@ -189,7 +209,9 @@ function renderFiloStep(){
   document.getElementById('filo-prog').style.width=(filoStep/FILO_TOTAL*100)+'%';
   const c=document.getElementById('filo-body');
   const F=filoDraft;
-  const pasoTxt=`<div style="font-size:var(--fs-2xs);color:var(--mu);margin-bottom:6px">Paso ${filoStep} de ${FILO_TOTAL}</div>`;
+  const pasoTxt=`<div class="filo-paso">Paso ${filoStep} de ${FILO_TOTAL} · ${FILO_NOMBRES[filoStep-1]}</div>`;
+  const ps=document.getElementById('filo-pasos');
+  if(ps) ps.innerHTML=`<label class="filo-ir"><span class="sr-only">Ir al paso</span><select aria-label="Ir al paso" onchange="filoIr(+this.value)">${FILO_NOMBRES.map((n,i)=>`<option value="${i+1}" ${i+1===filoStep?'selected':''}>${i+1}. ${n}</option>`).join('')}</select></label>`;
   let html=pasoTxt;
   const paso=FILO_PASOS[filoStep-1];
   const T=t=>`<div class="q-title" style="font-size:var(--fs-2xl)">${t}</div>`;
@@ -353,10 +375,10 @@ function renderFiloStep(){
   }
   c.innerHTML=html;
   const nb=document.getElementById('filo-next-btn');
-  if(nb) nb.textContent = filoStep===FILO_TOTAL ? 'GUARDAR MI FILOSOFÍA ✓' : 'CONTINUAR →';
+  if(nb) nb.textContent = filoStep===FILO_TOTAL ? 'Guardar mi filosofía' : 'Continuar: '+FILO_NOMBRES[filoStep];
   const pb=document.querySelector('#filo-nav .btn-prev');
   if(pb) pb.style.visibility = filoStep===1 ? 'hidden' : 'visible';
-  c.scrollTop=0;
+  c.scrollTop=0; const bx=c.closest('.mbox'); if(bx) bx.scrollTop=0;
 }
 function filoNext(){
   filoGuardarProgreso();
@@ -368,6 +390,7 @@ function guardarFilosofia(){
   if(!filoEditId) return;
   filoGuardarProgreso();
   const esPropia = filoEditId===staffActivoEntId;
+  filoStep=1;   // la próxima vez empieza desde el inicio
   cerrarModalFilosofia();
   showToast(esPropia?'🧬 Tu filosofía quedó guardada — tus rutinas nacerán con tu estilo':'🧬 Filosofía guardada para '+(getEntrenador(filoEditId)?.nombre||filoEditId));
   if(staffRol==='coordinador' && document.getElementById('staff-content')?.innerHTML.includes('Entrenadores')) abrirEntrenadores();

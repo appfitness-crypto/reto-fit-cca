@@ -416,7 +416,7 @@ function aplicarMetodologia(semana,ent,ctx,p){
       if(x) d.ejercicios.unshift(metNuevo(x,{series:2, reps:x.lado?'12 por lado':'15 reps', peso:'Banda ligera', fase:'calentamiento',
         tip:'Activación antes de cargar: movimiento lento sintiendo solo el músculo que vas a entrenar hoy. '+(x.tip||'')}));
     }
-    if(ss.calentamiento==='aproximacion'){
+    if(ss.calentamiento==='aproximacion' && typeof aproxAplica!=='function'){   // con js/78 la aproximación sale en la sesión con el peso calculado
       const c=d.ejercicios.find(e=>metEsFuerza(e)&&datosEj(e).tipo==='c');
       if(c && !/aproximaci/i.test(c.tip||'')) c.tip='Antes: 2 series de aproximación (5 reps con ~50% y 3 reps con ~75% del peso de trabajo). '+(c.tip||'');
     }
@@ -442,7 +442,7 @@ function metLineas(ph,ent,p,ctx){
   const seguidos=dsel.some((d,i)=>i>0 && d-dsel[i-1]===1);
   const seg=ss.seguidos;
   if(sp==='full' && seguidos && seg!=='si') L.push('Tu plan es de cuerpo completo, pero como entrenas días seguidos se alterna torso y pierna para que cada músculo descanse 48 horas.');
-  else if(sp) L.push('Semana organizada en '+MET_SPLIT_TXT[sp]+(sp0&&sp0!==sp?', para trabajar cada músculo 2 veces por semana con tus '+nDias+' días':'')+'.');
+  else if(sp && MET_SPLIT_TXT[sp]) L.push('Semana organizada en '+MET_SPLIT_TXT[sp]+(sp0&&sp0!==sp?', para trabajar cada músculo 2 veces por semana con tus '+nDias+' días':'')+'.');
   const dur=parseInt(ss.duracion), nEj=maxEjSesion(ss);
   if(dur||nEj) L.push('Sesiones '+(dur?'de unos '+dur+' minutos':'')+(dur&&nEj?', con ':'')+(nEj?(dur?'':'con ')+'hasta '+nEj+' ejercicios de trabajo':'')+'.');
   const per=metPeriodizacion(ph,p.objetivo);

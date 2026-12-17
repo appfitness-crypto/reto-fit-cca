@@ -84,6 +84,20 @@ function introConsejo(s,d){
   const frase=conTip?String(conTip.tip).replace(/<[^>]*>/g,''):(ent&&ent.filosofia&&ent.filosofia.tagline)||'Técnica primero: mejor menos peso y bien hecho.';
   return {ent, txt:typeof sinEmoji==='function'?sinEmoji(frase):frase};
 }
+// Preparación agrupada: lubricación → frecuencia cardíaca → movilidad → calentamiento del entrenador, + aproximación de carga
+const INTRO_BLOQUES=[['lub','Lubricación articular','Suelta cada articulación sin cansarte'],['aer','Sube tu frecuencia cardíaca','Aeróbico suave para entrar en calor'],
+  ['mov','Movilidad articular','Toca la foto para ver cómo se hace'],['libre','Calentamiento','']];
+function introPrepHTML(cal){
+  const item=p=>`<label class="${p.img?'si-cal-img':''}">${p.img?`<span class="si-cal-th" onclick="event.preventDefault();abrirFicha({nm:${esc(JSON.stringify(p.t))},ms:'Movilidad',tip:${esc(JSON.stringify(p.det||''))}})">${pic(['ejercicios/mini-'+p.img,'ejercicios/'+p.img],'dumbbell','thumb')}</span>`:''}<input type="checkbox"><span>${esc(p.t)}${p.det?`<em>${esc(p.det)}</em>`:''}</span><small>${esc(p.v||'')}</small></label>`;
+  const grupos=INTRO_BLOQUES.map(([b,tit,sub],n)=>{
+    const l=cal.pasos.filter(p=>(p.bloque||'libre')===b); if(!l.length) return '';
+    const t=b==='libre'&&cal.prep?'Además':tit;
+    return `<div class="si-blq"><div class="si-blq-h"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div><div class="si-cal">${l.map(item).join('')}</div></div>`;
+  }).join('');
+  const A=cal.aprox, pc=A&&A.on?aproxPcts(A):null;
+  const apx=pc?`<div class="si-apx">${ico('up')}<p><b>Aproximación de carga</b>Antes de la primera serie de ${A.a==='comp'?'cada ejercicio multiarticular':'cada ejercicio de fuerza'} haces ${pc.length} series ligeras: ${pc.map(p=>APROX_REPS[p]+' reps al '+p+'%').join(', ')} de tu peso de trabajo. En la sesión te decimos cuánto cargar.</p></div>`:'';
+  return grupos+apx;
+}
 function introHTML(s,k){
   const d=s.rutina[k], ejs=d.ejercicios, e=typeof retoEstado==='function'?retoEstado():null;
   const series=ejs.reduce((a,x)=>a+(parseInt(x.series)||0),0);
@@ -103,11 +117,11 @@ function introHTML(s,k){
       <div class="si-coach"><span class="si-av">${c.ent?esc(iniciales(c.ent.nombre)):ico('star')}</span><p><b>${c.ent?'Consejo de '+esc(tc(c.ent.nombre).split(' ')[0]):'Consejo de hoy'}</b>${esc(c.txt)}</p></div>
       ${grupos.length?`<div class="si-sec"><h2>Trabajas</h2></div><div class="si-mus">${grupos.map(g=>`<div><img src="${imgSrc('grupos/'+g+'.webp')}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span>${esc(nomG(g))}</span></div>`).join('')}</div>`:''}
       ${zonas.length?`<div class="si-sec"><h2>Necesitas</h2></div><div class="si-eq">${zonas.map(z=>`<span>${esc(z)}</span>`).join('')}</div>`:''}
-      <div class="si-sec"><h2>Calienta</h2><small>${calMinutos(cal.pasos)} min</small></div>
+      <div class="si-sec"><h2>Prepárate</h2><small>${calMinutos(cal.pasos)} min</small></div>
       ${calNom?`<p class="si-cal-by">Así empieza ${esc(calNom)} sus sesiones</p>`:''}
-      <div class="si-cal">${cal.pasos.map(p=>`<label><input type="checkbox"><span>${esc(p.t)}${p.det?`<em>${esc(p.det)}</em>`:''}</span><small>${esc(p.v||'')}</small></label>`).join('')}</div>
+      ${introPrepHTML(cal)}
       <div class="si-sec"><h2>Antes de empezar</h2></div>
-      <ul class="si-tips">${INTRO_TIPS.map(t=>`<li>${ico('check')}<span>${esc(t)}</span></li>`).join('')}</ul>
+      <ul class="si-tips">${INTRO_TIPS.filter(t=>!(cal.aprox&&cal.aprox.on&&/m[aá]s ligera/i.test(t))).map(t=>`<li>${ico('check')}<span>${esc(t)}</span></li>`).join('')}</ul>
       <div class="si-sec"><h2>Tu orden</h2><small>toca para ver la técnica</small></div>
       <div class="si-lst">${ejs.map((x,j)=>`<button type="button" class="si-ej" onclick="verComoDia('${k}',${j})"><span class="si-num">${j+1}</span><span class="si-th">${pic(basesEjercicioMini(x),'dumbbell','thumb')}</span><span class="si-ej-t"><b>${esc(x.nm)}</b><small>${esc(rxTexto(x,s).sr)}</small></span></button>`).join('')}</div>
     </div>

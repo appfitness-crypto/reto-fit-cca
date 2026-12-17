@@ -44,6 +44,7 @@ S.removeItem=function(x){return this===L?r.call(this,k(x)):r.call(this,x);};
 <link rel="stylesheet" href="css/nutricion-socio.css">
 <link rel="stylesheet" href="css/transicion.css">
 <link rel="stylesheet" href="css/panel-pro.css">
+<link rel="stylesheet" href="css/preparacion.css">
 <!-- Red de seguridad: si la página abrió sin estilos o sin código (señal que se cortó a media actualización), se recarga una vez -->
 <script>window.addEventListener("load",function(){var ok=!!getComputedStyle(document.documentElement).getPropertyValue("--lime").trim()&&typeof showToast==="function";try{if(ok){sessionStorage.removeItem("recargaApp");}else if(!sessionStorage.getItem("recargaApp")){sessionStorage.setItem("recargaApp","1");location.reload();}}catch(e){}});</script>
 </head>
@@ -1002,15 +1003,17 @@ S.removeItem=function(x){return this===L?r.call(this,k(x)):r.call(this,x);};
 </div>
 
 <!-- ═══ MODAL MI FILOSOFÍA (entrenador) ═══ -->
-<div class="modal" id="modal-filosofia" onclick="if(event.target===this)cerrarModalFilosofia()">
-  <div class="mbox" style="max-width:480px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-      <div id="filo-modal-tag" style="font-family:var(--fb);font-size:var(--fs-xs);letter-spacing:.02em;color:var(--p)">TU FILOSOFÍA DE ENTRENAMIENTO</div>
-      <div class="av3d-cerrar" style="border-color:var(--b);color:var(--mu)" onclick="cerrarModalFilosofia()">✕</div>
+<div class="modal" id="modal-filosofia">
+  <div class="mbox filo-box" role="dialog" aria-modal="true" aria-labelledby="filo-modal-tag">
+    <div class="filo-head">
+      <div id="filo-modal-tag">TU FILOSOFÍA DE ENTRENAMIENTO</div>
+      <button type="button" class="filo-gs" onclick="filoGuardarSalir()">Guardar y salir</button>
+      <button type="button" class="filo-x" onclick="filoSalir()" aria-label="Cerrar">✕</button>
     </div>
-    <div class="prog-track" style="margin-bottom:16px"><div class="prog-fill" id="filo-prog" style="width:25%;background:var(--p)"></div></div>
+    <div class="filo-pasos" id="filo-pasos"></div>
+    <div class="prog-track filo-track"><div class="prog-fill" id="filo-prog" style="width:25%"></div></div>
     <div id="filo-body"></div>
-    <div class="nav-row" id="filo-nav" style="margin-top:14px"><div class="btn-prev" onclick="filoPrev()">←</div><button class="btn-next" onclick="filoNext()" id="filo-next-btn">Continuar</button></div>
+    <div class="nav-row" id="filo-nav"><div class="btn-prev" onclick="filoPrev()" aria-label="Paso anterior">←</div><button class="btn-next" onclick="filoNext()" id="filo-next-btn">Continuar</button></div>
   </div>
 </div>
 
