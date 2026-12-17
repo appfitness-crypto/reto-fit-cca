@@ -655,6 +655,13 @@ function renderSes(){
       ${i>0?`<button type="button" class="en-btn en-btn-g en-btn-ic" aria-label="Ejercicio anterior" onclick="sesIr(-1)">${ico('chevl')}</button>`:''}
       ${sig?'':`<button type="button" class="en-btn en-btn-p" id="en-sig" data-pend="${sesAvance(i,e0)<1?1:0}" onclick="sesTerminar()">Terminar sesión</button>`}
     </div>`;
+  sesRailCentrar(cont);
+}
+// La tira de miniaturas se desliza de lado: deja a la vista el ejercicio actual sin mover la página
+function sesRailCentrar(cont){
+  const rail=cont&&cont.querySelector('.en-rail'), now=rail&&rail.querySelector('.now');
+  if(!rail||!now||rail.scrollWidth<=rail.clientWidth) return;
+  rail.scrollLeft=Math.max(0,now.offsetLeft-rail.offsetLeft-(rail.clientWidth-now.offsetWidth)/2);
 }
 // Tres datos grandes: series, repeticiones (o metros/segundos) y descanso, sin jerga
 function sesTresHTML(e0,aj,dist,dPlan,des){

@@ -342,8 +342,6 @@ function renderFiloStep(){
   } else if(paso==='anatomia'){
     html+=`${T('Anatomía de tu sesión')}
       ${typeof calFiloHTML==='function'?calFiloHTML():''}
-      ${filoSub('Antes del primer ejercicio')}
-      ${filoChoiceGroup('sesion.calentamiento',[{value:'movilidad',label:'Movilidad general + activación'},{value:'aproximacion',label:'Series de aproximación del primer ejercicio'},{value:'especifico',label:'Activación específica del músculo del día'}], F.sesion.calentamiento)}
       ${filoSub('Orden de los ejercicios')}
       ${filoChoiceGroup('sesion.orden',[{value:'compuesto',label:'Compuesto pesado primero, aislamiento al final'},{value:'preagot',label:'A veces pre-agoto antes del compuesto'},{value:'prioridad',label:'Primero lo que el socio más necesita'}], F.sesion.orden)}
       ${filoSub('Tempo')}

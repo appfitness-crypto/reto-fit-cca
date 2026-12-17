@@ -406,20 +406,11 @@ function aplicarMetodologia(semana,ent,ctx,p){
     });
   }
 
-  // 8) Calentamiento y cierre de movilidad (al final, para que queden en primer lugar)
-  const movPrimero=(ss.calentamiento==='movilidad' || (pr.movilidad||3)>=4) && !(typeof calTienePropio==='function'&&calTienePropio(ph));   // su calentamiento ya trae la movilidad (js/78)
+  // 8) Calentamiento y cierre de movilidad (al final, para que queden en primer lugar).
+  //    La pregunta vieja sesion.calentamiento ya no se usa: el inicio de la sesión y la aproximación de carga
+  //    salen del bloque "Cómo inicias tu sesión" (js/78-calentamiento-coach.js).
+  const movPrimero=(pr.movilidad||3)>=4 && !(typeof calTienePropio==='function'&&calTienePropio(ph));   // su calentamiento ya trae la movilidad (js/78)
   dias.forEach(d=>{
-    const enf=metEnfDia(d);
-    const pierna=[...enf].some(x=>MET_PIERNA.includes(x));
-    if(ss.calentamiento==='especifico'){
-      const x=metElegir(pierna?['monster_walk','clamshell','puente_liga']:(ctx.les.includes('hombro')?['banda_rotacion','face_pull_liga']:['face_pull_liga','banda_rotacion']),ctx,nunca,d.ejercicios);
-      if(x) d.ejercicios.unshift(metNuevo(x,{series:2, reps:x.lado?'12 por lado':'15 reps', peso:'Banda ligera', fase:'calentamiento',
-        tip:'Activación antes de cargar: movimiento lento sintiendo solo el músculo que vas a entrenar hoy. '+(x.tip||'')}));
-    }
-    if(ss.calentamiento==='aproximacion' && typeof aproxAplica!=='function'){   // con js/78 la aproximación sale en la sesión con el peso calculado
-      const c=d.ejercicios.find(e=>metEsFuerza(e)&&datosEj(e).tipo==='c');
-      if(c && !/aproximaci/i.test(c.tip||'')) c.tip='Antes: 2 series de aproximación (5 reps con ~50% y 3 reps con ~75% del peso de trabajo). '+(c.tip||'');
-    }
     if(movPrimero && !d.ejercicios.some(e=>esEjMovilidad(e) && /articular|din[aá]mica/i.test(e.nm||e.nombre||'')))
       d.ejercicios.unshift({nombre:'Movilidad articular dinámica', nm:'Movilidad articular dinámica', musculo:'Movilidad · Articulaciones', ms:'Movilidad · Articulaciones',
         series:2, reps:'8-10 reps por movimiento', peso:'Sin carga', fase:'calentamiento', tip:'Prepara las articulaciones antes de cargar peso: muévete suave y amplio, sin cansarte.'});
@@ -455,8 +446,6 @@ function metLineas(ph,ent,p,ctx){
     velocidad:'Mides el esfuerzo por la velocidad: la serie termina cuando la barra se frena.',sensaciones:'Mides el esfuerzo por sensaciones: cuántas reps sientes que te quedan.',
     porcentajes:'Las cargas van en % de tu 1RM; la app te sugiere el peso con tus registros.',fallo:nivel>1?'Las últimas series de aislamiento llegan al fallo técnico.':'Por ahora sin llegar al fallo: primero la técnica.'}[ph.structure&&ph.structure.method];
   if(mi) L.push(mi);
-  const cal={movilidad:'Cada sesión empieza con movilidad articular.',aproximacion:'Antes del ejercicio principal haces series de aproximación.',especifico:'Antes de cargar activas el músculo del día.'}[ss.calentamiento];
-  if(cal) L.push(cal);
   const ord={compuesto:'Primero los ejercicios compuestos pesados; el aislamiento va al final.',preagot:'Algunos días pre-agotas el músculo antes del compuesto.',prioridad:'Primero va lo que más necesitas: tus zonas prioritarias.'}[(ss.orden==='preagot'&&ctx&&ctx.obj==='F')?'compuesto':ss.orden];
   if(ord) L.push(ord);
   const tem={controlado:'Bajadas lentas y controladas en todo.',explosivo:'Bajas controlado y subes explosivo.',fase:'El tempo cambia según el día: controlado o explosivo.'}[ss.tempo];

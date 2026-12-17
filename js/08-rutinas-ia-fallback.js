@@ -36,8 +36,8 @@ function detalleFilosofiaAvanzada(ph,objetivo){
   if(se.pliometria) L.push('Pliometría: '+{no:'no la usa',deportistas:'solo con deportistas',intermedio:'desde nivel intermedio',todos:'con todos en baja intensidad'}[se.pliometria]+'.');
   if(se.nunca) L.push('NUNCA programar: '+se.nunca);
   const ss=ph.sesion||{};
-  const txt={calentamiento:{movilidad:'movilidad general + activación',aproximacion:'series de aproximación del primer ejercicio',especifico:'activación específica del músculo del día'},
-    orden:{compuesto:'compuesto pesado primero y aislamiento al final',preagot:'a veces pre-agotamiento antes del compuesto',prioridad:'primero lo que el socio más necesita'},
+  // El calentamiento ya no va aquí: lo define el bloque "Cómo inicias tu sesión" (js/78-calentamiento-coach.js)
+  const txt={orden:{compuesto:'compuesto pesado primero y aislamiento al final',preagot:'a veces pre-agotamiento antes del compuesto',prioridad:'primero lo que el socio más necesita'},
     tempo:{controlado:'bajada lenta y controlada siempre',explosivo:'bajada controlada y subida explosiva',fase:'según la fase'},
     core:{diario:'algo de core en cada sesión',semanal:'2-3 bloques de core por semana',integrado:'core integrado en los compuestos'},
     cardio:{dias:'días propios de cardio',final:'bloque corto de zona 2 al final',intervalos:'intervalos y circuitos metabólicos',objetivo:'según el objetivo del socio'}};
@@ -1371,7 +1371,8 @@ const EJ_ALIAS={
   // Potencia y acondicionamiento: variantes que se ven igual que su movimiento base
   'saltos-de-bajo-impacto-aterrizaje-suave':'saltos-suaves-en-el-sitio',
   'swing-con-balon-medicinal':'rotacion-explosiva-con-balon',
-  'intervalos-hiit-sprint-descanso':'sprints'
+  'intervalos-hiit-sprint-descanso':'sprints',
+  'lubricacion-articular':'movilidad-articular-dinamica'   // paso fijo de la preparación (js/78)
 };
 function slugEj(nm){ const n=slugImg(nm); return EJ_ALIAS[n]||n; }
 // Fotos que hay en img/grupos (si subes una nueva con otro nombre, agrégala aquí; mientras, se intenta por su nombre)
