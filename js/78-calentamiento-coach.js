@@ -20,7 +20,7 @@ const CAL_SUGERIDOS=[
 const CAL_CHIPS=[['Sentadilla sin peso','2 × 10'],['Zancadas alternas','1 × 8 por pierna'],['Círculos de hombro','2 × 10'],['Puente de glúteo con liga','2 × 12'],['Face pull con liga','2 × 15'],['Plancha','2 × 20 s'],['Saltos de tijera','1 min']];
 
 /* ── Preparación fija antes de la rutina (Mi filosofía → "Cómo inicias tu sesión") ──
-   prep = {lub:true, aer:{on,eq,min}, mov:{on,ids:[]}}   ·   aprox = {on, n:2|3, a:'todos'|'comp'}
+   prep = {lub:true, aer:{on,eq,min}, mov:{on,ids:[]}}   ·   aprox = {on, n:2|3, ids:[ids del catálogo]}
    Orden en la pantalla de Comenzar: lubricación → subida de frecuencia cardíaca → movilidad → lo que escribió el entrenador. */
 const CAL_LUB_DET='Cuello, hombros, codos, muñecas, cadera, rodillas y tobillos: 5 círculos lentos por lado, de cabeza a pies.';
 const CAL_AER={caminadora:['Caminadora','caminata-inclinada'],eliptica:['Elíptica','eliptica'],bici:['Bicicleta','bicicleta-estatica'],remo:['Remo','remo-ergometro'],libre:['Caminadora, elíptica o bici','caminata-inclinada']};
@@ -44,7 +44,9 @@ const CAL_MOV_IDX=Object.fromEntries(CAL_MOV.map(m=>[m.id,m]));
 const CAL_MOV_AUTO={torso:['hombro','toracica','hombro_banda'],pierna:['cadera','sentadilla','tobillo'],general:['gato','cadera','hombro'],cardio:['tobillo','cadera']};
 const CAL_PREP_SIS={lub:true,aer:{on:true,eq:'libre',min:5},mov:{on:true,ids:[]}};   // sin calentamiento del entrenador
 const CAL_PREP_BASE={lub:true,aer:{on:false,eq:'caminadora',min:5},mov:{on:false,ids:[]}};   // punto de partida en Mi filosofía
-const CAL_APROX_SIS={on:true,n:3,a:'todos'};
+// Multiarticulares de peso libre o carga alta donde siempre va aproximación (además del primer ejercicio de fuerza)
+const CAL_APROX_IDS=['sentadilla','peso_muerto','remo_barra','press_militar','jalon'];
+const CAL_APROX_SIS={on:true,n:3,ids:CAL_APROX_IDS.slice()};
 
 /* ── De dónde sale el calentamiento ── */
 function calLimpia(l){ return comoArray(l).filter(p=>p&&String(p.t||'').trim()); }
@@ -174,7 +176,8 @@ function calFiloC(){
   if(!C.prep||typeof C.prep!=='object') C.prep=JSON.parse(JSON.stringify(CAL_PREP_BASE));
   C.prep.aer=Object.assign({on:false,eq:'caminadora',min:5},C.prep.aer||{});
   C.prep.mov=Object.assign({on:false,ids:[]},C.prep.mov||{}); C.prep.mov.ids=comoArray(C.prep.mov.ids);
-  if(!C.aprox||typeof C.aprox!=='object') C.aprox=Object.assign({},CAL_APROX_SIS);
+  if(!C.aprox||typeof C.aprox!=='object') C.aprox=JSON.parse(JSON.stringify(CAL_APROX_SIS));
+  C.aprox.ids=aproxIds(C.aprox); delete C.aprox.a;
   return C;
 }
 function calSw(on,fn,tit,sub){
@@ -218,16 +221,13 @@ function calFiloHTML(){
     </section>
 
     <section class="cal-blq${A.on?' on':''}">
-      ${calSw(A.on,'calAprox(\'on\',this.checked)','Aproximación de carga','Series ligeras antes de la primera serie de cada ejercicio de fuerza')}
+      ${calSw(A.on,'calAprox(\'on\',this.checked)','Aproximación de carga','Series ligeras antes de la serie 1 de los ejercicios pesados')}
       ${A.on?`<div class="cal-blq-b">
         <div class="cal-opts">
           <button type="button" class="${+A.n===2?'sel':''}" aria-pressed="${+A.n===2}" onclick="calAprox('n',2)"><b>2 series</b><small>8 reps al 50% · 3 al 70%</small></button>
           <button type="button" class="${+A.n!==2?'sel':''}" aria-pressed="${+A.n!==2}" onclick="calAprox('n',3)"><b>3 series</b><small>8 reps al 50% · 5 al 60% · 3 al 70%</small></button>
         </div>
-        <div class="cal-opts">
-          <button type="button" class="${A.a!=='comp'?'sel':''}" aria-pressed="${A.a!=='comp'}" onclick="calAprox('a','todos')"><b>Todos los de fuerza</b><small>Cada ejercicio con peso</small></button>
-          <button type="button" class="${A.a==='comp'?'sel':''}" aria-pressed="${A.a==='comp'}" onclick="calAprox('a','comp')"><b>Solo multiarticulares</b><small>Sentadilla, press, remo, peso muerto…</small></button>
-        </div>
+        ${calAproxEjHTML(A)}
         <p class="cal-ayuda">El socio las ve en su sesión con el peso ya calculado sobre su peso de trabajo. No cuentan como series.</p>
       </div>`:''}
     </section>
@@ -245,25 +245,61 @@ function calMovSel(id){
   calFiloRepintar();
 }
 function calAprox(k,val){ calFiloC().aprox[k]=val; calFiloRepintar(); }
+// Dónde va la aproximación: el primero de fuerza (siempre) + los ejercicios que elige el entrenador
+function calAproxCands(){
+  return KB_EJERCICIOS.filter(x=>x.z!=='corporal' && !x.rondas && x.enf!=='cardio' && !x.cont).slice()
+    .sort((a,b)=>(b.t==='c')-(a.t==='c') || a.nm.localeCompare(b.nm,'es'));
+}
+function calAproxEjHTML(A){
+  const ids=aproxIds(A), sel=ids.map(id=>KB_IDX[id]).filter(Boolean);
+  const resto=calAproxCands().filter(x=>!ids.includes(x.id));
+  const grp=(t,l)=>l.length?`<optgroup label="${t}">${l.map(x=>`<option value="${x.id}">${esc(x.nm)}</option>`).join('')}</optgroup>`:'';
+  const igualBase=ids.length===CAL_APROX_IDS.length && CAL_APROX_IDS.every(id=>ids.includes(id));
+  return `<div class="cal-apx-donde">
+    <p class="cal-apx-fijo">${ico('check')}<span><b>Siempre en el primer ejercicio de fuerza del día</b><small>Entra al peso después del calentamiento, sea el ejercicio que sea.</small></span></p>
+    <p class="cal-ayuda" style="margin:10px 0 6px"><b>Y en estos ejercicios, estén donde estén en la rutina:</b></p>
+    ${sel.length?`<div class="cal-movs">${sel.map(x=>`<button type="button" class="cal-mov sel" aria-label="Quitar ${esc(x.nm)}" onclick="calAproxQuitar('${x.id}')">${pic(basesEjercicioMini({nm:x.nm,ms:x.ms}),'dumbbell','thumb')}<span><b>${esc(x.nm)}</b><small>Toca para quitarlo</small></span><i aria-hidden="true">${ico('check')}</i></button>`).join('')}</div>`
+      :'<p class="cal-ayuda">Ninguno: solo el primer ejercicio de fuerza lleva aproximación.</p>'}
+    <label class="cal-min cal-apx-add"><span>Agregar ejercicio</span><select onchange="if(this.value)calAproxAgregar(this.value)"><option value="">Elige uno…</option>${grp('Multiarticulares',resto.filter(x=>x.t==='c'))}${grp('Aislamiento',resto.filter(x=>x.t!=='c'))}</select></label>
+    ${igualBase?'':`<button type="button" class="cal-apx-base" onclick="calAproxBase()">Volver a los 5 principales (sentadilla libre, peso muerto, remo con barra, press militar y jalón al pecho)</button>`}
+  </div>`;
+}
+function calAproxQuitar(id){ const A=calFiloC().aprox; A.ids=aproxIds(A).filter(x=>x!==id); calFiloRepintar(); }
+function calAproxAgregar(id){ const A=calFiloC().aprox, l=aproxIds(A); if(!l.includes(id)) l.push(id); A.ids=l; calFiloRepintar(); }
+function calAproxBase(){ calFiloC().aprox.ids=CAL_APROX_IDS.slice(); calFiloRepintar(); }
 
 /* ── Aproximación de carga en la sesión (js/38-entreno.js) ──
-   Antes de la primera serie de cada ejercicio de fuerza: 50 % × 8, 60 % × 5, 70 % × 3 del peso de trabajo. */
+   Antes de la serie 1: 50 % × 8, 60 % × 5, 70 % × 3 del peso de trabajo. Va en:
+   · el PRIMER ejercicio de fuerza de la sesión, siempre: es la entrada al peso después de la lubricación,
+     la subida de temperatura y la movilidad;
+   · y en los ejercicios que eligió el entrenador (por omisión los multiarticulares pesados de CAL_APROX_IDS),
+     estén donde estén en la rutina. Los demás ya llegan calientes y no la repiten. */
 const APROX_REPS={50:8,60:5,70:3};
 function aproxPcts(cfg){ return parseInt(cfg&&cfg.n)===2?[50,70]:[50,60,70]; }
+// Lista de ejercicios del entrenador; las filosofías guardadas antes de existir la lista usan los 5 principales
+function aproxIds(cfg){ return cfg&&Array.isArray(cfg.ids)?cfg.ids.filter(Boolean):CAL_APROX_IDS.slice(); }
+// ¿Es un ejercicio de fuerza con peso donde cabe una aproximación?
 function aproxAplica(e,cfg){
   if(!cfg||!cfg.on||!e||e.fase||e.potencia) return false;
   if(typeof enEspecial==='function'&&enEspecial(e)) return false;
   if(typeof metEsCore==='function'&&metEsCore(e)) return false;
   const kb=kbBuscar(e.nm||e.nombre);
   if(/corporal|sin carga|banda|liga/i.test(String(e.peso||'')) || (kb&&kb.z==='corporal')) return false;
-  if(cfg.a==='comp' && (kb?kb.t:'c')!=='c') return false;
   return true;
+}
+// Índice del primer ejercicio de fuerza de la sesión (-1 si ninguno)
+function aproxIndice(ejs,cfg){ return (ejs||[]).findIndex(e=>aproxAplica(e,cfg)); }
+// Índices de la sesión que llevan aproximación: el primero de fuerza + los elegidos por el entrenador
+function aproxIndices(ejs,cfg){
+  const l=ejs||[], ids=aproxIds(cfg), out=[], p=aproxIndice(l,cfg);
+  l.forEach((e,i)=>{ if(i===p){ out.push(i); return; } if(!aproxAplica(e,cfg)) return; const kb=kbBuscar(e.nm||e.nombre); if(kb&&ids.includes(kb.id)) out.push(i); });
+  return out;
 }
 function aproxPintar(){
   const s=activeSocio, cont=document.getElementById('en-ses'); if(!s||!cont||!sesionTemp) return;
   const ejs=sesEjs(), i=Math.min(sesUI.cur,ejs.length-1), e0=ejs[i]; if(!e0) return;
   const cfg=calFuente(s).aprox;
-  if(!aproxAplica(e0,cfg) || sesHechas(i)>0) return;
+  if(!aproxIndices(ejs,cfg).includes(i) || sesHechas(i)>0) return;
   const ref=cont.querySelector('.en-sets'); if(!ref) return;
   const B=sesUI.borr&&sesUI.borr[i], kgT=(B&&B[0]&&+B[0].kg)||0;
   const hechas=(sesUI.apx&&sesUI.apx[i])||[];
