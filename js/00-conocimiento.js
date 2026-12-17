@@ -562,6 +562,17 @@ const KB_EJERCICIOS = [
    alt:{cardio:['caminadora_incl','eliptica','bici']}, aka:['sled push'], tip:'Torso inclinado, brazos estirados y pasos potentes; empuja con las piernas todo el tiempo.', rondas:true, rx:{u:'m',v:[15,20,30]}},
   {id:'jumping_jacks', nm:'Jumping jacks', ms:'Sistema cardiovascular', z:'corporal', t:'c', enf:'cardio', ev:['rodilla'],
    alt:{cardio:['escaladora','trineo']}, aka:['saltos de tijera'], tip:'Aterriza suave y coordina brazos y piernas; ideal de calentamiento o circuito.', rondas:true, rx:{u:'seg',v:[30,40,45]}},
+  // ── POTENCIA Y ACONDICIONAMIENTO · balón medicinal, sprints y cargada ──
+  {id:'wall_ball', nm:'Wall ball', ms:'Cuádriceps · Glúteo · Hombro', z:'funcional', t:'c', enf:'cardio', ev:['rodilla','hombro'],
+   alt:{cardio:['burpee','trineo']}, aka:['wall balls','lanzamiento de balón a la pared'], tip:'Baja en sentadilla con el balón al pecho y sube lanzándolo a la marca de la pared; recíbelo y baja directo a la siguiente.', nv:2, rondas:true, rx:{u:'reps',v:[10,12,15]}},
+  {id:'slam_balon', nm:'Slam con balón medicinal', ms:'Core · Dorsal · Hombro', z:'funcional', t:'c', enf:'cardio', ev:['lumbar','hombro'],
+   alt:{cardio:['cuerdas_batalla','burpee']}, aka:['slam ball','ball slam'], tip:'Sube el balón sobre la cabeza estirando todo el cuerpo y azótalo al piso con el abdomen; cadera atrás al recogerlo.', nv:2, rondas:true, rx:{u:'reps',v:[8,10,12]}},
+  {id:'pase_pecho_balon', nm:'Pase de pecho con balón medicinal', ms:'Pecho · Tríceps · Core', z:'funcional', t:'c', enf:'cardio', ev:['hombro'],
+   alt:{cardio:['slam_balon','burpee']}, aka:['chest pass','lanzamiento de pecho con balón'], tip:'Frente a la pared, empuja el balón desde el pecho estirando los brazos rápido; recíbelo con los codos suaves.', rondas:true, rx:{u:'reps',v:[8,10,12]}},
+  {id:'sprints', nm:'Sprints', ms:'Sistema cardiovascular · Piernas', z:'corporal', t:'c', enf:'cardio', ev:['rodilla'],
+   alt:{cardio:['bici_aire','trineo']}, aka:['sprint','carrera de velocidad'], tip:'Arranca inclinado al frente con pasos cortos y potentes; braceo fuerte y regresa caminando para recuperar.', nv:2, rondas:true, rx:{u:'m',v:[20,30,40]}},
+  {id:'cargada', nm:'Cargada de potencia', ms:'Glúteo · Cuádriceps · Trapecio', z:'rack', t:'c', enf:'gluteo', ev:['lumbar','hombro','rodilla'],
+   alt:{gluteo:['kb_swing','hip_thrust']}, aka:['power clean','cargada'], tip:'Jala la barra pegada al cuerpo, extiende cadera con fuerza y recíbela sobre los hombros con los codos al frente.', nv:3},
 ];
 
 /* ── CLASES GRUPALES DEL CLUB ──
