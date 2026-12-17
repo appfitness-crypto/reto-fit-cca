@@ -1120,9 +1120,8 @@ S.removeItem=function(x){return this===L?r.call(this,k(x)):r.call(this,x);};
 
 <!-- ═══ MODAL EDITAR SOCIO (coordinador) ═══ -->
 <div class="modal" id="modal-staff-menu" onclick="if(event.target===this)staffMenuCerrar()">
-  <div class="mbox">
-    <div class="mx" onclick="staffMenuCerrar()" aria-label="Cerrar">✕</div>
-    <div class="m-title" id="staff-menu-title" style="font-size:var(--fs-4xl)">Menú</div>
+  <div class="mbox sm-box" role="dialog" aria-modal="true" aria-labelledby="staff-menu-title">
+    <div class="sm-head"><div class="sm-h1" id="staff-menu-title">Menú</div><button type="button" class="filo-x sm-x" onclick="staffMenuCerrar()" aria-label="Cerrar menú">✕</button></div>
     <div id="staff-menu-body"></div>
   </div>
 </div>
