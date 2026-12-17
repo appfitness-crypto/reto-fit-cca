@@ -218,17 +218,17 @@ function calFiloHTML(){
     </section>
 
     <section class="cal-blq${A.on?' on':''}">
-      ${calSw(A.on,'calAprox(\'on\',this.checked)','Aproximación de carga','Series ligeras antes de la primera serie de cada ejercicio de fuerza')}
+      ${calSw(A.on,'calAprox(\'on\',this.checked)','Aproximación de carga','Series ligeras antes del primer ejercicio de fuerza de la sesión')}
       ${A.on?`<div class="cal-blq-b">
         <div class="cal-opts">
           <button type="button" class="${+A.n===2?'sel':''}" aria-pressed="${+A.n===2}" onclick="calAprox('n',2)"><b>2 series</b><small>8 reps al 50% · 3 al 70%</small></button>
           <button type="button" class="${+A.n!==2?'sel':''}" aria-pressed="${+A.n!==2}" onclick="calAprox('n',3)"><b>3 series</b><small>8 reps al 50% · 5 al 60% · 3 al 70%</small></button>
         </div>
         <div class="cal-opts">
-          <button type="button" class="${A.a!=='comp'?'sel':''}" aria-pressed="${A.a!=='comp'}" onclick="calAprox('a','todos')"><b>Todos los de fuerza</b><small>Cada ejercicio con peso</small></button>
-          <button type="button" class="${A.a==='comp'?'sel':''}" aria-pressed="${A.a==='comp'}" onclick="calAprox('a','comp')"><b>Solo multiarticulares</b><small>Sentadilla, press, remo, peso muerto…</small></button>
+          <button type="button" class="${A.a!=='comp'?'sel':''}" aria-pressed="${A.a!=='comp'}" onclick="calAprox('a','todos')"><b>El primero de fuerza</b><small>El primer ejercicio con peso del día</small></button>
+          <button type="button" class="${A.a==='comp'?'sel':''}" aria-pressed="${A.a==='comp'}" onclick="calAprox('a','comp')"><b>El primer multiarticular</b><small>Sentadilla, press, remo, peso muerto…</small></button>
         </div>
-        <p class="cal-ayuda">El socio las ve en su sesión con el peso ya calculado sobre su peso de trabajo. No cuentan como series.</p>
+        <p class="cal-ayuda">Solo en el primero: es la entrada a la parte específica después del calentamiento. Los siguientes ya llegan calientes. El socio las ve en su sesión con el peso ya calculado sobre su peso de trabajo. No cuentan como series.</p>
       </div>`:''}
     </section>
   </div>`;
@@ -247,7 +247,10 @@ function calMovSel(id){
 function calAprox(k,val){ calFiloC().aprox[k]=val; calFiloRepintar(); }
 
 /* ── Aproximación de carga en la sesión (js/38-entreno.js) ──
-   Antes de la primera serie de cada ejercicio de fuerza: 50 % × 8, 60 % × 5, 70 % × 3 del peso de trabajo. */
+   Solo en el PRIMER ejercicio de fuerza de la sesión (o el primer multiarticular, si así lo eligió el entrenador),
+   antes de su serie 1: 50 % × 8, 60 % × 5, 70 % × 3 del peso de trabajo. Es la entrada del músculo a la parte
+   específica después de la lubricación, la subida de temperatura y la movilidad; los ejercicios siguientes ya
+   llegan calientes y no la repiten. */
 const APROX_REPS={50:8,60:5,70:3};
 function aproxPcts(cfg){ return parseInt(cfg&&cfg.n)===2?[50,70]:[50,60,70]; }
 function aproxAplica(e,cfg){
@@ -259,11 +262,13 @@ function aproxAplica(e,cfg){
   if(cfg.a==='comp' && (kb?kb.t:'c')!=='c') return false;
   return true;
 }
+// Índice del primer ejercicio de la sesión que lleva aproximación (-1 si ninguno)
+function aproxIndice(ejs,cfg){ return (ejs||[]).findIndex(e=>aproxAplica(e,cfg)); }
 function aproxPintar(){
   const s=activeSocio, cont=document.getElementById('en-ses'); if(!s||!cont||!sesionTemp) return;
   const ejs=sesEjs(), i=Math.min(sesUI.cur,ejs.length-1), e0=ejs[i]; if(!e0) return;
   const cfg=calFuente(s).aprox;
-  if(!aproxAplica(e0,cfg) || sesHechas(i)>0) return;
+  if(aproxIndice(ejs,cfg)!==i || sesHechas(i)>0) return;
   const ref=cont.querySelector('.en-sets'); if(!ref) return;
   const B=sesUI.borr&&sesUI.borr[i], kgT=(B&&B[0]&&+B[0].kg)||0;
   const hechas=(sesUI.apx&&sesUI.apx[i])||[];

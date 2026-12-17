@@ -87,15 +87,15 @@ function introConsejo(s,d){
 // Preparación agrupada: lubricación → frecuencia cardíaca → movilidad → calentamiento del entrenador, + aproximación de carga
 const INTRO_BLOQUES=[['lub','Lubricación articular','Suelta cada articulación sin cansarte'],['aer','Sube tu frecuencia cardíaca','Aeróbico suave para entrar en calor'],
   ['mov','Movilidad articular','Toca la foto para ver cómo se hace'],['libre','Calentamiento','']];
-function introPrepHTML(cal){
+function introPrepHTML(cal,ejs){
   const item=p=>`<label class="${p.img?'si-cal-img':''}">${p.img?`<span class="si-cal-th" onclick="event.preventDefault();abrirFicha({nm:${esc(JSON.stringify(p.t))},ms:'Movilidad',tip:${esc(JSON.stringify(p.det||''))}})">${pic(['ejercicios/mini-'+p.img,'ejercicios/'+p.img],'dumbbell','thumb')}</span>`:''}<input type="checkbox"><span>${esc(p.t)}${p.det?`<em>${esc(p.det)}</em>`:''}</span><small>${esc(p.v||'')}</small></label>`;
   const grupos=INTRO_BLOQUES.map(([b,tit,sub],n)=>{
     const l=cal.pasos.filter(p=>(p.bloque||'libre')===b); if(!l.length) return '';
     const t=b==='libre'&&cal.prep?'Además':tit;
     return `<div class="si-blq"><div class="si-blq-h"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div><div class="si-cal">${l.map(item).join('')}</div></div>`;
   }).join('');
-  const A=cal.aprox, pc=A&&A.on?aproxPcts(A):null;
-  const apx=pc?`<div class="si-apx">${ico('up')}<p><b>Aproximación de carga</b>Antes de la primera serie de ${A.a==='comp'?'cada ejercicio multiarticular':'cada ejercicio de fuerza'} haces ${pc.length} series ligeras: ${pc.map(p=>APROX_REPS[p]+' reps al '+p+'%').join(', ')} de tu peso de trabajo. En la sesión te decimos cuánto cargar.</p></div>`:'';
+  const A=cal.aprox, iA=A&&A.on?aproxIndice(ejs,A):-1, pc=iA>=0?aproxPcts(A):null;   // solo en el primer ejercicio de fuerza
+  const apx=pc?`<div class="si-apx">${ico('up')}<p><b>Aproximación de carga</b>Antes de tu primer ejercicio de fuerza, ${esc(ejs[iA].nm)}, haces ${pc.length} series ligeras: ${pc.map(p=>APROX_REPS[p]+' reps al '+p+'%').join(', ')} de tu peso de trabajo. Así el músculo entra a la parte fuerte; los siguientes ya llegan calientes. En la sesión te decimos cuánto cargar.</p></div>`:'';
   return grupos+apx;
 }
 function introHTML(s,k){
@@ -119,7 +119,7 @@ function introHTML(s,k){
       ${zonas.length?`<div class="si-sec"><h2>Necesitas</h2></div><div class="si-eq">${zonas.map(z=>`<span>${esc(z)}</span>`).join('')}</div>`:''}
       <div class="si-sec"><h2>Prepárate</h2><small>${calMinutos(cal.pasos)} min</small></div>
       ${calNom?`<p class="si-cal-by">Así empieza ${esc(calNom)} sus sesiones</p>`:''}
-      ${introPrepHTML(cal)}
+      ${introPrepHTML(cal,ejs)}
       <div class="si-sec"><h2>Antes de empezar</h2></div>
       <ul class="si-tips">${INTRO_TIPS.filter(t=>!(cal.aprox&&cal.aprox.on&&/m[aá]s ligera/i.test(t))).map(t=>`<li>${ico('check')}<span>${esc(t)}</span></li>`).join('')}</ul>
       <div class="si-sec"><h2>Tu orden</h2><small>toca para ver la técnica</small></div>
