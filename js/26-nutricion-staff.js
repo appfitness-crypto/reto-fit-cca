@@ -367,13 +367,32 @@ function confirmarEliminarEntrenador(id){
 function confirmarEliminarEntrenadorFinal(id){
   if(staffRol!=='coordinador'){ showToast('Solo el director puede eliminar entrenadores'); return; }
   const t=DB.entrenadores[id]; if(!t) return;
-  const socios=sociosDeEntrenador(id);
-  socios.forEach(s=>{ s.entrenadorId=''; s.asignado='Sin asignar'; dbSaveStaff(s.code); });
+  // Necesita conexión: el borrado se confirma con Firebase. Si se rechaza, el entrenador regresa en pantalla
+  // (antes desaparecía solo en este equipo y volvía a salir al abrir otra vez la app).
+  if(!requiereConexion('Necesitas internet para eliminar a un entrenador: se confirma con la base de datos.')) return;
+  const socios=sociosDeEntrenador(id), copia=JSON.parse(JSON.stringify(t));
   delete DB.entrenadores[id];
   guardarLocal();
-  OUTBOX=OUTBOX.filter(x=>!(x.path==='/entrenadores/'+id && x.op==='set')); outGuardar();
-  if(t.uid && fbListo){ fbDB.ref('/roles/'+t.uid).remove().catch(()=>{}); }   // revoca el acceso al panel
-  fbEncolar('/entrenadores/'+id,'remove',null);
+  // Ningún cambio pendiente de este entrenador (foto, filosofía, acceso…) debe volver a crearlo
+  OUTBOX=OUTBOX.filter(x=>!(x.path==='/entrenadores/'+id || x.path.indexOf('/entrenadores/'+id+'/')===0)); outGuardar();
   abrirEntrenadores();
-  showToast('🗑 Entrenador eliminado'+(socios.length?' — reasigna a sus socios cuando puedas':''));
+  showToast('Eliminando a '+(t.nombre||'el entrenador')+'…');
+  fbEncolar('/entrenadores/'+id,'remove',null,{
+    ok:()=>{
+      // Ya confirmado: sus socios quedan sin entrenador, se revoca su acceso y se libera su código
+      socios.forEach(s=>{ s.entrenadorId=''; s.asignado='Sin asignar'; dbSaveStaff(s.code); });
+      if(t.uid) fbDB.ref('/roles/'+t.uid).remove().catch(e=>console.warn('rol',e));
+      if(t.codigo) fbDB.ref('/codigos/'+t.codigo).remove().catch(e=>console.warn('codigo',e));
+      abrirEntrenadores(); staffRenderList();
+      showToast('🗑 '+(t.nombre||'Entrenador')+' eliminado'+(socios.length?' · reasigna a sus '+socios.length+' socios cuando puedas':''));
+    },
+    err:e=>{
+      DB.entrenadores[id]=copia; guardarLocal(); abrirEntrenadores();
+      console.warn('No se pudo eliminar al entrenador',e);
+      const txt=String(e&&(e.code||e.message)||'').toLowerCase();
+      showToast(txt.includes('permission')
+        ? '🔒 La base de datos no permitió eliminarlo: sus reglas están desactualizadas. Publica las de firebase-rules.json y vuelve a intentar.'
+        : '⚠ No se pudo eliminar: '+(e&&e.message||e));
+    }
+  });
 }
