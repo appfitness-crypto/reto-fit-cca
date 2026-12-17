@@ -416,7 +416,7 @@ function aplicarMetodologia(semana,ent,ctx,p){
       if(x) d.ejercicios.unshift(metNuevo(x,{series:2, reps:x.lado?'12 por lado':'15 reps', peso:'Banda ligera', fase:'calentamiento',
         tip:'Activación antes de cargar: movimiento lento sintiendo solo el músculo que vas a entrenar hoy. '+(x.tip||'')}));
     }
-    if(ss.calentamiento==='aproximacion'){
+    if(ss.calentamiento==='aproximacion' && typeof aproxAplica!=='function'){   // con js/78 la aproximación sale en la sesión con el peso calculado
       const c=d.ejercicios.find(e=>metEsFuerza(e)&&datosEj(e).tipo==='c');
       if(c && !/aproximaci/i.test(c.tip||'')) c.tip='Antes: 2 series de aproximación (5 reps con ~50% y 3 reps con ~75% del peso de trabajo). '+(c.tip||'');
     }
