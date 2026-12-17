@@ -1330,7 +1330,9 @@ function imgErr(el){
 }
 function iconoTipo(t){ t=slugImg(t); if(/cardio|hiit|resist/.test(t)) return 'heart'; if(/movil|yoga|flex|estir|core/.test(t)) return 'stretch'; if(/descanso|recuper/.test(t)) return 'moon'; return 'dumbbell'; }
 // "Hombros", "Glúteos"…: el plural usa la foto del singular (hombro.webp)
-function basesSesion(tipo){ const t=slugImg(tipo), p=t.split('-')[0], s=p.replace(/s$/,''); return [...new Set(['sesiones/'+t,'sesiones/'+p,'sesiones/'+s,'sesiones/general'])]; }
+// Tipos de día sin portada propia que usan la de otro (Core → el atleta de abdomen de Descanso/Torso)
+const SESION_ALIAS={core:'descanso',abdomen:'descanso',abs:'descanso'};
+function basesSesion(tipo){ const t=slugImg(tipo), p=t.split('-')[0], s=p.replace(/s$/,''), a=SESION_ALIAS[p]||SESION_ALIAS[s]; return [...new Set(['sesiones/'+t,'sesiones/'+p,'sesiones/'+s,...(a?['sesiones/'+a]:[]),'sesiones/general'])]; }
 // Nombres de ejercicio que usan la foto (y la ficha) de otro: en "X o Y" y "X / Y" va la del
 // primero, y una nota entre paréntesis no cambia el ejercicio.
 const EJ_ALIAS={
