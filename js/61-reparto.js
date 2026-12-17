@@ -28,21 +28,24 @@ function repartoTodos(){
 function repartoLista(){ return repartoTodos().filter(e=>!e.repartoPausa); }
 function repartoHash(t){ let h=0; for(const c of String(t||'')) h=(h*31+c.charCodeAt(0))>>>0; return h; }
 
+// Siempre pide la lista fresca a Firebase y REEMPLAZA la copia del equipo: un entrenador dado de baja
+// no debe seguir saliendo porque quedó guardado en este celular. Sin conexión (o sin permiso) se usa la copia.
 async function repartoCargarEntrenadores(){
-  if(repartoLista().length || !fbListo || !fbDB) return;
+  if(!fbListo || !fbDB || !navigator.onLine) return false;
   try{
     await fbConUsuario(6000);
-    const v=(await fbDB.ref('/entrenadores').once('value')).val();
-    if(v){ DB.entrenadores=Object.assign({},DB.entrenadores||{},v); guardarLocal(); }
-  }catch(e){ console.warn('reparto: entrenadores',e); }
+    const snap=await Promise.race([fbDB.ref('/entrenadores').once('value'), new Promise((_,no)=>setTimeout(()=>no(new Error('tiempo')),8000))]);
+    DB.entrenadores=typeof aplicarPendientes==='function'?aplicarPendientes('/entrenadores',snap.val()||{}):(snap.val()||{}); guardarLocal();
+    return true;
+  }catch(e){ console.warn('reparto: entrenadores',e); return false; }
 }
 
 // Decide el entrenador del socio. Si ya tenía uno (o ya se le asignó en este celular), se queda con él.
 async function repartoAsignar(){
+  await repartoCargarEntrenadores();   // primero la lista vigente, antes de reusar cualquier asignación
   const uid=(typeof cuentaUid==='function' && cuentaUid()) || '';
   const prev=uid && DB.socios && DB.socios[uid];
   if(prev && prev.entrenadorId && DB.entrenadores[prev.entrenadorId]) return Object.assign({id:prev.entrenadorId},DB.entrenadores[prev.entrenadorId],{codigo:prev.codigoEnt||DB.entrenadores[prev.entrenadorId].codigo});
-  await repartoCargarEntrenadores();
   let g=null; try{ g=JSON.parse(localStorage.getItem(LS_REPARTO)); }catch(e){}
   if(g && g.uid===uid && g.id){ const e=repartoTodos().find(x=>x.id===g.id); if(e) return e; }
   const lista=repartoLista();
