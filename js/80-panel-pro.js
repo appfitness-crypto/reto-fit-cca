@@ -192,6 +192,7 @@
     if(ESCRITORIO()){ if(!spManual) spLista(!(staffTab==='rutina'||staffTab==='nutricion')); else spLista(!(p&&p.classList.contains('side-min'))); }
     else { const b=$('.sp-crumb .sp-lista',fx); if(b) b.innerHTML=`${ico('chevl')}<span>Socios</span>`; const k=$('.sp-crumb kbd',fx); if(k) k.hidden=true; }
     spResumenPintar(s);
+    spResumenAcomodar(s);
     sinEmoji(fx);
   }
   envolver('staffRenderContent',(r,a)=>fichaPulir(a[0]));
@@ -232,6 +233,27 @@
       k.insertAdjacentHTML('afterend','<div class="fx-full sp-res sp-res-p"></div>'); p=$('.sp-res-p',g);
     }
     k.innerHTML=h.kpis; p.innerHTML=h.pend;
+  }
+
+  // Resumen en dos columnas que no dejan huecos: a la izquierda la semana, el peso y las cargas; a la derecha los datos.
+  // Antes del arranque los días pasados no salen como faltas. Eliminar socio va al final, en su propia franja.
+  function spResumenAcomodar(s){
+    const g=$('#sdp-evolucion .fx-grid'); if(!g||!s) return;
+    if(retoAntes()) $$('.fx-wk i.miss',g).forEach(i=>{ i.className='pre'; i.innerHTML=''; i.title=(i.title||'').replace(/faltó$/,'antes del arranque'); });
+    if(!g.querySelector(':scope>.sp-cols')){
+      const secs=$$(':scope>section.fx-sec:not(.fx-full)',g); const datos=secs.find(x=>x.querySelector('.fx-dl'));
+      if(secs.length>1&&datos){
+        const w=document.createElement('div'); w.className='fx-full sp-cols';
+        const a=document.createElement('div'), b=document.createElement('div'); a.className=b.className='sp-col';
+        secs[0].before(w); secs.forEach(x=>(x===datos?b:a).appendChild(x)); w.append(a,b);
+      }
+    }
+    const del=$('#staff-content .fx-del');
+    if(del && !del.closest('.sp-zona')){
+      const z=document.createElement('div'); z.className='fx-full sp-zona';
+      z.innerHTML='<div><b>Eliminar socio</b><span>Borra su ficha del sistema. Te pedirá confirmación antes de hacerlo.</span></div>';
+      del.innerHTML=ico('trash')+'Eliminar'; z.appendChild(del); g.appendChild(z);
+    }
   }
 
   // ═════════ 8. Rutina: barra con "Generar rutina" ═════════
