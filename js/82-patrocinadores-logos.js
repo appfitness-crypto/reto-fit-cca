@@ -25,19 +25,24 @@ function plMedir(im){
   // Orilla: los 2 px de todo el borde
   const borde=[]; for(let y=0;y<h;y++) for(let x=0;x<w;x++){ if(x<2||y<2||x>=w-2||y>=h-2) borde.push(px(x,y)); }
   const transp=borde.filter(i=>d[i+3]<32).length/borde.length;
-  let modo='trans', bg=null;
+  let modo='trans', bg=null, plano=1;
   if(transp<0.5){
     // Color dominante de la orilla (cubetas de 16 tonos por canal)
     const cub=new Map();
     borde.forEach(i=>{ if(d[i+3]<32) return; const k=(d[i]>>4)<<8|(d[i+1]>>4)<<4|(d[i+2]>>4); const c=cub.get(k)||{n:0,r:0,g:0,b:0}; c.n++; c.r+=d[i]; c.g+=d[i+1]; c.b+=d[i+2]; cub.set(k,c); });
-    let top=null; cub.forEach(c=>{ if(!top||c.n>top.n) top=c; });
-    if(top && top.n/borde.length>=0.5){ modo='liso'; bg=[top.r/top.n,top.g/top.n,top.b/top.n]; }
+    // Se suman las cubetas vecinas: un fondo con degradado suave o viñeta también cuenta como liso
+    let top=null; cub.forEach((c,k)=>{ const R=k>>8,G=(k>>4)&15,B=k&15; const t={n:0,r:0,g:0,b:0};
+      for(let dr=-1;dr<=1;dr++) for(let dg=-1;dg<=1;dg++) for(let db=-1;db<=1;db++){ const v=cub.get((R+dr)<<8|(G+dg)<<4|(B+db)); if(v&&R+dr>=0&&G+dg>=0&&B+db>=0&&R+dr<16&&G+dg<16&&B+db<16){ t.n+=v.n; t.r+=v.r; t.g+=v.g; t.b+=v.b; } }
+      if(!top||t.n>top.n) top=t; });
+    let uno=0; cub.forEach(c=>{ if(c.n>uno) uno=c.n; }); plano=uno/borde.length;   // < 0.8: fondo con degradado
+    if(top && top.n/borde.length>=0.6){ modo='liso'; bg=[top.r/top.n,top.g/top.n,top.b/top.n]; }
     else modo='foto';
   }
   // Caja del contenido: lo que no es fondo
   const esCont=i=>{ if(d[i+3]<32) return false; if(modo!=='liso') return true; return Math.abs(d[i]-bg[0])+Math.abs(d[i+1]-bg[1])+Math.abs(d[i+2]-bg[2])>54; };
   let x0=w,y0=h,x1=-1,y1=-1, lumS=0, lumN=0;
-  if(modo==='foto'){ x0=0;y0=0;x1=w-1;y1=h-1; }
+  // Foto, o fondo con degradado: se muestra completa (recortarla dejaría una orilla visible dentro de la tarjeta)
+  if(modo==='foto' || plano<0.8){ x0=0;y0=0;x1=w-1;y1=h-1; }
   else for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const i=px(x,y); if(!esCont(i)) continue;
     if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; const a=d[i+3]/255; lumS+=plLum(d[i],d[i+1],d[i+2])*a; lumN+=a; }
   if(x1<x0){ x0=0;y0=0;x1=w-1;y1=h-1; }
@@ -61,7 +66,7 @@ function plMedir(im){
     o.getContext('2d').drawImage(im,x0/s,y0/s,cw,ch,0,0,o.width,o.height);
     try{ src=o.toDataURL(modo==='trans'?'image/png':'image/webp',0.92); }catch(e){ src=''; }
   }
-  return {src, fondo, oscuro, r, modo};
+  return {src, fondo, oscuro, r, modo, deg:modo==='liso'&&plano<0.8};
 }
 
 function plAnalizar(src){
@@ -89,16 +94,18 @@ function plAplicar(img){
     t.style.setProperty('--pl-r',r.toFixed(3));
     t.style.setProperty('--pl-q',(1/Math.sqrt(r)).toFixed(3));   // misma área visual: alto ∝ 1/√proporción
     t.classList.remove('pl-ancho','pl-medio','pl-cuad');
-    t.classList.add('pl-ok', a.oscuro?'pl-osc':'pl-cla', r>=2.4?'pl-ancho':r<=1.35?'pl-cuad':'pl-medio');
+    t.classList.toggle('pl-deg',!!a.deg);
+    t.classList.add('pl-ok', 'pl-'+a.modo, a.oscuro?'pl-osc':'pl-cla', r>=2.4?'pl-ancho':r<=1.35?'pl-cuad':'pl-medio');
   });
 }
 
 // Marca las tarjetas de logo que pintan js/60 y js/77, y aplica a las nuevas
+// Banner al tocar (.pat-vis-i) y premio (.pat-prem-img): el marco toma el color del logo; la foto difuminada solo queda para carteles y fotos.
 // En "Presentado por" la tarjeta es la propia imagen (el botón lleva además el texto)
-const PL_SEL='.pat-cm-i,.pat-firma,.pat-mini,.pat-lg';
+const PL_SEL='.pat-cm-i,.pat-firma,.pat-mini,.pat-lg,.pat-vis-i,.pat-prem-img';
 function plMarcar(root){
   (root||document).querySelectorAll(PL_SEL).forEach(t=>{
-    const img=t.querySelector(':scope > img'); if(!img||img._pl) return;
+    const img=t.querySelector(':scope > img:not(.pat-big-bg)'); if(!img||img._pl) return;
     (t.classList.contains('pat-firma')?img:t).classList.add('pl-t'); img.classList.add('pl'); plAplicar(img);
   });
 }

@@ -134,11 +134,14 @@ function patVer(lugar,i){
   const info=()=>{
     const vis=ov.querySelector('.pat-vis'), k=Math.round(vis.scrollLeft/Math.max(1,vis.clientWidth)), p=L[Math.max(0,Math.min(L.length-1,k))], u=patUrl(p);
     ov.querySelectorAll('.pat-vis-dots i').forEach((d,n)=>d.classList.toggle('on',n===k));
-    ov.querySelector('.pat-info').innerHTML=`${p.logo&&p.img?`<span class="pat-info-lg"><img src="${esc(p.logo)}" alt=""></span>`:''}
-      <small class="pat-info-k">${esc(p.nombre)}</small>
-      <h2>${esc(p.promo||p.nombre)}</h2>
-      ${p.detalle?`<p>${esc(p.detalle)}</p>`:''}
-      ${p.hasta?`<p class="pat-info-f">${ico('calendar')}Válido hasta el ${esc(patFecha(p.hasta))}</p>`:''}
+    const lg=p.logo||p.img;
+    ov.querySelector('.pat-info').innerHTML=`<div class="pat-info-h">${lg&&p.img&&p.logo?`<span class="pat-mini">${`<img src="${esc(p.logo)}" alt="">`}</span>`:''}<span><small>Aliado del reto</small><b>${esc(p.nombre)}</b></span></div>
+      <div class="pat-cupon">
+        <span class="pat-cupon-k">Promoción para socios del reto</span>
+        <h2>${esc(p.promo||p.nombre)}</h2>
+        ${p.detalle?`<p class="pat-cupon-d">${ico('check')}<span>${esc(p.detalle)}</span></p>`:''}
+        ${p.hasta?`<p class="pat-cupon-f">${ico('calendar')}Válido hasta el ${esc(patFecha(p.hasta))}</p>`:''}
+      </div>
       ${u?`<button type="button" class="av-go" onclick="patAbrir('${esc(p.id)}')">${ico(patEsWa(p)?'chat':'arrow')}${patEsWa(p)?'Escribir por WhatsApp':'Ver más'}</button>`:''}`;
   };
   ov.addEventListener('click',e=>{ if(e.target===ov) patCerrarVer(); });
