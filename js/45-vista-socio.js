@@ -21,7 +21,7 @@ function verPerfilAlternar(){
   const on=!verPerfilActivo();
   try{ localStorage.setItem(VS_LS,on?'1':'0'); }catch(_){}
   const e=staffActivoEntId && DB.entrenadores && DB.entrenadores[staffActivoEntId];
-  if(e){ e.prefs=Object.assign({},e.prefs,{verPerfil:on}); dbSaveEntrenador(staffActivoEntId); }
+  if(e){ e.prefs=Object.assign({},e.prefs,{verPerfil:on}); dbSaveEntrenador(staffActivoEntId,['prefs']); }
   staffRenderList();
   showToast(on?'Botón "Ver su perfil" activado':'Botón "Ver su perfil" desactivado');
 }

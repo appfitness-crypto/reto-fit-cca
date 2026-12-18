@@ -19,10 +19,10 @@
    ════════════════════════════════════════════════════════ */
 const ORIGENES_PERMITIDOS = [
   'https://appfitness-crypto.github.io',     // GitHub Pages
-  'https://app-fitness-7cf1c.web.app',       // Firebase Hosting (la que abre la app de Play Store)
-  'https://app-fitness-7cf1c.firebaseapp.com',
+  'https://reto-fit-cca.web.app',       // Firebase Hosting (la que abre la app de Play Store)
+  'https://reto-fit-cca.firebaseapp.com',
 ];
-const FIREBASE_PROYECTO = 'app-fitness-7cf1c';
+const FIREBASE_PROYECTO = 'reto-fit-cca';
 const LIMITE_POR_HORA = 6;
 
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';

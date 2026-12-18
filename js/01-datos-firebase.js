@@ -548,22 +548,35 @@ function dbSaveStaff(code){
     modo:s.modo||null, casa:s.casa||null, rutinaGym:s.rutinaGym||null, calentamiento:s.calentamiento||null});   // rutina en casa: solo la define el staff
 }
 
-function dbSaveEntrenador(entId){
+// campos: sube solo esos campos (update). Así un cambio pequeño (preferencias, foto, rol, filosofía) no
+// reemplaza el perfil completo con una copia local vieja o incompleta y no borra, p. ej., la filosofía guardada.
+function dbSaveEntrenador(entId,campos){
   guardarLocal();
   if(!entId){ console.warn('dbSaveEntrenador sin id bloqueado'); return; }
   if(!DB.entrenadores[entId]) return;
-  const d=Object.assign({},DB.entrenadores[entId]); delete d.pass;   // v8.2: nunca se guardan contraseñas en la base
+  const e=DB.entrenadores[entId];
+  if(Array.isArray(campos)&&campos.length){
+    const u={}; campos.forEach(k=>{ if(k!=='pass') u[k]=e[k]===undefined?null:e[k]; });
+    fbEncolar('/entrenadores/'+entId,'update',u); return;
+  }
+  const d=Object.assign({},e); delete d.pass;   // v8.2: nunca se guardan contraseñas en la base
   fbEncolar('/entrenadores/'+entId,'set',d);
 }
 
 function getEntrenador(id){ return DB.entrenadores[id]||null; }
 // Filosofía con la que se arma una rutina: la del entrenador del cliente si ya la llenó;
 // si no tiene entrenador o su entrenador aún no la define, la del director (filosofía del sistema)
-function filoLlena(e){ return !!(e && e.filosofia && e.filosofia.tagline && String(e.filosofia.tagline).trim()); }
+// Llena = escribió su frase o cambió algo del cuestionario (antes solo contaba la frase del paso 1)
+function filoLlena(e){
+  const f=e&&e.filosofia; if(!f||typeof f!=='object') return false;
+  if(f.tagline&&String(f.tagline).trim()) return true;
+  try{ if(typeof filoBase==='function'&&typeof filoMezclar==='function') return JSON.stringify(filoMezclar(filoBase(),f))!==JSON.stringify(filoBase()); }catch(_){}
+  return false;
+}
 function entSistema(){ return Object.values(DB.entrenadores||{}).find(e=>e && e.rol==='coordinador' && filoLlena(e))||null; }
 function entRutina(id){ const e=id&&getEntrenador(id); return filoLlena(e) ? e : (entSistema()||e||null); }
 function listaEntrenadoresConFilosofia(){
-  return Object.values(DB.entrenadores||{}).filter(e=>e && e.filosofia && e.filosofia.tagline);
+  return Object.values(DB.entrenadores||{}).filter(filoLlena);
 }
 // Todos los entrenadores elegibles (rol entrenador), tengan o no filosofía definida.
 // Los que ya definieron su filosofía van primero.

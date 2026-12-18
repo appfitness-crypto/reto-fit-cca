@@ -105,7 +105,7 @@ function filoGuardarProgreso(){
   if(!DB.entrenadores[filoEditId]) DB.entrenadores[filoEditId]={id:filoEditId,nombre:document.getElementById('staff-nombre')?.textContent||filoEditId,rol:'entrenador',especialidades:[]};
   DB.entrenadores[filoEditId].filosofia = JSON.parse(JSON.stringify(filoDraft));
   filoGuardado = JSON.stringify(filoDraft);
-  dbSaveEntrenador(filoEditId);
+  dbSaveEntrenador(filoEditId,['filosofia']);   // solo la filosofía: no se pisa el resto del perfil
 }
 function cerrarModalFilosofia(){ if(filoEditId) FILO_ULTIMO[filoEditId]=filoStep; document.getElementById('modal-filosofia').classList.remove('open'); }
 // El cuestionario no se cierra tocando fuera ni con Escape: solo con "Guardar y salir" o con la ✕ (que avisa si hay cambios sin guardar)
@@ -113,7 +113,7 @@ let filoGuardado='';
 const FILO_ULTIMO={};
 const FILO_NOMBRES=['Tu método','Evaluación','Estructura semanal','Progreso y periodización','Dosis por objetivo','Intensidad','Métodos','Selección de ejercicios','Anatomía de la sesión','Core y cardio','Poblaciones especiales','Lesiones y dolor','Hora pico','Tu sello','Rutinas modelo'];
 function filoHayCambios(){ return !!filoDraft && JSON.stringify(filoDraft)!==filoGuardado; }
-function filoGuardarSalir(){ if(!filoEditId) return; filoGuardarProgreso(); FILO_ULTIMO[filoEditId]=filoStep; cerrarModalFilosofia(); showToast('Filosofía guardada. Puedes seguir después desde el paso '+filoStep); }
+function filoGuardarSalir(){ if(!filoEditId) return; filoGuardarProgreso(); FILO_ULTIMO[filoEditId]=filoStep; cerrarModalFilosofia(); showToast('Filosofía guardada. Puedes seguir después desde el paso '+filoStep+(filoDraft&&String(filoDraft.tagline||'').trim()?'':'. Te falta tu frase del paso 1: es lo primero que lee el socio')); }
 function filoSalir(){
   if(!filoHayCambios()){ cerrarModalFilosofia(); return; }
   uiOpciones('Tienes cambios sin guardar en tu filosofía.',[

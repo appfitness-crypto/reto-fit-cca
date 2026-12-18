@@ -150,13 +150,13 @@ function repartoPintar(){
 function repartoPausar(id){
   const e=DB.entrenadores[id]; if(!e) return;
   e.repartoPausa=!e.repartoPausa; if(!e.repartoPausa) delete e.repartoPausa;
-  dbSaveEntrenador(id);
+  dbSaveEntrenador(id,['repartoPausa']);
   showToast(e.repartoPausa?e.nombre+' ya no recibe atletas nuevos':e.nombre+' vuelve a recibir atletas');
   repartoPintar();
 }
 async function entFotoSubir(id,inp){
   const f=inp.files&&inp.files[0]; const e=DB.entrenadores[id]; if(!f||!e) return;
-  try{ e.foto=await aparComprimir(f,240); dbSaveEntrenador(id); showToast('✓ Foto actualizada'); }
+  try{ e.foto=await aparComprimir(f,240); dbSaveEntrenador(id,['foto']); showToast('✓ Foto actualizada'); }
   catch(er){ showToast('No se pudo usar esa imagen: '+(er&&er.message||'')); return; }
   if(document.querySelector('.rep')) repartoPintar(); else if(typeof abrirAvisos==='function') abrirAvisos();
 }

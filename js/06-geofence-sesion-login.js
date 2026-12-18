@@ -251,12 +251,12 @@ function dirAsegurarPerfil(id){
   DB.entrenadores=DB.entrenadores||{};
   const e=DB.entrenadores[id];
   if(e && e.rol==='coordinador') return;
-  if(e) e.rol='coordinador';
-  else {
-    const u=fbAuth&&fbAuth.currentUser;
-    DB.entrenadores[id]={ id, uid:(u&&u.uid)||id, rol:'coordinador', nombre:(u&&u.displayName)||'Director', especialidades:[], funciones:['entrenamiento'], filosofia:null };
-  }
-  dbSaveEntrenador(id);
+  if(e){ e.rol='coordinador'; dbSaveEntrenador(id,['rol']); return; }
+  // Puede que la lista de Firebase aún no llegue a este celular: se crea el perfil local, pero en Firebase solo se
+  // completan id/uid/rol para no borrar lo que ya tenga guardado (su filosofía es la del sistema)
+  const u=fbAuth&&fbAuth.currentUser;
+  DB.entrenadores[id]={ id, uid:(u&&u.uid)||id, rol:'coordinador', nombre:(u&&u.displayName)||'Director', especialidades:[], funciones:['entrenamiento'] };
+  dbSaveEntrenador(id,['id','uid','rol']);
 }
 function avisarEntrenadoresSinAcceso(){
   const n=Object.values(DB.entrenadores||{}).filter(e=>e && e.rol!=='coordinador' && !e.uid).length;
