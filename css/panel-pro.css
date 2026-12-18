@@ -171,6 +171,11 @@ html[data-theme="dark"] #s-panel,html[data-theme="dark"] .pn-box,html[data-theme
 /* ── Tarjetas: sólidas, borde fino, radio 12 ── */
 #staff-content :is(.fx-panel,.ev-card,.rt-day,.rt-ed,.pn-card,.nu-card,.tr-card){border-radius:12px!important;background:var(--sp-card)!important;box-shadow:var(--sp-sh)!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
 #staff-content .fx-sec h3{font-size:15px!important;font-weight:650!important;}
+/* El editor de ejercicio en celular/tableta es una hoja que flota sobre la lista: necesita fondo opaco
+   (con --sp-card, casi transparente, se leía lo de atrás a través de la hoja). */
+@media(max-width:1199.98px){
+  #staff-content .rt-ed{background:var(--dk2)!important;border-radius:22px 22px 0 0!important;border-top:1px solid var(--b2)!important;box-shadow:0 -18px 40px -20px rgba(0,0,0,.6)!important;}
+}
 #staff-content .fx-grid{padding:12px 20px 0!important;gap:16px!important;}
 @media(max-width:900px){ #staff-content .fx-grid{padding:12px 14px 0!important;} }
 #sdp-evolucion .fx-stats{display:none!important;}
