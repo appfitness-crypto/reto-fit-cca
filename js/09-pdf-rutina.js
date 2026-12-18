@@ -24,7 +24,8 @@ function pdfLogo(){
   return fetch('icons/icon-192.png').then(r=>r.ok?r.blob():null).then(b=>b?new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=()=>res(null); fr.readAsDataURL(b); }):null).catch(()=>null);
 }
 // Texto seguro para la fuente del PDF: sin emojis, sin rayas largas ni flechas
-function pdfTxt(s){ return sinEmoji(String(s==null?'':s)).replace(/\s*[—–]\s*/g,' - ').replace(/→/g,'->').replace(/≈/g,'~').replace(/[←-⇿☀-➿]/g,'').replace(/\s{2,}/g,' ').trim(); }
+// ⅓ y ⅔ no existen en la fuente del PDF (salían como "!S"): se escriben 1/3 y 2/3
+function pdfTxt(s){ return sinEmoji(String(s==null?'':s)).replace(/(\d)?([⅓⅔])/g,(m,d,f)=>(d?d+' ':'')+(f==='⅓'?'1/3':'2/3')).replace(/\s*[—–]\s*/g,' - ').replace(/→/g,'->').replace(/≈/g,'~').replace(/[←-⇿☀-➿]/g,'').replace(/\s{2,}/g,' ').trim(); }
 
 // Hoja de la rutina para imprimir o llevar en el celular:
 // encabezado con la marca, datos del socio, método del entrenador, un bloque por día con columnas para
