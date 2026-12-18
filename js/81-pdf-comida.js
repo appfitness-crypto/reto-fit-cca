@@ -102,6 +102,30 @@
       y+=h+5;
     });
 
+    // ── Suplementación (si está activada y el socio no es menor) ──
+    const sup=cfg.suple&&cfg.suple.on&&!menor?comoArray(cfg.suple.items).filter(Boolean):[];
+    if(sup.length){
+      const fs=await Promise.all(sup.map(x=>x.foto&&typeof supFotoCargar==='function'?supFotoCargar(x.id).then(f=>f?fotoJPG(f,240,240,24,C.card):null):Promise.resolve(null)));
+      if(y+40>PIE){ doc.addPage(); y=16; }
+      y+=2; titulo('Suplementación','indicada por tu nutriólogo');
+      const CW=(AN-5)/2, PP=4, IM=16;
+      const ms=sup.map((x,i)=>{ const tw=CW-2*PP-IM-4, tit=lineas(x.n+(x.marca?' · '+x.marca:''),tw,10,'bold'), ls=lineas(x.dosis+(x.nota?' · '+x.nota:''),tw,9);
+        return {x, f:fs[i], tit, ls, h:Math.max(IM+2*PP, PP+3+4.5+alto(tit.length,10)+alto(ls.length,9)+PP)}; });
+      for(let i=0;i<ms.length;i+=2){
+        const par=ms.slice(i,i+2), h=Math.max(...par.map(m=>m.h));
+        if(y+h>PIE){ doc.addPage(); y=16; }
+        par.forEach((m,j)=>{ const x0=X+j*(CW+5), tx=x0+PP+IM+4; caja(x0,y,CW,h,3,C.card);
+          if(m.f) try{ doc.addImage(m.f,'JPEG',x0+PP,y+PP,IM,IM); }catch(e){} else caja(x0+PP,y+PP,IM,IM,2,C.line);
+          let ty=y+PP+3; F(8,'bold',C.or); doc.text(T((typeof supCuandoTxt==='function'?supCuandoTxt(m.x.cuando):'')+(m.x.dias&&m.x.dias!=='todos'&&typeof supDiasTxt==='function'?' · '+supDiasTxt(m.x.dias):'')).toUpperCase(),tx,ty);
+          ty+=4.5; F(10,'bold',C.tx); doc.text(m.tit,tx,ty); ty+=alto(m.tit.length,10);
+          F(9,'normal',C.tx2); doc.text(m.ls,tx,ty); });
+        y+=h+4;
+      }
+      const nt=lineas((cfg.suple.nota?cfg.suple.nota+' ':'')+'Si tienes alguna condición médica, estás embarazada o tomas medicamentos, consúltalo con tu médico antes de tomarlos.',AN,8.5);
+      if(y+alto(nt.length,8.5)+4>PIE){ doc.addPage(); y=16; }
+      F(8.5,'normal',C.tx3); doc.text(nt,X,y+2); y+=alto(nt.length,8.5)+5;
+    }
+
     // ── Secciones extra (del nutriólogo): semana, recomendaciones, lista de súper ──
     (cfg.extras||[]).forEach(ex=>{
       if(ex.tipo==='nota'){ y+=2; if(y+30>PIE){ doc.addPage(); y=16; } notaCaja(ex.titulo,ex.texto); return; }
@@ -144,7 +168,7 @@
       await pdfPlanComida({s, nut, items, menor,
         sub:tc(s.nombre)+' · '+fmtFecha(fechaISO(new Date()))+(plan?' · Armado por '+(plan.por||'tu '+quien):''),
         nota:o.nota||'', notaTit:plan?'Recomendaciones de tu '+quien:'Recomendaciones',
-        diaTxt:items.length+' comidas'+(plan?' · armado por '+(plan.por||'tu '+quien):' · menú sugerido por la app')});
+        diaTxt:items.length+' comidas'+(plan?' · armado por '+(plan.por||'tu '+quien):' · menú sugerido por la app'), suple:s.suple});
     }catch(e){ console.warn('nxPDF',e); showToast('No se pudo generar el PDF. Intenta de nuevo.'); }
     finally{ if(btn){ btn.disabled=false; btn.innerHTML=txt; } }
   };

@@ -425,7 +425,7 @@ function pnInit(s){
   const n=previas.length||(F&&F.comidas)||([3,4,5,6].includes(+s.comidasPorDia)?+s.comidasPorDia:4);
   PN={code:s.code, paso:1, sub:'dia', C, porc:null, porcManual:!!plan.porciones, distManual:previas.some(m=>Object.keys(m.eq).length),
     comidas:previas.length?previas:pnComidasVacias(n), semana:JSON.parse(JSON.stringify(plan.semana||{})), var:JSON.parse(JSON.stringify(plan.var||{})),
-    recs:o.nota||'', agua:nut.agua, pref:Object.assign({},s.nutPrefs||{}), cambios:false, compensar:true,
+    recs:o.nota||'', agua:nut.agua, suple:typeof supClonar==='function'?supClonar(s.suple):null, pref:Object.assign({},s.nutPrefs||{}), cambios:false, compensar:true,
     ajusteDia:Object.assign({on:false,pesado:15,descanso:15},(F&&F.cargaDia)||{},plan.ajusteDia||{})};
   const M=pnMetas(C,base);
   PN.porc=plan.porciones?Object.assign({},plan.porciones):pnAutoPorciones(M);
@@ -518,12 +518,13 @@ function pnAux(html){ pnAsegurarModales(); const b=document.querySelector('#moda
 function pnPaso(n){ if(!PN) return; PN.paso=n; pnPrepararPaso(); pnRender(); const b=document.querySelector('#modal-pn .pn-box'); if(b) b.scrollTop=0; }
 // Al pasar de paso, lo que no se ha tocado a mano se recalcula con las metas nuevas
 function pnPrepararPaso(){ if(PN.paso>=2&&!PN.porcManual) pnAutoDia(true); }
-const PN_PASOS=[[1,'Dietocálculo'],[2,'Porciones'],[3,'Distribuye'],[4,'Entrega']];
+const PN_PASOS=[[1,'Dietocálculo'],[2,'Porciones'],[3,'Distribuye'],[4,'Suplementos'],[5,'Entrega']];   // Suplementos: js/71
 function pnRender(){
   if(!PN) return; const s=pnSocio(); if(!s) return;
-  const M=pnM(), tp=pnAporte(PN.porc), tm=PN.comidas.reduce((a,m)=>{ const t=pnComidaTot(m); return {k:a.k+t.k,p:a.p+t.p,l:a.l+t.l,c:a.c+t.c}; },{k:0,p:0,l:0,c:0});
+  const M=pnM(), tp=pnAporte(PN.porc), ts=typeof supMacrosDia==='function'?supMacrosDia(PN.suple):{k:0,p:0,l:0,c:0},
+    tm=PN.comidas.reduce((a,m)=>{ const t=pnComidaTot(m); return {k:a.k+t.k,p:a.p+t.p,l:a.l+t.l,c:a.c+t.c}; },{k:ts.k,p:ts.p,l:ts.l,c:ts.c});   // los suplementos que "cuentan en sus macros" suman al menú
   const dv=(v,meta)=>meta?Math.round((v-meta)/meta*100):0, sg=x=>(x>0?'+':'')+x+'%';
-  const cuerpo=PN.paso===1?pnPaso1(s,M):PN.paso===2?pnPaso2(s,M,tp):PN.paso===3?pnPaso3(s,M):pnPaso4(s,M,tm);
+  const cuerpo=PN.paso===1?pnPaso1(s,M):PN.paso===2?pnPaso2(s,M,tp):PN.paso===3?pnPaso3(s,M):PN.paso===4?supPasoHTML(s):pnPaso4(s,M,tm);
   document.getElementById('pn-cuerpo').innerHTML=`
     <div class="m-tag">Plan de alimentación · ${esc(tc(s.nombre))}</div>
     <div class="m-title" id="pn-titulo">${esc(PN_PASOS[PN.paso-1][1])}</div>
@@ -531,12 +532,12 @@ function pnRender(){
     <div class="pn-sum">
       <div><small>Meta</small><b>${pnNum(M.kcal)}</b><span>kcal · P ${M.prot} · C ${M.carbs} · G ${M.grasas}</span></div>
       <div class="${pnEstado(tp.k,M.kcal,PN_TOL.k)}"><small>Porciones</small><b>${pnNum(tp.k)}</b><span>${sg(dv(tp.k,M.kcal))} · P ${pnNum(tp.p)} g</span></div>
-      <div class="${pnEstado(tm.k,M.kcal,PN_TOL.k)}"><small>Menú</small><b>${pnNum(tm.k)}</b><span>${sg(dv(tm.k,M.kcal))} · P ${pnNum(tm.p)} g</span></div>
+      <div class="${pnEstado(tm.k,M.kcal,PN_TOL.k)}"><small>Menú</small><b>${pnNum(tm.k)}</b><span>${sg(dv(tm.k,M.kcal))} · P ${pnNum(tm.p)} g${ts.k?' · incl. suplementos':''}</span></div>
     </div>
     <div class="pn-paso">${cuerpo}</div>
     <div class="pn-f">
       ${PN.paso>1?`<button type="button" class="sd-b" onclick="pnPaso(${PN.paso-1})">${ico('chevl')}Anterior</button>`:'<span></span>'}
-      ${PN.paso<4?`<button type="button" class="sd-pri" onclick="pnPaso(${PN.paso+1})">Siguiente<span class="pn-sig">: ${esc(PN_PASOS[PN.paso][1])}</span></button>`
+      ${PN.paso<PN_PASOS.length?`<button type="button" class="sd-pri" onclick="pnPaso(${PN.paso+1})">Siguiente<span class="pn-sig">: ${esc(PN_PASOS[PN.paso][1])}</span></button>`
         :`<button type="button" class="sd-pri" onclick="pnGuardar()">${ico('check')}Guardar<span class="pn-sig"> y asignar</span></button>`}
     </div>`;
 }
@@ -861,6 +862,7 @@ function pnPaso4(s,M,tm){
         <li>${ico('target')}<span>${pnNum(M.kcal)} kcal · P ${M.prot} g · C ${M.carbs} g · G ${M.grasas} g</span></li>
         <li class="${e}">${ico(e==='ok'?'check':'warn')}<span>El menú suma ${pnNum(tm.k)} kcal (${tm.k>=M.kcal?'+':''}${M.kcal?Math.round((tm.k-M.kcal)/M.kcal*100):0}% de la meta)</span></li>
         <li>${ico('calendar')}<span>${PN.comidas.length} comidas al día${dias?' · '+dias+' días con platillos propios':' · el mismo menú toda la semana'}</span></li>
+        ${PN.suple&&PN.suple.on&&PN.suple.items.length?`<li>${ico('box')}<span>Suplementación: ${PN.suple.items.map(x=>esc(x.n)).join(', ')}</span></li>`:''}
         ${sinPlat?`<li class="warn">${ico('warn')}<span>${sinPlat} comida${sinPlat>1?'s':''} sin platillo: no se mostrará${sinPlat>1?'n':''} al socio.</span></li>`:''}
       </ul>
       <div class="pn-acc">
@@ -948,7 +950,9 @@ function pnGuardar(){
       por:pqStaffNombre(), tipo:'nutri', fecha:fechaISO(new Date())} };
   // El gasto de referencia se toma ya con el plan puesto: la recalibración por peso usa las kcal del plan (js/03)
   const b2=calcNutricion(s); s.nutricion.baseTdee=b2.tdee; s.nutricion.basePeso=b2.pesoBase;
-  pqGuardarStaff(s,['nutricion']);
+  const campos=['nutricion'];
+  if(PN.suple){ s.suple=Object.assign(supClonar(PN.suple),{por:pqStaffNombre(), fecha:fechaISO(new Date())}); campos.push('suple'); }
+  pqGuardarStaff(s,campos);
   PN.cambios=false; pnCerrar(true); staffRenderList(); staffRenderContent(s);
   showToast('Plan asignado. El socio ya lo ve en su app');
 }
@@ -1003,7 +1007,7 @@ async function pnPDF(){
   try{
     await pdfPlanComida({s, nut:{kcal:M.kcal, prot:M.prot, carbs:M.carbs, grasas:M.grasas, agua:PN.agua}, items, menor,
       sub:tc(s.nombre)+' · '+fmtFecha(fechaISO(new Date()))+' · Armado por '+pqStaffNombre(),
-      diaTxt:items.length+' comidas · día tipo armado por '+pqStaffNombre(), extras,
+      diaTxt:items.length+' comidas · día tipo armado por '+pqStaffNombre(), extras, suple:PN.suple,
       archivo:'plan-alimentacion-'+String(s.nombre||'socio').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')+'.pdf'});
   }catch(e){ console.warn('pnPDF',e); showToast('No se pudo generar el PDF. Revisa tu conexión e intenta de nuevo.'); }
 }
@@ -1253,7 +1257,7 @@ function nrFiloActual(){
 }
 function nrPanelRender(){
   const c=document.getElementById('nr-cuerpo'); if(!c) return;
-  const tabs=[['filo','Mi filosofía'],['recetas','Recetas propias'],['plantillas','Plantillas']];
+  const tabs=[['filo','Mi filosofía'],['recetas','Recetas propias'],['plantillas','Plantillas'],['suple','Suplementos']];
   let body='';
   if(NRP.tab==='filo'){
     const f=NRP.draft||(NRP.draft=nrFiloActual()), dir=staffRol==='coordinador';
@@ -1286,6 +1290,8 @@ function nrPanelRender(){
         return al.length?`<h3 class="pn-h" style="margin-top:18px">Ingredientes del gimnasio</h3><ul class="pn-tpls">${al.map(k=>{ const x=NAL[k], f='x-'+k;
           return `<li><div><b>${esc(x.n)}</b><small>1 porción = ${esc(menuPorcion(f,1))} · ${pnNum(menuMacros(f,1).k)} kcal · ${x.m?'datos propios':'por equivalente'}${x.autor?' · '+esc(x.autor):''}</small></div>
             ${nalPuedeBorrar(x)?`<button type="button" class="ma-lnk dng" onclick="nalBorrar('${esc(k)}')">${ico('trash')}Borrar</button>`:''}</li>`; }).join('')}</ul>`:''; })()}`;
+  } else if(NRP.tab==='suple'){
+    body=supPanelHTML();
   } else {
     const ids=Object.keys(NPL).filter(k=>NPL[k]);
     body=ids.length?`<ul class="pn-tpls">${ids.map(k=>{ const t=NPL[k]; return `<li><div><b>${esc(t.nombre)}</b><small>${esc(t.autor||'')} · ${esc(t.fecha?fmtFecha(t.fecha):'')} · ${comoArray(t.comidas).length} comidas</small></div>

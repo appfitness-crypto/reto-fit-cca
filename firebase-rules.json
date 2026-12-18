@@ -160,6 +160,13 @@
           ".validate": "!newData.exists() || (newData.hasChildren(['n','c']) && newData.child('n').isString() && newData.child('n').val().length <= 120)"
         }
       },
+      "suple": {
+        ".read": "auth != null",
+        "$id": {
+          ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'coordinador' || root.child('nutris').child(auth.uid).val() === true)",
+          ".validate": "!newData.exists() || (newData.hasChildren(['n','dosis']) && newData.child('n').isString() && newData.child('n').val().length <= 80)"
+        }
+      },
       "alimentos": {
         ".read": "auth != null",
         "$id": {
