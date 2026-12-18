@@ -105,7 +105,7 @@
     // ── Suplementación (si está activada y el socio no es menor) ──
     const sup=cfg.suple&&cfg.suple.on&&!menor?comoArray(cfg.suple.items).filter(Boolean):[];
     if(sup.length){
-      const fs=await Promise.all(sup.map(x=>x.foto&&typeof supFotoCargar==='function'?supFotoCargar(x.id).then(f=>f?fotoJPG(f,240,240,24,C.card):null):Promise.resolve(null)));
+      const fs=await Promise.all(sup.map(x=>typeof supFotoCargar==='function'?supFotoCargar(x.id).then(f=>f?fotoJPG(f,240,240,24,C.card):null):Promise.resolve(null)));
       if(y+40>PIE){ doc.addPage(); y=16; }
       y+=2; titulo('Suplementación','indicada por tu nutriólogo');
       const CW=(AN-5)/2, PP=4, IM=16;
