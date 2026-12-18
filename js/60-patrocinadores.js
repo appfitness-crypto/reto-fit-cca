@@ -201,11 +201,14 @@ function abrirPatrocinadores(){
     </div>
     <div class="tr-card">
       <h3 class="tr-h3">Publicados</h3>
-      ${todos.length?todos.map(p=>{ const [et,cl]=estado(p); return `<div class="av-row pat-row">
-        ${patLogoHTML(p,'solo')}
-        <div class="av-row-t"><b>${esc(p.nombre)}</b>${p.promo?`<span>${esc(p.promo)}</span>`:''}<small>${p.desde?esc(patFecha(p.desde)):'hoy'} → ${p.hasta?esc(patFecha(p.hasta)):'sin fecha final'}${patUrl(p)?' · '+(patEsWa(p)?'WhatsApp':'página'):''}</small>
-          <div class="pat-lug">${Object.entries(PAT_LUGARES).map(([k,nm])=>`<button type="button" class="tr-tab${p.lugares&&p.lugares[k]?' on':''}" aria-pressed="${!!(p.lugares&&p.lugares[k])}" onclick="patLugar('${esc(p.id)}','${k}')">${esc(nm)}</button>`).join('')}</div></div>
-        <span class="tr-tag ${cl}">${et}</span>
+      ${todos.length?todos.map(p=>{ const [et,cl]=estado(p), lug=Object.entries(PAT_LUGARES).filter(([k])=>p.lugares&&p.lugares[k]).map(([,nm])=>nm); return `<div class="av-row pat-row">
+        <div class="pat-row-h">
+          ${patLogoHTML(p,'solo')}
+          <div class="av-row-t"><b>${esc(p.nombre)}</b>${p.promo?`<span>${esc(p.promo)}</span>`:''}<small>${p.desde?esc(patFecha(p.desde)):'hoy'} → ${p.hasta?esc(patFecha(p.hasta)):'sin fecha final'}${patUrl(p)?' · '+(patEsWa(p)?'WhatsApp':'página'):''}</small></div>
+          <span class="tr-tag ${cl}">${et}</span>
+        </div>
+        <details class="pat-row-lug"${patLugAbierto===p.id?' open':''}><summary><span>${lug.length?`Sale en ${lug.length===1?'1 lugar':lug.length+' lugares'}: <b>${esc(lug.join(' · '))}</b>`:'<b>Todavía no sale en ningún lugar</b>'}</span><em>Cambiar</em></summary>
+          <div class="pat-lug">${Object.entries(PAT_LUGARES).map(([k,nm])=>`<button type="button" class="tr-tab${p.lugares&&p.lugares[k]?' on':''}" aria-pressed="${!!(p.lugares&&p.lugares[k])}" onclick="patLugar('${esc(p.id)}','${k}')">${esc(nm)}</button>`).join('')}</div></details>
         <div class="pat-acc"><label class="tb-btn pat-img-btn">${p.img?'Cambiar imagen':'Subir imagen grande'}<input type="file" accept="image/*" hidden onchange="patImagenDe('${esc(p.id)}',this)"></label><button type="button" class="tb-btn" onclick="patPausar('${esc(p.id)}')">${p.activo===false?'Reanudar':'Pausar'}</button><button type="button" class="tb-btn" style="color:var(--r)" onclick="patBorrar('${esc(p.id)}')">Borrar</button></div>
       </div>`; }).join(''):'<p class="tr-mu">Todavía no hay patrocinadores.</p>'}
     </div>
@@ -253,7 +256,8 @@ function patPublicar(){
   patGuardar(id,p,'✓ Patrocinador publicado');
 }
 function patCopia(id){ const a=(DB.config&&DB.config.patrocinadores)||{}; return a[id]?Object.assign({},a[id]):null; }
-function patLugar(id,k){ const p=patCopia(id); if(!p) return; p.lugares=Object.assign({},p.lugares); p.lugares[k]=!p.lugares[k]; patGuardar(id,p); }
+let patLugAbierto=null;   // la lista de lugares de ese publicado sigue abierta después de tocar uno
+function patLugar(id,k){ patLugAbierto=id; const p=patCopia(id); if(!p) return; p.lugares=Object.assign({},p.lugares); p.lugares[k]=!p.lugares[k]; patGuardar(id,p); }
 function patPausar(id){ const p=patCopia(id); if(!p) return; p.activo=p.activo===false; patGuardar(id,p,p.activo?'Patrocinador visible de nuevo':'Patrocinador en pausa'); }
 function patBorrar(id){ uiConfirm('¿Borrar este patrocinador? Deja de verse en la app de todos los socios.', ()=>patGuardar(id,null,'Patrocinador borrado')); }
 
