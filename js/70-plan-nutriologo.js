@@ -1257,7 +1257,7 @@ function nrFiloActual(){
 }
 function nrPanelRender(){
   const c=document.getElementById('nr-cuerpo'); if(!c) return;
-  const tabs=[['filo','Mi filosofía'],['recetas','Recetas propias'],['plantillas','Plantillas'],['suple','Suplementos']];
+  const tabs=[['filo','Filosofía'],['recetas','Recetas'],['plantillas','Plantillas'],['suple','Suplementos']];
   let body='';
   if(NRP.tab==='filo'){
     const f=NRP.draft||(NRP.draft=nrFiloActual()), dir=staffRol==='coordinador';

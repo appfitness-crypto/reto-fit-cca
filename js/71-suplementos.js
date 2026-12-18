@@ -30,8 +30,13 @@ function supDiasTxt(k){ return (SUP_DIAS.find(x=>x[0]===k)||[,''])[1]; }
 function supMenor(s){ const e=parseInt(s&&s.edad)||0; return e>0&&e<18; }
 // Base + catálogo, en un solo formato
 function supLista(){
-  const base=Object.keys(SUP_TIPOS).filter(t=>t!=='otro').map(t=>{ const d=SUP_TIPOS[t]; return {id:'b-'+t, base:true, tipo:t, n:d.n, marca:'', dosis:d.dosis, cuando:d.cuando, dias:d.dias, m:d.m||null, nota:d.nota||'', foto:false}; });
-  const cat=Object.keys(NSUP).filter(k=>NSUP[k]&&NSUP[k].n).map(k=>{ const x=NSUP[k]; return {id:k, base:false, tipo:SUP_TIPOS[x.tipo]?x.tipo:'otro', n:x.n, marca:x.marca||'', dosis:x.dosis||'', cuando:x.cuando||'comida', dias:x.dias||'todos',
+  // la base trae los valores típicos; si nutrición la editó (foto, marca, dosis…), /nutri/suple/b-<tipo> manda
+  const base=Object.keys(SUP_TIPOS).filter(t=>t!=='otro').map(t=>{ const d=SUP_TIPOS[t], o=NSUP['b-'+t];
+    const x={id:'b-'+t, base:true, tipo:t, n:d.n, marca:'', dosis:d.dosis, cuando:d.cuando, dias:d.dias, m:d.m||null, nota:d.nota||'', foto:false, editada:false};
+    if(o&&o.n) Object.assign(x,{n:o.n, marca:o.marca||'', dosis:o.dosis||d.dosis, cuando:o.cuando||d.cuando, dias:o.dias||d.dias,
+      m:o.m&&+o.m.k?{k:+o.m.k||0,p:+o.m.p||0,c:+o.m.c||0,l:+o.m.l||0}:null, nota:o.nota||'', foto:!!o.foto, editada:true});
+    return x; });
+  const cat=Object.keys(NSUP).filter(k=>NSUP[k]&&NSUP[k].n&&k.indexOf('b-')!==0).map(k=>{ const x=NSUP[k]; return {id:k, base:false, tipo:SUP_TIPOS[x.tipo]?x.tipo:'otro', n:x.n, marca:x.marca||'', dosis:x.dosis||'', cuando:x.cuando||'comida', dias:x.dias||'todos',
     m:x.m&&+x.m.k?{k:+x.m.k||0,p:+x.m.p||0,c:+x.m.c||0,l:+x.m.l||0}:null, nota:x.nota||'', foto:!!x.foto, autor:x.autor||'', autorId:x.autorId||''}; })
     .sort((a,b)=>String(a.n).localeCompare(String(b.n)));
   return cat.concat(base);
@@ -45,13 +50,26 @@ function supMacrosDia(st){ const t={k:0,p:0,c:0,l:0}; if(!st||!st.on) return t;
 function supPuede(){ return staffRol==='coordinador' || (typeof esNutriologo==='function'&&esNutriologo()); }
 
 // ── Fotos (mismo almacén que las recetas, con clave s-<id>) ──
-function supFotoSrc(id){ const k='s-'+id; if(NFOTO[k]) return NFOTO[k]; if(NFOTO[k]===undefined){ NFOTO[k]=null; nrBajarFoto(k); } return PN_PIXEL+'#r-'+k; }
+// La foto se busca por id (también para lo ya asignado): si nutrición le pone foto después, el socio la ve sin reasignar
+function supFotoPedir(id){
+  const k='s-'+id; if(NFOTO[k]!==undefined) return;
+  if(typeof fbDB==='undefined'||!fbDB||!fbListo) return;   // sin conexión todavía: se intenta en el siguiente pintado
+  NFOTO[k]=null;
+  fbDB.ref('/nutri/fotos/'+k).once('value').then(sn=>{ const v=sn.val(); NFOTO[k]=typeof v==='string'?v:'';
+    if(NFOTO[k]) document.querySelectorAll('[data-sfoto="'+id.replace(/["\\]/g,'')+'"]').forEach(el=>{ el.outerHTML=supImgHTML(NFOTO[k],el.className.replace('sp-ph','')); }); })
+    .catch(()=>{ delete NFOTO[k]; });
+}
 function supFotoCargar(id){
-  const k='s-'+id; if(NFOTO[k]) return Promise.resolve(NFOTO[k]);
+  const k='s-'+id; if(NFOTO[k]) return Promise.resolve(NFOTO[k]); if(NFOTO[k]==='') return Promise.resolve('');
   if(typeof fbDB==='undefined'||!fbDB||!fbListo) return Promise.resolve('');
   return fbDB.ref('/nutri/fotos/'+k).once('value').then(sn=>{ const v=sn.val(); NFOTO[k]=typeof v==='string'?v:''; return NFOTO[k]; }).catch(()=>'');
 }
-function supMiniHTML(x,cls){ return x.foto?`<img class="sp-img ${cls||''}" src="${supFotoSrc(x.id)}" alt="" width="48" height="48" loading="lazy">`:`<span class="sp-img sp-ph ${cls||''}" aria-hidden="true">${ico('box')}</span>`; }
+function supImgHTML(src,cls){ return `<img class="${String(cls||'sp-img').trim()}" src="${src}" alt="" width="48" height="48" loading="lazy">`; }
+function supMiniHTML(x,cls){
+  const f=NFOTO['s-'+x.id]; if(f) return supImgHTML(f,'sp-img '+(cls||''));
+  supFotoPedir(x.id);
+  return `<span class="sp-img sp-ph ${cls||''}" data-sfoto="${esc(x.id)}" aria-hidden="true">${ico('box')}</span>`;
+}
 function supResumen(x){ return [x.dosis, supCuandoTxt(x.cuando).toLowerCase(), x.dias!=='todos'?supDiasTxt(x.dias).toLowerCase():''].filter(Boolean).join(' · '); }
 
 // ═════════════ Estado según la entrada: 'ficha' (se guarda al momento) o 'plan' (se guarda con el plan) ═════════════
@@ -145,12 +163,13 @@ function supAjustarGuardar(){
 let SUPE=null;   // {id, ctx, tipo, n, marca, dosis, cuando, dias, k,p,c,l, nota, foto, fotoCambio}
 function supNuevo(ctx,id){
   if(!supPuede()){ showToast('Solo nutrición o el director registran suplementos'); return; }
-  const x=id&&NSUP[id];
-  if(x&&!(staffRol==='coordinador'||x.autorId===staffActivoEntId)){ showToast('Solo quien lo registró o el director pueden editarlo'); return; }
+  const esBase=!!id&&id.indexOf('b-')===0, x=esBase?supDe(id):id&&NSUP[id];
+  if(id&&!x) return;
+  if(x&&!esBase&&!(staffRol==='coordinador'||x.autorId===staffActivoEntId)){ showToast('Solo quien lo registró o el director pueden editarlo'); return; }
   const t=x?(SUP_TIPOS[x.tipo]?x.tipo:'otro'):'proteina', d=SUP_TIPOS[t], m=x?x.m||{}:d.m||{};
-  SUPE={id:id||'', ctx:ctx||'', tipo:t, n:x?x.n:'', marca:x?x.marca||'':'', dosis:x?x.dosis||'':d.dosis, cuando:x?x.cuando||d.cuando:d.cuando, dias:x?x.dias||d.dias:d.dias,
+  SUPE={id:id||'', base:esBase, ctx:ctx||'', tipo:t, n:x?x.n:'', marca:x?x.marca||'':'', dosis:x?x.dosis||'':d.dosis, cuando:x?x.cuando||d.cuando:d.cuando, dias:x?x.dias||d.dias:d.dias,
     k:m.k!=null?String(m.k):'', p:m.p!=null?String(m.p):'', c:m.c!=null?String(m.c):'', l:m.l!=null?String(m.l):'', nota:x?x.nota||'':d.nota||'', foto:id?NFOTO['s-'+id]||'':'', fotoCambio:false};
-  if(id&&x&&x.foto&&!NFOTO['s-'+id]) supFotoCargar(id).then(f=>{ if(SUPE&&SUPE.id===id&&f){ SUPE.foto=f; supNuevoRender(); } });
+  if(id&&!NFOTO['s-'+id]) supFotoCargar(id).then(f=>{ if(SUPE&&SUPE.id===id&&f){ SUPE.foto=f; supNuevoRender(); } });
   supNuevoRender();
 }
 // Verde = valor sugerido del tipo · naranja = lo cambió el nutriólogo
@@ -168,8 +187,9 @@ function supRestaurar(){ supTipo(SUPE.tipo); }
 function supNuevoRender(){
   const S=SUPE, d=SUP_TIPOS[S.tipo];
   const mac=(k,lb,un)=>`<label class="nra-m"><small>${lb}</small><span><input class="${supEstilo(k).trim()}" inputmode="decimal" value="${esc(S[k])}" placeholder="—" aria-label="${lb}" oninput="supSet(this,'${k}')">${un}</span></label>`;
-  pnAux(`<div class="m-tag">Catálogo de suplementos</div><div class="m-title" id="pnx-titulo" style="font-size:var(--fs-2xl)">${S.id?'Editar suplemento':'Nuevo suplemento'}</div>
-    <label class="pn-rc"><span>Tipo</span><select class="ti" onchange="supTipo(this.value)">${Object.keys(SUP_TIPOS).map(k=>`<option value="${k}" ${S.tipo===k?'selected':''}>${SUP_TIPOS[k].lb}</option>`).join('')}</select></label>
+  pnAux(`<div class="m-tag">Catálogo de suplementos</div><div class="m-title" id="pnx-titulo" style="font-size:var(--fs-2xl)">${S.base?'Suplemento base':S.id?'Editar suplemento':'Nuevo suplemento'}</div>
+    ${S.base?`<p class="pn-nota">Es de la base del gimnasio: lo que cambies (foto, marca, dosis) lo ven todos los nutriólogos al asignarlo, y la foto les aparece también a los socios que ya lo tienen.</p>`:''}
+    <label class="pn-rc"><span>Tipo</span><select class="ti" ${S.base?'disabled':''} onchange="supTipo(this.value)">${Object.keys(SUP_TIPOS).map(k=>`<option value="${k}" ${S.tipo===k?'selected':''}>${SUP_TIPOS[k].lb}</option>`).join('')}</select></label>
     ${S.tipo!=='otro'?`<div class="sp-banner">${ico('spark')}<span>Llenamos los valores típicos de <b>${esc(d.lb.toLowerCase())}</b>. Cámbialos si tu marca es distinta.</span></div>`:''}
     <div class="sp-g2">
       <label class="pn-rc"><span>Nombre comercial</span><input class="sf-in" maxlength="60" value="${esc(S.n)}" placeholder="Ej. Whey isolate vainilla" oninput="supSet(this,'n')"></label>
@@ -185,7 +205,7 @@ function supNuevoRender(){
     <div class="pn-rc"><span>Foto del producto (opcional)</span><div class="nr-foto">${S.foto?`<img src="${S.foto}" alt="" width="120" height="120" style="object-fit:contain;background:#fff">`:`<span class="ma-ph">${ico('camera')}</span>`}
       <label class="sd-b">${ico('camera')}${S.foto?'Cambiar foto':'Tomar o subir foto'}<input type="file" accept="image/*" hidden onchange="supFoto(this)"></label>${S.foto?`<button type="button" class="ma-lnk dng" onclick="SUPE.foto='';SUPE.fotoCambio=true;supNuevoRender()">Quitar</button>`:''}</div></div>
     <label class="pn-rc"><span>Nota para el socio</span><input class="sf-in${supEstilo('nota')}" maxlength="200" value="${esc(S.nota)}" placeholder="Ej. Mézclala con agua" oninput="supSet(this,'nota')"></label>
-    <div class="pn-acc" style="margin-top:14px">${S.id?`<button type="button" class="sd-b rt-dng" onclick="supBorrar('${esc(S.id)}')">${ico('trash')}Borrar</button>`:''}<button type="button" class="sd-b" onclick="pnAuxCerrar()">Cancelar</button>
+    <div class="pn-acc" style="margin-top:14px">${S.base?(NSUP[S.id]?`<button type="button" class="sd-b" onclick="supBorrar('${esc(S.id)}')">${ico('refresh')}Restaurar la base</button>`:''):S.id?`<button type="button" class="sd-b rt-dng" onclick="supBorrar('${esc(S.id)}')">${ico('trash')}Borrar</button>`:''}<button type="button" class="sd-b" onclick="pnAuxCerrar()">Cancelar</button>
       <button type="button" class="sd-pri" onclick="supGuardar()">${S.ctx&&!S.id?'Guardar y asignar':'Guardar suplemento'}</button></div>`);
 }
 async function supFoto(inp){
@@ -200,7 +220,7 @@ function supGuardar(){
   if(!limpiarTexto(S.dosis)){ showToast('Escribe la dosis'); return; }
   const m={k:num(S.k),p:num(S.p),c:num(S.c),l:num(S.l)};
   if(m.k!=null&&m.k>1500||[m.p,m.c,m.l].some(v=>v!=null&&v>300)){ showToast('Revisa el aporte por dosis'); return; }
-  const id=S.id||pnId(), prev=NSUP[id]||{};
+  const id=S.id||pnId(), prev=NSUP[id]||{};   // la base se guarda como b-<tipo>
   const x={n, tipo:S.tipo, marca:limpiarTexto(S.marca).slice(0,40), dosis:limpiarTexto(S.dosis).slice(0,80), cuando:S.cuando, dias:S.dias, nota:limpiarTexto(S.nota).slice(0,200),
     foto:S.fotoCambio?!!S.foto:!!prev.foto, autor:prev.autor||pqStaffNombre(), autorId:prev.autorId||staffActivoEntId||'', fecha:fechaISO(new Date())};
   if(m.k) x.m={k:m.k, p:m.p||0, c:m.c||0, l:m.l||0};
@@ -210,13 +230,14 @@ function supGuardar(){
   if(ctx&&nuevo){ const st=supEstado(ctx); if(st){ st.on=true; st.items.push(supItem(supDe(id))); supCommit(ctx,ctx==='ficha'?'Suplemento registrado y asignado':''); } }
   else { if(PN) pnRender(); supFichaPintar(); }
   if(document.getElementById('nr-cuerpo')) nrPanelRender();
-  showToast(nuevo?'Suplemento guardado en el catálogo':'Suplemento actualizado. Los socios que ya lo tienen conservan sus ajustes');
+  showToast(nuevo?'Suplemento guardado en el catálogo':'Suplemento actualizado. Los socios que ya lo tienen conservan su dosis y horario');
 }
 function supBorrar(id){
-  uiConfirm('¿Borrar este suplemento del catálogo? Los socios que ya lo tienen asignado lo siguen viendo hasta que se los quites.',()=>{
+  const base=id.indexOf('b-')===0;
+  uiConfirm(base?'¿Regresar este suplemento a los valores de la base? Se quitan su foto y los cambios.':'¿Borrar este suplemento del catálogo? Los socios que ya lo tienen asignado lo siguen viendo hasta que se los quites.',()=>{
     delete NSUP[id]; fbEncolar('/nutri/suple/'+id,'remove'); fbEncolar('/nutri/fotos/s-'+id,'remove'); delete NFOTO['s-'+id];
-    supGuardarLocal(); SUPE=null; pnAuxCerrar(); if(PN) pnRender(); supFichaPintar(); if(document.getElementById('nr-cuerpo')) nrPanelRender(); showToast('Suplemento borrado');
-  },{label:'Borrar',danger:true});
+    supGuardarLocal(); SUPE=null; pnAuxCerrar(); if(PN) pnRender(); supFichaPintar(); if(document.getElementById('nr-cuerpo')) nrPanelRender(); showToast(base?'Suplemento base restaurado':'Suplemento borrado');
+  },base?{label:'Restaurar'}:{label:'Borrar',danger:true});
 }
 
 // Pestaña "Suplementos" en Herramientas del nutriólogo
@@ -224,10 +245,10 @@ function supPanelHTML(){
   const L=supLista();
   return `<p class="pn-nota">La base del gimnasio trae valores sugeridos. Registra las marcas que recomiendas, con su foto: aparecen para asignar en la ficha del socio y en el plan.</p>
     <div class="ma-tools"><button type="button" class="sd-pri" onclick="supNuevo('')">${ico('plus')}Nuevo suplemento</button></div>
-    <ul class="sp-lista sp-cat">${L.map(x=>{ const ed=!x.base&&(staffRol==='coordinador'||x.autorId===staffActivoEntId);
+    <ul class="sp-lista sp-cat">${L.map(x=>{ const ed=x.base?supPuede():(staffRol==='coordinador'||x.autorId===staffActivoEntId);
       return `<li class="sp-li">${supMiniHTML(x)}<div class="sp-tx"><b>${esc(x.n)}${x.marca?` <span class="sp-marca">${esc(x.marca)}</span>`:''} ${x.base?'<em class="sp-base">Base</em>':'<em class="sp-gym">Del nutriólogo</em>'}</b>
         <small>${esc(supResumen(x))}${x.m?' · '+pnNum(x.m.k)+' kcal, '+pnNum(x.m.p)+' g proteína':''}${x.autor?' · '+esc(x.autor):''}</small></div>
-        ${ed?`<button type="button" class="ma-lnk" onclick="supNuevo('','${esc(x.id)}')">${ico('pencil')}Editar</button>`:''}</li>`; }).join('')}</ul>`;
+        ${ed?`<button type="button" class="ma-lnk" onclick="supNuevo('','${esc(x.id)}')">${x.base&&!x.foto?ico('camera')+'Foto':ico('pencil')+'Editar'}</button>`:''}</li>`; }).join('')}</ul>`;
 }
 
 // ═════════════ App del socio: tarjeta "Tu suplementación" ═════════════

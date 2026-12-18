@@ -494,3 +494,16 @@ html[data-theme="dark"] .sm-box .sm-tema button[aria-pressed="true"]{background:
 /* "Tu código" usa la misma hoja: botones con el mismo formato */
 .sm-box .qr-wa{min-height:46px!important;border-radius:10px!important;background:var(--sp-ac-g)!important;color:#fff!important;box-shadow:0 1px 2px rgba(20,86,120,.25)!important;font:600 15px/1 var(--sp-font)!important;}
 .sm-box .qr-acts .tb-btn{min-height:40px!important;border-radius:10px!important;border:0!important;background:var(--sp-btn)!important;box-shadow:var(--sp-btn-sh)!important;color:var(--sp-tx)!important;font:500 14px/1 var(--sp-font)!important;}
+
+/* Herramientas del nutriólogo: la ventana no cambia de tamaño al cambiar de pestaña */
+#modal-nr .pn-box{height:min(92vh,860px);height:min(92dvh,860px);}
+.pn-box .pn-sub button{flex:1 1 auto;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 3px;letter-spacing:-.1px;}
+
+/* Pasos del plan en teléfono: los pasos son círculos y solo el actual muestra su nombre */
+@media (max-width:600px){
+  .pn-box .pn-pasos{display:flex;}
+  .pn-box .pn-pasos button{flex:0 0 40px;flex-direction:row;gap:6px;padding:4px;font-size:13px;}
+  .pn-box .pn-pasos button span{display:none;}
+  .pn-box .pn-pasos button.on{flex:1 1 auto;padding:4px 10px;}
+  .pn-box .pn-pasos button.on span{display:inline;}
+}
