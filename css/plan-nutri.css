@@ -314,3 +314,46 @@ html[data-theme="dark"] .am-chk.on .am-box{color:#0A0E13;}
 .pn-med-h{margin:12px 0 4px;font:800 13px/1.2 var(--fb);color:var(--tx);}
 .pn-med-u{margin:0;padding-left:18px;font-size:13px;line-height:1.45;color:var(--tx);}
 .pn-med-u li{margin-bottom:3px;}
+
+/* ── Editor de recetas: ingredientes con cantidad editable, kcal y Fijo / Se ajusta ── */
+.nr-ing{list-style:none;margin:0;padding:0;display:grid;gap:6px;}
+.nr-li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:8px 8px 8px 12px;border:1px solid var(--b);border-radius:12px;background:var(--gl);font-size:var(--fs-sm);}
+.nr-li.libre{color:var(--mu);}
+.nr-n{flex:1 1 150px;min-width:0;line-height:1.3;}
+.nr-gym{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,#E0A43A 22%,transparent);color:color-mix(in srgb,#8A5A00 80%,var(--tx));font-style:normal;font-size:11px;font-weight:700;vertical-align:1px;}
+.nr-ctl{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto;}
+.nr-q{display:flex;align-items:center;border:1.5px solid var(--b2);border-radius:10px;overflow:hidden;background:var(--in-bg);}
+.nr-q button{width:34px;height:36px;border:0;background:transparent;color:var(--tx);font-size:var(--fs-lg);font-weight:700;cursor:pointer;}
+.nr-q button:disabled{opacity:.3;cursor:default;}
+.nr-q input{width:46px;height:36px;border:0;background:transparent;color:var(--tx);text-align:right;font:inherit;font-weight:700;font-variant-numeric:tabular-nums;padding:0 3px 0 0;}
+.nr-q input:focus{outline:none;background:color-mix(in srgb,var(--v2) 10%,transparent);}
+.nr-q span{min-width:30px;font-size:12px;color:var(--mu);font-weight:600;}
+.nr-k{min-width:56px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--n) 75%,var(--tx));}
+.nr-modo{min-width:78px;height:30px;padding:0 10px;border-radius:999px;border:0;font:inherit;font-size:12px;font-weight:700;cursor:pointer;background:color-mix(in srgb,var(--n) 16%,transparent);color:color-mix(in srgb,var(--n) 70%,var(--tx));}
+.nr-modo.fijo{background:var(--in-bg2);color:var(--mu);box-shadow:inset 0 0 0 1px var(--b2);}
+.nr-x{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--mu);font-size:14px;cursor:pointer;}
+.nr-x:hover{background:var(--in-bg);color:var(--tx);}
+.nr-q button:focus-visible,.nr-modo:focus-visible,.nr-x:focus-visible,.nr-otro:focus-visible{outline:2px solid var(--v2);outline-offset:2px;}
+.nr-add{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.nr-add select{flex:1 1 220px;}
+.nr-otro{flex:0 0 auto;min-height:44px;padding:0 16px;border:1.5px dashed var(--tx);border-radius:12px;background:var(--gl);color:var(--tx);font:inherit;font-weight:700;cursor:pointer;}
+.nr-bar{display:flex;height:6px;margin-top:8px;border-radius:99px;overflow:hidden;background:var(--b);}
+.nr-bar i:nth-child(1){background:#3F8F5F;} .nr-bar i:nth-child(2){background:#E0A43A;} .nr-bar i:nth-child(3){background:#6B8FC7;}
+/* Alta de ingrediente del gimnasio */
+.nra-modo{display:flex;margin:4px 0 6px;}
+.nra-modo button{flex:1;}
+.nra-g2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;}
+.nra-por{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;}
+.nra-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+.nra-m{display:grid;gap:2px;padding:8px 10px;border:1px solid var(--b);border-radius:10px;background:var(--gl);}
+.nra-m small{font-size:11px;color:var(--mu);font-weight:600;}
+.nra-m b{font-size:var(--fs-lg);font-variant-numeric:tabular-nums;}
+.nra-m span{display:flex;align-items:baseline;gap:2px;font-size:12px;color:var(--mu);}
+.nra-m input{width:100%;min-width:0;border:0;background:transparent;color:var(--tx);font:inherit;font-size:var(--fs-lg);font-weight:700;padding:0;}
+.nra-m input:focus{outline:none;}
+.nra-m:focus-within{border-color:var(--v2);}
+.nra-prev{margin-top:10px;padding:10px 12px;border:1px solid var(--b);border-radius:12px;background:var(--gl);font-size:var(--fs-sm);line-height:1.45;}
+.nra-prev .ok{color:color-mix(in srgb,var(--n) 75%,var(--tx));font-weight:700;}
+.nra-warn{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:10px 12px;border:1px solid color-mix(in srgb,#E0A43A 60%,transparent);border-radius:12px;background:color-mix(in srgb,#E0A43A 12%,transparent);font-size:var(--fs-sm);line-height:1.4;}
+.nra-warn .ico{flex:0 0 auto;width:16px;height:16px;margin-top:2px;color:#C98A1F;}
+@media (max-width:480px){ .nra-g2{grid-template-columns:1fr;} .nra-g4{grid-template-columns:repeat(2,minmax(0,1fr));} .nr-ctl{width:100%;justify-content:flex-end;} }
