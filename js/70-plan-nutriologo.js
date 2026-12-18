@@ -979,42 +979,33 @@ function pnSuper(){
 
 // ── PDF del plan ──
 async function pnPDF(){
-  if(!PN) return; const {s,M,comidas}=pnPlanDatos();
-  if(!comidas.length){ showToast('Elige al menos un platillo'); return; }
+  if(!PN) return; const s=pnSocio(), M=pnM();
+  if(!PN.comidas.some(m=>m.id)){ showToast('Elige al menos un platillo'); return; }
+  if(typeof pdfPlanComida!=='function'){ showToast('No se pudo cargar el generador de PDF. Recarga la app.'); return; }
   showToast('Preparando PDF…');
-  try{ await cargarJsPDF(); }catch(e){ showToast('No se pudo cargar el generador de PDF. Revisa tu conexión.'); return; }
-  const {jsPDF}=window.jspdf, doc=new jsPDF({unit:'mm',format:'letter'}), W=216, X=16, ancho=W-2*X;
-  let y=18;
-  const T=(t,sz,st,col)=>{ doc.setFont('helvetica',st||'normal'); doc.setFontSize(sz||10); doc.setTextColor(...(col||[30,30,30])); };
-  const linea=(txt,sz,st,col,gap)=>{ T(txt,sz,st,col); const ls=doc.splitTextToSize(pdfTxt(txt),ancho); ls.forEach(l=>{ if(y>262){ doc.addPage(); y=18; } doc.text(l,X,y); y+=(sz||10)*0.45; }); y+=gap||1.5; };
-  const nombreNutri=pqStaffNombre();
-  T('',18,'bold',[20,60,40]); doc.text('Plan de alimentación',X,y); y+=8;
-  linea(tc(s.nombre)+' · '+fmtFecha(fechaISO(new Date()))+' · elaborado por '+nombreNutri,10,'normal',[90,90,90],3);
-  linea('Meta diaria: '+pnNum(M.kcal)+' kcal · Proteína '+M.prot+' g · Carbohidratos '+M.carbs+' g · Grasas '+M.grasas+' g · Agua '+PN.agua+' L',11,'bold',null,4);
-  linea('Menú del día tipo',13,'bold',[20,60,40],2);
-  comidas.forEach(m=>{
-    const p=maPlat(m.id); if(!p) return; const r=maCalc(m.id,m.q);
-    if(y>235){ doc.addPage(); y=18; }
-    linea((m.hora?m.hora+'  ':'')+m.nombre+' · '+p.n,11,'bold',null,1);
-    p.c.forEach(([f],ci)=>{ const q=+m.q[ci]||0; if(!q&&MENU_ALIM[f].u!=='libre') return; linea('•  '+menuPorcion(f,q),10,'normal',null,0); });
-    linea('Equivalentes: '+menuEquivTxt({comps:p.c.map(([f],ci)=>({f,q:+m.q[ci]||0})).filter(x=>x.q>0)})+'  ·  '+pnNum(r.k)+' kcal · P '+pnNum(r.p)+' g · C '+pnNum(r.c)+' g · G '+pnNum(r.l)+' g',9,'normal',[90,90,90],0.5);
-    if(p.prep) linea('Preparación: '+p.prep,9,'italic',[90,90,90],0.5);
-    if(m.nota) linea('Recomendación: '+m.nota,9,'normal',[20,60,40],0.5);
-    y+=2.5;
-  });
-  // Semana
-  const conSemana=PN_DIAS.some(([d])=>(PN.semana[d]||[]).some(Boolean));
-  if(conSemana){
-    doc.addPage(); y=18; linea('Planeación semanal',13,'bold',[20,60,40],3);
-    PN_DIAS.forEach(([d,lb])=>{ const t=pnTipoDia(s,d), f=pnFactorDia(PN.ajusteDia.on?PN.ajusteDia:null,t.t);
-      linea(lb+' · '+(t.t==='descanso'?'Descanso':t.nombre+' ('+(t.t==='pesado'?'día pesado':t.t==='ligero'?'día ligero':'día medio')+')')+(f?' · carbohidrato '+(f>0?'+':'')+Math.round(f*100)+'%':''),11,'bold',null,0.5);
-      PN.comidas.forEach((m,i)=>{ const x=(PN.semana[d]||[])[i], p=maPlat(x?x.id:m.id); if(p) linea('   '+m.nombre+': '+p.n,10,'normal',null,0); }); y+=2; });
+  const edad=+s.edad||0, menor=edad>0&&edad<18;
+  // Mismo cálculo que la vista previa "Así lo verá el socio": platillo de cada comida con sus complementos
+  const items=PN.comidas.map(m=>{ const r=pnConExtras(m.id,m.q.slice(),comoArray(m.extra).map(e=>Object.assign({},e)),{},m.nombre); if(!r) return null;
+      const p=maPlat(r.id); if(!p) return null; const mc=maCalc(r.id,r.q);
+      return {nombre:limpiarTexto(m.nombre)||'Comida', hora:m.hora||'', rol:'', p, k:mc.k, P:mc.p, C:mc.c, G:mc.l, nota:limpiarTexto(m.nota||''),
+        comps:p.c.map(([f],ci)=>({f,q:+r.q[ci]||0})).filter(c=>c.q>0||MENU_ALIM[c.f].u==='libre')}; })
+    .filter(Boolean).sort((a,b)=>(nxMin(a.hora)??9999)-(nxMin(b.hora)??9999));
+  const extras=[];
+  if(PN_DIAS.some(([d])=>(PN.semana[d]||[]).some(Boolean))){
+    extras.push({titulo:'Planeación semanal', sub:'qué platillo toca cada día', filas:PN_DIAS.map(([d,lb])=>{
+      const t=pnTipoDia(s,d), f=pnFactorDia(PN.ajusteDia.on?PN.ajusteDia:null,t.t);
+      return {t:lb+' · '+(t.t==='descanso'?'Descanso':t.nombre), t2:(t.t==='descanso'?'Día de descanso':t.t==='pesado'?'Día pesado':t.t==='ligero'?'Día ligero':'Día medio')+(f?' · carbohidrato '+(f>0?'+':'')+Math.round(f*100)+' %':''),
+        items:PN.comidas.map((m,i)=>{ const x=(PN.semana[d]||[])[i], p=maPlat(x?x.id:m.id); return p?m.nombre+': '+p.n:''; }).filter(Boolean)}; })});
   }
-  if(PN.recs){ y+=2; linea('Recomendaciones generales',13,'bold',[20,60,40],2); linea(PN.recs,10,'normal',null,3); }
+  if(PN.recs) extras.push({tipo:'nota', titulo:'Recomendaciones generales', texto:PN.recs});
   const L=pnSuperLista();
-  if(L.length){ if(y>200){ doc.addPage(); y=18; } linea('Lista de súper (7 días)',13,'bold',[20,60,40],2); L.forEach(g=>{ linea(g.t,10,'bold',null,0.5); g.items.forEach(it=>linea('•  '+it,9.5,'normal',null,0)); y+=1.5; }); }
-  y+=3; linea('Sugerencia educativa elaborada con el Sistema Mexicano de Alimentos Equivalentes. No sustituye la consulta médica. Si tienes alguna condición médica, alergia o tomas medicamentos, coméntalo con tu nutriólogo.',8,'italic',[120,120,120],0);
-  doc.save('plan-alimentacion-'+String(s.nombre||'socio').toLowerCase().replace(/[^a-z0-9]+/gi,'-')+'.pdf');
+  if(L.length) extras.push({titulo:'Lista de súper', sub:'7 días · ajusta a tu presentación', filas:L.map(g=>({t:g.t, items:g.items.map(x=>'•  '+x)}))});
+  try{
+    await pdfPlanComida({s, nut:{kcal:M.kcal, prot:M.prot, carbs:M.carbs, grasas:M.grasas, agua:PN.agua}, items, menor,
+      sub:tc(s.nombre)+' · '+fmtFecha(fechaISO(new Date()))+' · Armado por '+pqStaffNombre(),
+      diaTxt:items.length+' comidas · día tipo armado por '+pqStaffNombre(), extras,
+      archivo:'plan-alimentacion-'+String(s.nombre||'socio').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-')+'.pdf'});
+  }catch(e){ console.warn('pnPDF',e); showToast('No se pudo generar el PDF. Revisa tu conexión e intenta de nuevo.'); }
 }
 
 // ── Plantillas ──
