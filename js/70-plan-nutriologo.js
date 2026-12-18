@@ -61,7 +61,8 @@ let PNQ=null;            // buscador de platillos {i, dia, q, t}
 let NR={};               // recetas propias cargadas (/nutri/recetas)
 let NPL={};              // plantillas (/nutri/plantillas)
 const NFOTO={};          // id → dataURL de la foto de una receta propia ('' = sin foto, null = cargando)
-let nrRef=null, nplRef=null;
+let nrRef=null, nplRef=null, nalRef=null;
+let NAL={};              // ingredientes del gimnasio (/nutri/alimentos), registrados en MENU_ALIM como 'x-<id>'
 
 function pnNum(x){ return Math.round(+x||0).toLocaleString('es-MX'); }
 function pnR1(x){ return Math.round((+x||0)*10)/10; }
@@ -1058,31 +1059,65 @@ function nrPuedeEditar(r){ return staffRol==='coordinador' || (r && r.autorId &&
 function nrEditor(id){
   const r=id&&NR[id];
   if(r&&!nrPuedeEditar(r)){ showToast('Solo quien la creó o el director pueden editarla'); return; }
-  NRE={id:id||'', n:r?r.n:'', t:r?comoArray(r.t).slice():['com'], c:r?comoArray(r.c).map(x=>x.slice()):[], prep:r?r.prep||'':'', foto:id?NFOTO[id]:'', fotoCambio:false};
+  NRE={id:id||'', alta:null, n:r?r.n:'', t:r?comoArray(r.t).slice():['com'], c:r?comoArray(r.c).map(x=>x.slice()):[], prep:r?r.prep||'':'', foto:id?NFOTO[id]:'', fotoCambio:false};
   if(id&&NFOTO[id]===undefined) nrBajarFoto(id);
   pnAsegurarModales(); const bx=document.querySelector('#modal-pn-aux .pn-aux'); if(bx) bx.classList.remove('pn-aux-prev'); nrRender(); document.getElementById('modal-pn-aux').classList.add('open');
 }
-function nrPaso(f){ const a=MENU_ALIM[f]; return (a.g==='LEG'||a.g==='LECD'||a.u==='taza')?0.5:1; }
-function nrRango(f,q){ if(MENU_ALIM[f].u==='libre') return [0,0,0]; const st=nrPaso(f); return [q, q>=2*st?Math.max(st,Math.round(q/2/st)*st):q, Math.max(q,Math.round(q*2/st)*st)]; }
+// Paso de los botones − / + en la medida casera: 10 g (5 g si 1 equivalente es poco), ¼ de taza, ½ cdita, ½ pieza (1 si son piezas chicas)
+function nrPasoCasero(f){ const a=MENU_ALIM[f]; return a.u==='g'?((a.por||30)>=30?10:5):a.u==='taza'?0.25:a.u==='cdita'?0.5:a.u==='n'?((a.por||1)>=2?1:0.5):0.25; }
+function nrPaso(f){ const a=MENU_ALIM[f]; return nrPasoCasero(f)/(a.por||1); }
+// [q, mín, máx, paso]: "Se ajusta" escala de la mitad al doble; "Fijo" se queda igual para todos los socios
+function nrRango(f,q,fijo){
+  const a=MENU_ALIM[f]; if(a.u==='libre') return [0,0,0]; const r=v=>Math.round(v*10000)/10000;
+  // paso del escalado: piezas enteras siguen en piezas enteras (no "1½ tortillas"); gramos de 5 en 5; lo demás como los botones
+  const st=a.u==='n'&&Math.abs(q-Math.round(q))<1e-6?1:a.u==='g'?5/(a.por||30):nrPaso(f);
+  if(fijo) return [q,q,q,Math.round(st*1e6)/1e6];
+  return [q, q>=2*st?r(Math.max(st,Math.round(q/2/st)*st)):q, r(Math.max(q,Math.round(q*2/st)*st)), Math.round(st*1e6)/1e6];
+}
+function nrEsFijo(c){ return c[1]>0 && c[2]===c[1] && c[3]===c[1]; }
+function nrNombre(f){ const a=MENU_ALIM[f], t=String(a.u==='n'||a.u==='fr'?a.s:a.s.replace(/^de /,'')).replace(/^pza de /,''); return t.charAt(0).toUpperCase()+t.slice(1); }
+// Cantidad en la medida casera ("½", "90") y su unidad ("taza", "g", "pza")
+function nrCantTxt(f,q){ const a=MENU_ALIM[f], v=q*(a.por||1); return a.u==='g'?String(Math.round(v)):menuFrac(v); }
+function nrUnidad(f,q){ const a=MENU_ALIM[f], v=q*(a.por||1), pl=v>1;
+  return a.u==='g'?'g':a.u==='taza'?(pl?'tazas':'taza'):a.u==='cdita'?(pl?'cditas':'cdita'):(pl?'pzas':'pza'); }
+// Lee "½", "1/2", "1 1/2", "1½", "0.5", "0,5", "45"
+function nrLeerCant(t){
+  t=String(t||'').trim().replace(',','.').replace(/[¼½¾⅓⅔]/g,m=>' '+{'¼':'1/4','½':'1/2','¾':'3/4','⅓':'1/3','⅔':'2/3'}[m]).replace(/[^\d./ ]/g,' ').trim();
+  if(!t) return NaN; let v=0;
+  for(const x of t.split(/\s+/)){ const fr=x.split('/'); if(fr.length===2){ const a=parseFloat(fr[0]), b=parseFloat(fr[1]); if(!(b>0)) return NaN; v+=a/b; } else v+=parseFloat(x); }
+  return v;
+}
+const NR_FAMS={VER:'Verduras',FRU:'Frutas',CER:'Cereales',LEG:'Leguminosas',AOA:'Origen animal',LEC:'Lácteos',GRA:'Grasas'};
 function nrRender(){
-  if(!NRE) return; const tot={k:0,p:0,l:0,c:0};
-  NRE.c.forEach(([f,q])=>{ const m=menuMacros(f,+q||0); tot.k+=m.k; tot.p+=m.p; tot.l+=m.l; tot.c+=m.c; });
-  const fams={VER:'Verduras',FRU:'Frutas',CER:'Cereales',LEG:'Leguminosas',AOA:'Origen animal',LEC:'Lácteos',GRA:'Grasas'};
-  const opts=Object.keys(fams).map(k=>`<optgroup label="${fams[k]}">${Object.keys(MENU_ALIM).filter(f=>PN_FAMILIA[MENU_ALIM[f].g]===k&&!NRE.c.some(c=>c[0]===f)).map(f=>`<option value="${f}">${esc(menuPorcion(f,1))}</option>`).join('')}</optgroup>`).join('')
+  if(!NRE) return;
+  if(NRE.alta) return nraRender();
+  const tot={k:0,p:0,l:0,c:0};
+  NRE.c.forEach(([f,q])=>{ if(!MENU_ALIM[f]) return; const m=menuMacros(f,+q||0); tot.k+=m.k; tot.p+=m.p; tot.l+=m.l; tot.c+=m.c; });
+  const opts=Object.keys(NR_FAMS).map(k=>`<optgroup label="${NR_FAMS[k]}">${Object.keys(MENU_ALIM).filter(f=>PN_FAMILIA[MENU_ALIM[f].g]===k&&!NRE.c.some(c=>c[0]===f)).sort((a,b)=>(MENU_ALIM[b].gym?1:0)-(MENU_ALIM[a].gym?1:0)).map(f=>`<option value="${f}">${esc(menuPorcion(f,1))}${MENU_ALIM[f].gym?' · del gimnasio':''}</option>`).join('')}</optgroup>`).join('')
     +(NRE.c.some(c=>c[0]==='salsa')?'':'<optgroup label="Libres"><option value="salsa">Salsa al gusto</option></optgroup>');
-  const foto=NRE.foto;
+  const foto=NRE.foto, ek=tot.p*4+tot.c*4+tot.l*9||1;
+  const fila=(c,i)=>{ const [f,q]=c, a=MENU_ALIM[f];
+    if(!a) return `<li class="nr-li libre"><span class="nr-n">Ingrediente que ya no existe en el catálogo</span><div class="nr-ctl"><button type="button" class="nr-x" onclick="nrQuitar(${i})" aria-label="Quitar">✕</button></div></li>`;
+    if(a.u==='libre') return `<li class="nr-li libre"><span class="nr-n">${esc(a.s)}</span><div class="nr-ctl"><span class="nr-k">0 kcal</span><button type="button" class="nr-x" onclick="nrQuitar(${i})" aria-label="Quitar">✕</button></div></li>`;
+    const fijo=nrEsFijo(c), nom=esc(nrNombre(f));
+    return `<li class="nr-li"><span class="nr-n">${nom}${a.gym?'<em class="nr-gym">Del gimnasio</em>':''}</span><div class="nr-ctl">
+      <div class="nr-q"><button type="button" onclick="nrCant(${i},-1)" aria-label="Menos ${nom}" ${q<=nrPaso(f)+1e-9?'disabled':''}>−</button><input inputmode="decimal" value="${esc(nrCantTxt(f,q))}" aria-label="Cantidad de ${nom} en ${nrUnidad(f,q)}" onfocus="this.select()" onchange="nrSetCant(${i},this.value)"><span>${nrUnidad(f,q)}</span><button type="button" onclick="nrCant(${i},1)" aria-label="Más ${nom}">+</button></div>
+      <span class="nr-k">${pnNum(menuMacros(f,q).k)} kcal</span>
+      <button type="button" class="nr-modo${fijo?' fijo':''}" aria-pressed="${fijo}" onclick="nrModo(${i})" title="${fijo?'Fijo: no cambia con la meta del socio':'Se ajusta a la meta de cada socio'}">${fijo?'Fijo':'Se ajusta'}</button>
+      <button type="button" class="nr-x" onclick="nrQuitar(${i})" aria-label="Quitar ${nom}">✕</button></div></li>`; };
   document.getElementById('pnx-cuerpo').innerHTML=`
     <div class="m-tag">Receta propia del gimnasio</div>
     <div class="m-title" id="pnx-titulo" style="font-size:var(--fs-2xl)">${NRE.id?'Editar receta':'Nueva receta'}</div>
     <label class="pn-rc"><span>Título de la receta</span><input class="sf-in" maxlength="80" value="${esc(NRE.n)}" placeholder="Ej. Yogur con moras y granola" onchange="NRE.n=limpiarTexto(this.value)"></label>
     <div class="pn-rc"><span>Tiempos de comida</span><div class="ch-row">${[['des','Desayuno'],['col','Colaciones'],['com','Comida'],['cen','Cena']].map(([t,lb])=>`<button type="button" class="ch${NRE.t.includes(t)?' on':''}" aria-pressed="${NRE.t.includes(t)}" onclick="nrTiempo('${t}')">${lb}</button>`).join('')}</div></div>
     <div class="pn-rc"><span>Ingredientes (porción base)</span>
-      <ul class="ma-ing">${NRE.c.map(([f,q],i)=>{ const a=MENU_ALIM[f]; if(a.u==='libre') return `<li class="libre"><span>${esc(a.s)}</span><div class="ma-st"><button type="button" onclick="nrQuitar(${i})" aria-label="Quitar">✕</button></div></li>`;
-        return `<li><span>${esc(menuPorcion(f,q))}</span><div class="ma-st"><button type="button" onclick="nrCant(${i},-1)" aria-label="Menos" ${q<=nrPaso(f)?'disabled':''}>−</button><button type="button" onclick="nrCant(${i},1)" aria-label="Más">+</button><button type="button" onclick="nrQuitar(${i})" aria-label="Quitar ${esc(a.s)}">✕</button></div></li>`; }).join('')}</ul>
-      <select class="ti" onchange="if(this.value)nrAgregar(this.value)"><option value="">+ Agregar ingrediente…</option>${opts}</select>
+      <ul class="nr-ing">${NRE.c.map(fila).join('')}</ul>
+      <div class="nr-add"><select class="ti" aria-label="Agregar ingrediente" onchange="if(this.value)nrAgregar(this.value)"><option value="">+ Agregar ingrediente…</option>${opts}</select>
+        <button type="button" class="nr-otro" onclick="nraAbrir()">+ Otro ingrediente</button></div>
     </div>
-    <div class="mn-total ok"><span><b>${pnNum(tot.k)} kcal</b> · P ${pnNum(tot.p)} g · C ${pnNum(tot.c)} g · G ${pnNum(tot.l)} g${NRE.c.length?' · '+esc(menuEquivTxt({comps:NRE.c.map(([f,q])=>({f,q}))})):''}</span></div>
-    <p class="pn-nota">Las porciones se escalan solas a la meta de cada comida del socio (de la mitad al doble de la porción base).</p>
+    <div class="mn-total ok"><span><b>${pnNum(tot.k)} kcal</b> · P ${pnNum(tot.p)} g · C ${pnNum(tot.c)} g · G ${pnNum(tot.l)} g${NRE.c.some(([f])=>MENU_ALIM[f])?' · '+esc(menuEquivTxt({comps:NRE.c.filter(([f])=>MENU_ALIM[f]).map(([f,q])=>({f,q}))})):''}
+      ${tot.k?`<span class="nr-bar" role="img" aria-label="Proteína ${Math.round(tot.p*400/ek)} %, carbohidrato ${Math.round(tot.c*400/ek)} %, grasa ${Math.round(tot.l*900/ek)} % de las kcal"><i style="width:${tot.p*400/ek}%"></i><i style="width:${tot.c*400/ek}%"></i><i style="width:${tot.l*900/ek}%"></i></span>`:''}</span></div>
+    <p class="pn-nota">Los ingredientes que "Se ajustan" se escalan solos a la meta de cada comida del socio (de la mitad al doble de la porción base). Los "Fijos" se quedan igual. Escribe la cantidad o usa − y +.</p>
     <label class="pn-rc"><span>Preparación</span><textarea class="sf-in pn-ta" rows="3" maxlength="600" placeholder="1. Mezcla los ingredientes…" onchange="NRE.prep=limpiarTexto(this.value)">${esc(NRE.prep)}</textarea></label>
     <div class="pn-rc"><span>Foto (opcional)</span><div class="nr-foto">${foto?`<img src="${foto}" alt="" width="160" height="100">`:`<span class="ma-ph">${ico('camera')}</span>`}
       <label class="sd-b">${ico('camera')}${foto?'Cambiar foto':'Agregar foto'}<input type="file" accept="image/*" hidden onchange="nrFoto(this)"></label>${foto?`<button type="button" class="ma-lnk dng" onclick="NRE.foto='';NRE.fotoCambio=true;nrRender()">Quitar</button>`:''}</div></div>
@@ -1091,9 +1126,97 @@ function nrRender(){
       <button type="button" class="sd-pri" onclick="nrGuardar()">Guardar receta</button></div>`;
 }
 function nrTiempo(t){ const i=NRE.t.indexOf(t); if(i>=0) NRE.t.splice(i,1); else NRE.t.push(t); nrRender(); }
-function nrAgregar(f){ const q=MENU_ALIM[f].u==='libre'?0:1; NRE.c.push([f].concat(nrRango(f,q))); nrRender(); }
+function nrAgregar(f){ if(!MENU_ALIM[f]||NRE.c.some(c=>c[0]===f)) return; const q=MENU_ALIM[f].u==='libre'?0:1; NRE.c.push([f].concat(nrRango(f,q))); nrRender(); }
 function nrQuitar(i){ NRE.c.splice(i,1); nrRender(); }
-function nrCant(i,d){ const f=NRE.c[i][0], st=nrPaso(f), q=Math.max(st,Math.round((NRE.c[i][1]+d*st)*100)/100); NRE.c[i]=[f].concat(nrRango(f,q)); nrRender(); }
+function nrPoner(i,q){ const c=NRE.c[i], f=c[0]; NRE.c[i]=[f].concat(nrRango(f,Math.round(q*10000)/10000,nrEsFijo(c))); nrRender(); }
+function nrCant(i,d){ const f=NRE.c[i][0]; if(!MENU_ALIM[f]) return; const st=nrPaso(f); nrPoner(i,Math.max(st,Math.round((NRE.c[i][1]+d*st)/st)*st)); }
+function nrSetCant(i,t){
+  const f=NRE.c[i]&&NRE.c[i][0], a=f&&MENU_ALIM[f]; if(!a) return;
+  const v=nrLeerCant(t), q=v/(a.por||1);
+  if(!(v>0)||q>20){ showToast('Escribe una cantidad válida, por ejemplo ½, 1 1/2 o 90'); nrRender(); return; }
+  nrPoner(i,q);
+}
+function nrModo(i){ const c=NRE.c[i]; if(!c||!MENU_ALIM[c[0]]) return; NRE.c[i]=[c[0]].concat(nrRango(c[0],c[1],!nrEsFijo(c))); nrRender(); }
+
+// ═════════════ Ingredientes del gimnasio (los que no están en la base) ═════════════
+// /nutri/alimentos/<id> = {n, g, u, por, m?:{k,p,c,l}, carne?, pescado?, lacteo?, gluten?, autor, autorId, fecha}
+// Por equivalente: macros del grupo SMAE. Con datos propios: macros de la etiqueta para la porción "por".
+// Se registran en MENU_ALIM como 'x-<id>', así el motor los escala y el socio los puede cambiar por otro del mismo grupo.
+const NR_GRUPOS=[['VER','Verdura'],['FRU','Fruta'],['CER','Cereal o tubérculo'],['LEG','Leguminosa'],['AOAMB','Origen animal · muy bajo en grasa'],['AOAB','Origen animal · bajo en grasa'],['AOAM','Origen animal · moderado en grasa'],['LECD','Leche o yogur'],['GRA','Grasa'],['GRAP','Grasa con proteína (semillas)']];
+const NR_UNIS=[['g','g'],['taza','taza'],['n','pieza'],['cdita','cdita']];
+const NR_MARCAS=[['carne','Carne'],['pescado','Pescado o mariscos'],['lacteo','Lácteo'],['gluten','Gluten']];
+function nalMin(n){ n=String(n||''); return /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ ]/.test(n)?n.charAt(0).toLowerCase()+n.slice(1):n; }
+function nalRegistrar(){
+  Object.keys(MENU_ALIM).forEach(k=>{ if(MENU_ALIM[k].gym) delete MENU_ALIM[k]; });
+  Object.keys(NAL).forEach(id=>{ const x=NAL[id]; if(!x||!x.n||!SMAE_EQ[x.g]||!(+x.por>0)) return;
+    const u=['g','taza','n','cdita'].includes(x.u)?x.u:'g', low=nalMin(x.n);
+    const a={g:x.g, u, s:u==='n'?'pza de '+low:'de '+low, pl:'pzas de '+low, por:+x.por, est:1, gym:1};
+    if(x.m) a.m={k:+x.m.k||0, p:+x.m.p||0, l:+x.m.l||0, c:+x.m.c||0};
+    NR_MARCAS.forEach(([k])=>{ if(x[k]) a[k]=1; });
+    if(x.g==='LEG') a.leg=1; if(x.g==='GRA'||x.g==='GRAP') a.grasa=1; if(/^AOA/.test(x.g)) a.prot='x-'+id;
+    MENU_ALIM['x-'+id]=a; });
+}
+function nraAbrir(){ NRE.alta={modo:'eq', n:'', g:'AOAM', u:'g', por:'', k:'', p:'', c:'', l:'', marcas:{}}; nrRender(); }
+function nraCerrar(){ NRE.alta=null; nrRender(); }
+function nraNum(v){ const x=nrLeerCant(v); return x>=0?x:NaN; }
+function nraCalc(){
+  const A=NRE.alta, por=nraNum(A.por), b=A.modo==='eq'?SMAE_EQ[A.g]:{k:nraNum(A.k),p:nraNum(A.p)||0,c:nraNum(A.c)||0,l:nraNum(A.l)||0};
+  return {por, b, est:A.modo==='eq'?b.k:b.p*4+b.c*4+b.l*9};
+}
+function nraVista(){
+  const A=NRE.alta, el=document.getElementById('nra-prev'); if(!A||!el) return;
+  const {por,b,est}=nraCalc(), u={g:'g',taza:por>1?'tazas':'taza',n:por>1?'piezas':'pieza',cdita:por>1?'cditas':'cdita'}[A.u];
+  let h='';
+  if(por>0&&A.n&&b.k>0) h=`<div class="nra-prev">Vista previa en la receta: <b>${esc(A.u==='g'?Math.round(por)+' g de '+nalMin(A.n):menuFrac(por)+' '+u+' de '+nalMin(A.n))} · ${pnNum(b.k)} kcal</b><br><span class="ok">✓ El socio podrá cambiarlo por otro del mismo grupo</span></div>`;
+  if(A.modo==='propio'&&b.k>0&&Math.abs(est-b.k)/b.k>0.15) h+=`<div class="nra-warn" role="status">${ico('warn')} Revisa los datos: con estos macros salen unas ${pnNum(est)} kcal (4·P + 4·C + 9·G) y escribiste ${pnNum(b.k)}.</div>`;
+  el.innerHTML=h;
+}
+function nraSet(k,v){ NRE.alta[k]=v; nraVista(); }
+function nraRender(){
+  const A=NRE.alta, eq=SMAE_EQ[A.g], m=(k,lb,un)=>A.modo==='eq'
+    ?`<div class="nra-m"><small>${lb}</small><b>${eq[k]}${un}</b></div>`
+    :`<label class="nra-m"><small>${lb}</small><span><input inputmode="decimal" value="${esc(A[k])}" placeholder="0" aria-label="${lb}" oninput="nraSet('${k}',this.value)">${un}</span></label>`;
+  document.getElementById('pnx-cuerpo').innerHTML=`
+    <div class="m-tag">Catálogo del gimnasio</div>
+    <div class="m-title" id="pnx-titulo" style="font-size:var(--fs-2xl)">Nuevo ingrediente</div>
+    <div class="pn-sub nra-modo" role="tablist">${[['eq','Por equivalente'],['propio','Con datos propios']].map(([k,lb])=>`<button type="button" role="tab" aria-selected="${A.modo===k}" class="${A.modo===k?'on':''}" onclick="NRE.alta.modo='${k}';nrRender()">${lb}</button>`).join('')}</div>
+    <p class="pn-nota">${A.modo==='eq'?'Elige el grupo y cuánto es 1 equivalente: las kcal y los macros salen del Sistema Mexicano de Equivalentes.':'Escribe la porción y sus datos, por ejemplo de la etiqueta. El grupo sirve para contar equivalentes y para los cambios del socio.'}</p>
+    <label class="pn-rc"><span>Nombre</span><input class="sf-in" maxlength="60" value="${esc(A.n)}" placeholder="Ej. Queso cotija light" oninput="nraSet('n',limpiarTexto(this.value))"></label>
+    <div class="nra-g2">
+      <label class="pn-rc"><span>${A.modo==='eq'?'Grupo (equivalentes)':'Grupo más parecido'}</span><select class="ti" onchange="NRE.alta.g=this.value;nrRender()">${NR_GRUPOS.map(([k,lb])=>`<option value="${k}" ${A.g===k?'selected':''}>${lb}</option>`).join('')}</select></label>
+      <div class="pn-rc"><span>${A.modo==='eq'?'1 equivalente es':'Porción'}</span><div class="nra-por"><input class="sf-in" inputmode="decimal" value="${esc(A.por)}" placeholder="${A.u==='g'?'40':'1'}" aria-label="Cantidad" oninput="nraSet('por',this.value)"><select class="ti" aria-label="Unidad" onchange="nraSet('u',this.value)">${NR_UNIS.map(([k,lb])=>`<option value="${k}" ${A.u===k?'selected':''}>${lb}</option>`).join('')}</select></div></div>
+    </div>
+    <div class="pn-rc"><span>${A.modo==='eq'?'Macros por equivalente (automáticos del grupo)':'Datos de esa porción'}</span>
+      <div class="nra-g4">${m('k','Kcal','')}${m('p','Proteína',' g')}${m('c','Carbohidrato',' g')}${m('l','Grasa',' g')}</div></div>
+    <div class="pn-rc"><span>Contiene (para los filtros del socio)</span><div class="ch-row">${NR_MARCAS.map(([k,lb])=>`<button type="button" class="ch${A.marcas[k]?' on':''}" aria-pressed="${!!A.marcas[k]}" onclick="NRE.alta.marcas['${k}']=!NRE.alta.marcas['${k}'];nrRender()">${lb}</button>`).join('')}</div></div>
+    <div id="nra-prev" aria-live="polite"></div>
+    <p class="pn-nota">Se guarda en el catálogo del gimnasio y queda disponible para todas las recetas.</p>
+    <div class="pn-acc" style="margin-top:14px"><button type="button" class="sd-b" onclick="nraCerrar()">Volver a la receta</button><button type="button" class="sd-pri" onclick="nraGuardar()">Agregar a la receta</button></div>`;
+  nraVista();
+}
+function nraGuardar(ok){
+  const A=NRE.alta; if(!A) return;
+  const n=limpiarTexto(A.n).slice(0,60), {por,b,est}=nraCalc();
+  if(!n){ showToast('Ponle nombre al ingrediente'); return; }
+  if(Object.keys(MENU_ALIM).some(k=>MENU_ALIM[k].gym&&kbNorm(NAL[k.slice(2)]&&NAL[k.slice(2)].n||'')===kbNorm(n))){ showToast('Ya hay un ingrediente del gimnasio con ese nombre'); return; }
+  if(!(por>0)||por>2000){ showToast(A.modo==='eq'?'Escribe cuánto es 1 equivalente':'Escribe la porción'); return; }
+  if(A.modo==='propio'){
+    if(!(b.k>0)||b.k>1500||[b.p,b.c,b.l].some(x=>!(x>=0)||x>300)){ showToast('Revisa las kcal y los macros de la porción'); return; }
+    if(!ok&&Math.abs(est-b.k)/b.k>0.15){ uiConfirm('Las kcal no cuadran con los macros (salen unas '+pnNum(est)+' kcal). ¿Guardar de todos modos?',()=>nraGuardar(true),{label:'Guardar así'}); return; }
+  }
+  const id=pnId(), x={n, g:A.g, u:A.u, por:Math.round(por*1000)/1000, autor:pqStaffNombre(), autorId:staffActivoEntId||'', fecha:fechaISO(new Date())};
+  if(A.modo==='propio') x.m={k:Math.round(b.k*10)/10, p:Math.round(b.p*10)/10, c:Math.round(b.c*10)/10, l:Math.round(b.l*10)/10};
+  NR_MARCAS.forEach(([k])=>{ if(A.marcas[k]) x[k]=true; });
+  NAL[id]=x; fbEncolar('/nutri/alimentos/'+id,'set',x); nalRegistrar(); nrGuardarLocal();
+  NRE.alta=null; nrAgregar('x-'+id);
+  showToast('Ingrediente guardado en el catálogo del gimnasio');
+}
+function nalPuedeBorrar(x){ return staffRol==='coordinador' || (x && x.autorId && x.autorId===staffActivoEntId); }
+function nalBorrar(id){
+  const usan=Object.keys(NR).filter(k=>NR[k]&&comoArray(NR[k].c).some(c=>Array.isArray(c)&&c[0]==='x-'+id));
+  if(usan.length){ showToast('No se puede borrar: lo usa'+(usan.length>1?'n '+usan.length+' recetas':' la receta "'+NR[usan[0]].n+'"')); return; }
+  uiConfirm('¿Borrar este ingrediente del catálogo del gimnasio?',()=>{ delete NAL[id]; fbEncolar('/nutri/alimentos/'+id,'remove'); nalRegistrar(); nrSincronizar(); nrGuardarLocal(); nrPanelRender(); showToast('Ingrediente borrado'); },{label:'Borrar',danger:true});
+}
 async function nrFoto(inp){
   const f=inp.files&&inp.files[0]; inp.value=''; if(!f) return;
   try{ let d=await aparComprimir(f,560); if(d.length>190000) d=await aparComprimir(f,400); if(d.length>190000){ showToast('La foto es muy pesada'); return; }
@@ -1102,10 +1225,11 @@ async function nrFoto(inp){
 function nrGuardar(){
   if(!NRE) return;
   if(!NRE.n){ showToast('Ponle un título a la receta'); return; }
+  NRE.c=NRE.c.filter(([f])=>MENU_ALIM[f]);
   if(!NRE.c.some(([f])=>MENU_ALIM[f].u!=='libre')){ showToast('Agrega al menos un ingrediente'); return; }
   if(!NRE.t.length){ showToast('Elige al menos un tiempo de comida'); return; }
   const id=NRE.id||pnId(), prev=NR[id]||{};
-  const r={n:NRE.n, t:NRE.t.slice(), c:NRE.c.map(x=>x.map(v=>typeof v==='number'?Math.round(v*100)/100:v)), prep:NRE.prep||'', foto:NRE.fotoCambio?!!NRE.foto:!!prev.foto,
+  const r={n:NRE.n, t:NRE.t.slice(), c:NRE.c.map(x=>x.map(v=>typeof v==='number'?Math.round(v*1e6)/1e6:v)), prep:NRE.prep||'', foto:NRE.fotoCambio?!!NRE.foto:!!prev.foto,
     autor:prev.autor||pqStaffNombre(), autorId:prev.autorId||staffActivoEntId||'', fecha:fechaISO(new Date())};
   NR[id]=r; fbEncolar('/nutri/recetas/'+id,'set',r);
   if(NRE.fotoCambio){ NFOTO[id]=NRE.foto||''; fbEncolar('/nutri/fotos/'+id,NRE.foto?'set':'remove',NRE.foto||undefined); }
@@ -1166,7 +1290,11 @@ function nrPanelRender(){
     body=`<div class="ma-tools"><button type="button" class="sd-pri" onclick="nrEditor()">${ico('plus')}Nueva receta</button></div>
       ${ids.length?`<div class="mq-lista">${ids.map(k=>{ const r=NR[k], fid=r.foto?'r-'+k:'';
         return `<button type="button" class="mq-it" onclick="nrEditor('${esc(k)}')">${fid?`<img src="${menuFotoSrc(fid)}" alt="" width="160" height="100" loading="lazy">`:`<span class="ma-ph">${ico('food')}</span>`}<b>${esc(r.n)}</b><span>${esc(r.autor||'')}</span></button>`; }).join('')}</div>`
-        :'<p class="pn-nota">Todavía no hay recetas propias. Las que crees aparecen en el buscador de platillos de todos los planes, con sus porciones escaladas a cada socio.</p>'}`;
+        :'<p class="pn-nota">Todavía no hay recetas propias. Las que crees aparecen en el buscador de platillos de todos los planes, con sus porciones escaladas a cada socio.</p>'}
+      ${(()=>{ const al=Object.keys(NAL).filter(k=>NAL[k]&&MENU_ALIM['x-'+k]).sort((a,b)=>String(NAL[a].n).localeCompare(String(NAL[b].n)));
+        return al.length?`<h3 class="pn-h" style="margin-top:18px">Ingredientes del gimnasio</h3><ul class="pn-tpls">${al.map(k=>{ const x=NAL[k], f='x-'+k;
+          return `<li><div><b>${esc(x.n)}</b><small>1 porción = ${esc(menuPorcion(f,1))} · ${pnNum(menuMacros(f,1).k)} kcal · ${x.m?'datos propios':'por equivalente'}${x.autor?' · '+esc(x.autor):''}</small></div>
+            ${nalPuedeBorrar(x)?`<button type="button" class="ma-lnk dng" onclick="nalBorrar('${esc(k)}')">${ico('trash')}Borrar</button>`:''}</li>`; }).join('')}</ul>`:''; })()}`;
   } else {
     const ids=Object.keys(NPL).filter(k=>NPL[k]);
     body=ids.length?`<ul class="pn-tpls">${ids.map(k=>{ const t=NPL[k]; return `<li><div><b>${esc(t.nombre)}</b><small>${esc(t.autor||'')} · ${esc(t.fecha?fmtFecha(t.fecha):'')} · ${comoArray(t.comidas).length} comidas</small></div>
@@ -1258,10 +1386,12 @@ function nxcElegir(nuevo){
 }
 
 // ═════════════ Carga y caché local ═════════════
-function nrGuardarLocal(){ try{ localStorage.setItem('nutri_recetas',JSON.stringify(NR)); localStorage.setItem('nutri_plantillas',JSON.stringify(NPL)); }catch(e){} }
-(function(){ try{ NR=JSON.parse(localStorage.getItem('nutri_recetas'))||{}; NPL=JSON.parse(localStorage.getItem('nutri_plantillas'))||{}; }catch(e){ NR={}; NPL={}; } nrSincronizar(); })();
+function nrGuardarLocal(){ try{ localStorage.setItem('nutri_alimentos',JSON.stringify(NAL)); localStorage.setItem('nutri_recetas',JSON.stringify(NR)); localStorage.setItem('nutri_plantillas',JSON.stringify(NPL)); }catch(e){} }
+(function(){ try{ NAL=JSON.parse(localStorage.getItem('nutri_alimentos'))||{}; nalRegistrar(); }catch(e){ NAL={}; }
+  try{ NR=JSON.parse(localStorage.getItem('nutri_recetas'))||{}; NPL=JSON.parse(localStorage.getItem('nutri_plantillas'))||{}; }catch(e){ NR={}; NPL={}; } nrSincronizar(); })();
 function nrEscuchar(){
   if(typeof fbDB==='undefined'||!fbDB||!fbListo) return;
+  if(!nalRef){ nalRef=fbDB.ref('/nutri/alimentos'); nalRef.on('value',sn=>{ NAL=sn.val()||{}; nalRegistrar(); nrSincronizar(); nrGuardarLocal(); },e=>{ console.warn('alimentos',e&&e.code); nalRef=null; }); }
   if(!nrRef){ nrRef=fbDB.ref('/nutri/recetas'); nrRef.on('value',sn=>{ NR=sn.val()||{}; nrSincronizar(); nrGuardarLocal(); },e=>{ console.warn('recetas',e&&e.code); nrRef=null; }); }
   const staffNutri=typeof fbEsStaff!=='undefined'&&fbEsStaff&&(staffRol==='coordinador'||(typeof esNutriologo==='function'&&esNutriologo()));
   if(staffNutri&&!nplRef){ nplRef=fbDB.ref('/nutri/plantillas'); nplRef.on('value',sn=>{ NPL=sn.val()||{}; nrGuardarLocal(); },e=>{ console.warn('plantillas',e&&e.code); nplRef=null; }); }
