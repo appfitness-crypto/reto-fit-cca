@@ -82,7 +82,7 @@ if MID=='lobo':   # las cuerdas de batalla se borran: las dibuja el motor, ondea
     P['sogas'][np.asarray(g)>0,3]=0
 # El brazo que saluda va en su propia capa ("brazo"), para que al moverse no jale la cabeza. Lo que tapaba
 # (oreja o branquias) se rellena con la pose de frente, girada y movida para que coincida.
-def brazo(contorno,corte,giro=0,de=(0,0),a=(0,0),zona=(0,0,0,0),derecho=False,limpia=True,rellena=None):
+def brazo(contorno,corte,giro=0,de=(0,0),a=(0,0),zona=(0,0,0,0),derecho=False,limpia=True,rellena=None,manga=None):
     """contorno: polígono del brazo · corte: x de la unión · de→a: mismo punto en frente y en saluda · zona a rellenar"""
     s=P['saluda']; g=Image.new('L',(W*8,H*8)); ImageDraw.Draw(g).polygon([(x*8,y*8) for x,y in contorno],fill=255)
     m=np.asarray(g.filter(ImageFilter.GaussianBlur(4)).resize((W,H),Image.BOX)).astype(np.float32)/255
@@ -102,6 +102,12 @@ def brazo(contorno,corte,giro=0,de=(0,0),a=(0,0),zona=(0,0,0,0),derecho=False,li
     if derecho:   # hilitos del borde del brazo que hayan quedado en el cuerpo
         firme=ndi.binary_dilation(ndi.binary_opening(cuerpo[...,3]>128,structure=xb*xb+yb*yb<=12),iterations=2)
         cuerpo[ndi.binary_dilation(m>.02,iterations=10)&~firme,3]=0
+    if manga:   # con manga, el brazo gira completo por detrás de ella: se corta justo en el borde y se le agrega un tramo oculto
+        cuerpo[...,3]=np.minimum(cuerpo[...,3],s[...,3]*(1-ndi.grey_dilation(m,size=(3,3))))
+        g=Image.new('L',(W*4,H*4)); ImageDraw.Draw(g).polygon([(x*4,y*4) for x,y in manga],fill=255)
+        z=np.asarray(g.resize((W,H),Image.BOX)).astype(np.float32); ok=ndi.binary_erosion(capa[...,3]>250,iterations=3)
+        i=ndi.distance_transform_edt(~ok,return_distances=False,return_indices=True); t=(z>0)&(capa[...,3]<250)
+        capa[t,:3]=s[...,:3][i[0],i[1]][t]; capa[t,3]=np.maximum(capa[t,3],z[t])
     c,n=np.cos(giro),np.sin(giro); ux,uy=xx-a[0],yy-a[1]; q=[-ux*n+uy*c+de[1],ux*c+uy*n+de[0]]
     pre=f.copy(); pre[...,:3]*=pre[...,3:]/255
     b=np.dstack([ndi.map_coordinates(pre[...,k],q,order=1) for k in range(4)])
@@ -115,11 +121,11 @@ if MID=='ajolote':
     brazo(de_zoom([(985,133),(1006,148),(1025,205),(1040,235),(1050,240),(1055,215),(1070,195),(1090,189),(1109,199),(1112,220),(1105,250),(1097,280),(1093,304),(1102,312),(1119,335),(1127,362),(1129,371),(1150,384),(1180,404),(1200,419),(1202,455),(1183,507),(1157,542),(1132,552),(1100,560),(1010,470),(950,400),(890,320),(840,275),(840,235),(870,227),(900,240),(933,268),(888,190),(897,164),(925,163),(945,185),(973,233),(958,165),(964,143)],750,60,110),180,.14,(197,143),(213,138),(70,120,166,215))
 if MID=='lobo':
     J=lambda q: de_zoom(q,0,240,180)
-    brazo(J([(213,413),(250,399),(290,380),(289,340),(293,300),(306,272),(326,267),(334,264),(341,246),(356,246),(366,290),(400,262),(450,240),(500,255),(560,330),(565,450),(480,490),(380,540),(250,612),(215,612),(200,560),(187,500),(189,450)]),292,derecho=True,limpia=False,rellena=J([(255,391),(278,374),(298,350),(314,322),(326,296),(335,270),(341,248),(280,248),(250,380)]))
+    brazo(J([(216,412),(250,399),(290,380),(289,340),(293,300),(306,272),(326,267),(334,264),(341,246),(356,246),(366,290),(400,262),(450,240),(500,255),(560,330),(565,450),(480,490),(380,540),(250,612),(230,612),(216,570),(200,505),(197,450)]),292,derecho=True,limpia=False,rellena=J([(255,391),(278,374),(298,350),(314,322),(326,296),(335,270),(341,248),(280,248),(250,380)]),manga=J([(222,410),(206,450),(209,505),(224,565),(232,592),(195,590),(160,540),(145,490),(150,445),(180,415)]))
 if MID=='rinoceronte':
     brazo(de_zoom([(170,368),(195,352),(215,338),(228,330),(285,290),(298,280),(303,250),(300,200),(312,172),(340,165),(380,190),(440,140),(490,150),(560,200),(570,310),(480,420),(400,470),(330,500),(250,545),(170,592)],0,240,200),285,derecho=True)
 if MID=='colibri':
-    brazo(de_zoom([(188,300),(220,295),(262,285),(275,260),(300,225),(297,180),(310,163),(335,160),(352,190),(400,190),(450,175),(520,260),(515,370),(420,400),(330,420),(232,478),(205,430),(180,380),(175,340)],0,240,200),290,derecho=True)
+    brazo(de_zoom([(188,300),(220,295),(262,285),(275,260),(300,225),(297,180),(310,163),(335,160),(352,190),(400,190),(450,175),(520,260),(515,370),(420,400),(330,420),(232,478),(205,430),(180,380),(175,340)],0,240,200),290,derecho=True,manga=de_zoom([(197,304),(182,342),(188,380),(212,430),(236,466),(205,462),(165,420),(142,375),(145,335),(165,306)],0,240,200))
 res={}
 for n,a in P.items():
     b=io.BytesIO(); Image.fromarray(a.clip(0,255).astype(np.uint8),'RGBA').save(b,'WEBP',quality=92,method=6)

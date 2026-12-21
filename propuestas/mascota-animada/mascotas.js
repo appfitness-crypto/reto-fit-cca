@@ -1,6 +1,6 @@
 /* Datos de cada mascota para motor.js. Coordenadas en el lienzo de la pose (460x540, apoyo en 230,500).
    cu: cuello · ca: centro de la cabeza (ondulan las branquias alrededor) · cola: [pivoteX,pivoteY, x0,x1, y0,y1, yFin, ángulo, velocidad] (también alas; crece de x0 a x1) · orejas [x,y,radio] · dur: segundos
-   brazo [uniónX,uniónY,muñecaX,muñecaY,vaivén,centro] (capa aparte) · ojos: miran arriba al pensar · lado: cuánto ladea la cabeza · mano [x,y,radio,radio2] · im: usa el cuadro de otra pose
+   brazo [uniónX,uniónY,muñecaX,muñecaY,vaivén,centro] (capa aparte; con manga:1 gira completo por detrás de la manga) · hombro: zona que no sigue a la cabeza · ojos: miran arriba al pensar · lado: cuánto ladea la cabeza · mano [x,y,radio,radio2] · im: usa el cuadro de otra pose
    mov [x,y,radio,radio2,ancho,alto,desfase,velocidad]: manos y pies que se mueven en círculo · libre: zona que no sigue a la cabeza */
 // Pasa puntos medidos en la hoja al lienzo de la pose; (ax,ay) es el punto de apoyo que usa recortar-poses.py
 const enHoja=(ax,ay,d)=>{ const X=x=>x-ax+230, Y=y=>y-ay+500, o={...d};
@@ -19,7 +19,7 @@ window.MASCOTAS={
     def:{
       frente:  enHoja(220,474,LOBO),
       piensa:  enHoja(220,474,{...LOBO,im:'frente',lado:.1,ojos:[[177,193,16],[255,189,15]],dur:5.6}),
-      saluda:  {...enHoja(1372,473,{cu:[1352,288],orejas:[[1268,100,34],[1385,88,30]],cola:[[1260,400,1252,1210,285,315,440,.13,4]]}),dur:2.6,brazo:[293,316,325,303,.2,.14]},
+      saluda:  {...enHoja(1372,473,{cu:[1352,288],orejas:[[1268,100,34],[1385,88,30]],cola:[[1260,400,1252,1210,285,315,440,.13,4]]}),dur:2.6,manga:1,hombro:[284,298,284,297],brazo:[287,317,325,303,.18,.14]},
       sogas:   enHoja(229,974,{cu:[232,792],cola:[[140,900,134,90,800,830,935,.13,6]],mov:[[99,776,30,64,2,13,0,13],[300,869,28,56,2,8,3.14,13]],dur:6}),
       festeja: enHoja(605,921,{cu:[600,735],cola:[[525,840,515,470,760,790,890,.2,11]],dur:3.4}),
       pulgar:  enHoja(993,974,{cu:[975,785],cola:[[880,900,868,825,785,815,940,.13,4]],mano:[908,800,36,72],dur:2.6}),
@@ -30,7 +30,7 @@ window.MASCOTAS={
     def:{
       frente:  enHoja(214,464,RINO),
       piensa:  enHoja(214,464,{...RINO,im:'frente',lado:.11,ojos:[[193,158,16]],dur:5.6}),
-      saluda:  {...enHoja(1365,467,{cu:[1345,283],orejas:[[1222,110,30]]}),dur:2.6,brazo:[285,328,320,299,.2,.13]},
+      saluda:  {...enHoja(1365,467,{cu:[1345,283],orejas:[[1222,110,30]]}),dur:2.6,hombro:[280,294,290,302],brazo:[285,328,320,299,.2,.13]},
       pesa:    enHoja(213,976,{cu:[215,812],baja:'frente',dur:7.6}),
       festeja: enHoja(600,930,{cu:[600,742],orejas:[[468,602,28]],dur:3.4}),
       pulgar:  enHoja(985,976,{cu:[975,772],orejas:[[845,615,28]],mano:[912,785,38,74],dur:2.6}),
@@ -41,7 +41,7 @@ window.MASCOTAS={
     def:{
       frente:  enHoja(222,472,COLI),
       piensa:  enHoja(222,472,{...COLI,im:'frente',lado:.09,ojos:[[183,165,18],[272,143,12]],dur:5.6}),
-      saluda:  {...enHoja(1374,472,{cu:[1368,282],pelo:90,libre:[1255,1232,185,208],cola:[[1300,280,1288,1205,165,190,345,.13,5],[1250,425,1246,1185,365,385,460,.08,2.2]]}),dur:2.6,brazo:[292,303,320,291,.22,.14]},
+      saluda:  {...enHoja(1374,472,{cu:[1368,282],pelo:90,libre:[1255,1232,185,208],cola:[[1300,280,1288,1205,165,190,345,.13,5],[1250,425,1246,1185,365,385,460,.08,2.2]]}),dur:2.6,manga:1,hombro:[260,276,266,282],brazo:[287,304,320,291,.2,.12]},
       vuela:   enHoja(205,945,{cu:[222,748],pelo:590,cola:[[150,765,140,60,630,660,845,.34,34],[262,765,280,350,630,660,845,-.34,34],[120,900,110,50,840,860,945,.1,6]],mov:[[178,892,34,58,11,11,0,11],[230,912,34,58,11,11,3.14,11]],dur:6.4}),
       festeja: enHoja(592,945,{cu:[600,750],pelo:590,cola:[[525,770,512,425,670,700,850,.26,26],[660,770,680,740,700,720,850,-.26,26]],dur:3.4}),
       pulgar:  enHoja(990,973,{cu:[985,785],pelo:592,libre:[880,856,685,706],cola:[[900,790,880,815,665,690,850,.13,4],[870,925,862,805,870,890,965,.08,2.2]],mano:[935,792,34,66],dur:2.6}),
@@ -51,7 +51,7 @@ window.MASCOTAS={
     ejercicio:['pesa','Levanta su mancuerna','¡Vamos! Yo cargo contigo.'],
     def:{
       frente:  {cu:[236,300],orejas:[[124,246,26],[331,201,18]],pelo:125},
-      saluda:  {cu:[237,302],pelo:125,dur:2.6,brazo:[147,331,107,310,.2,-.13]},
+      saluda:  {cu:[237,302],pelo:125,dur:2.6,hombro:[166,150,276,290],brazo:[147,331,107,310,.2,-.13]},
       piensa:  {cu:[236,300],im:'frente',lado:.13,ojos:[[218,216,15],[289,206,14]],orejas:[[124,246,26],[331,201,18]],pelo:125,dur:5.6},
       pesa:    {cu:[239,314],baja:'frente',dur:7.6},
       festeja: {cu:[230,276],pelo:120,dur:3.4},
@@ -62,7 +62,7 @@ window.MASCOTAS={
     ejercicio:['cuerda','Salta la cuerda','¡A calentar! Yo te sigo el ritmo.'],
     def:{
       frente:  {cu:[232,236],ca:[233,155],cola:[[178,365,172,105,300,350,430,.11,2.6]]},
-      saluda:  {cu:[247,238],ca:[245,155],cola:[[178,365,172,105,300,350,430,.11,2.6]],dur:2.6,brazo:[178,238,137,213,.24,-.12]},
+      saluda:  {cu:[247,238],ca:[245,155],cola:[[178,365,172,105,300,350,430,.11,2.6]],dur:2.6,hombro:[200,186,204,217],brazo:[178,238,137,213,.2,-.13]},
       piensa:  {lado:.085,cu:[238,238],ca:[245,150],cola:[[178,365,172,105,300,350,430,.11,2.6]],dur:5.6},
       cuerda:  {cu:[236,236],ca:[236,160],dur:6},
       festeja: {cu:[238,252],ca:[238,180],dur:3.4},

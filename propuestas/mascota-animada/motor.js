@@ -27,7 +27,7 @@ function Mascota(cv, conf, alCambiar){
   })).then(()=>{ c.tex=c.nueva; });
   const listo=carga(conf).then(()=>{ tex=conf.tex; });
   const gira=(p,px,py,a,w)=>{ a*=w; const c=Math.cos(a),s=Math.sin(a),x=p[0]-px,y=p[1]-py; p[0]=px+x*c-y*s; p[1]=py+x*s+y*c; };
-  function malla(t,q,cuadro){
+  function malla(t,q,cuadro,limpiar){
     const d=DEF[pose], esBrazo=cuadro==='brazo', [nx,ny]=d.cu, dor=pose==='duerme';
     // ángulo de la cabeza según la pose
     let ang=Math.sin(t*1.3)*.025+mira[0]*.07;
@@ -50,18 +50,18 @@ function Mascota(cv, conf, alCambiar){
       if(d.pelo&&!esBrazo&&y<d.pelo){ const w=paso(d.pelo,d.pelo-50,y); p[0]+=Math.sin(t*(aire?9:2.3)+y*.05)*(aire?5:2.2)*w; }
       if(sube){ p[1]-=paso(290,150,y)*(5+Math.sin(q*3)*4); p[0]+=temb*paso(330,120,y); }
       // brazo que saluda: capa aparte; en la unión no se mueve y hacia la mano gira completo
-      if(esBrazo){ const b=d.brazo, vx=b[2]-b[0], vy=b[3]-b[1], w=paso(0,.85,((x-b[0])*vx+(y-b[1])*vy)/(vx*vx+vy*vy)); if(w) gira(p,b[0],b[1],b[5]+Math.sin(q*10)*b[4],w); }
+      if(esBrazo){ const b=d.brazo, vx=b[2]-b[0], vy=b[3]-b[1], w=d.manga?1:paso(0,.85,((x-b[0])*vx+(y-b[1])*vy)/(vx*vx+vy*vy)); if(w) gira(p,b[0],b[1],b[5]+Math.sin(q*10)*b[4],w); }
       if(d.ojos&&!esBrazo) for(const [ox,oy,or] of d.ojos){ const w=1-paso(or*.7,or*1.7,Math.hypot(x-ox,y-oy)), e=Math.min(1,q*4); if(w){ p[0]+=duda*4*w*e; p[1]-=6*w*e; } }
       if(d.mano){ const b=d.mano, w=1-paso(b[2],b[3],Math.hypot(x-b[0],y-b[1])), z=Math.max(0,Math.sin(q*6))*.16*Math.exp(-q*.9); p[0]+=(x-b[0])*z*w; p[1]+=(y-b[1]-20)*z*w; }
       if(d.cola&&!esBrazo) for(const [px,py,x0,x1,y0,y1,yf,a,v] of d.cola){ const w=paso(x0,x1,x)*paso(y0,y1,y)*(1-paso(yf-15,yf+10,y)); if(w) gira(p,px,py,Math.sin(t*v)*a,w); }
       if(d.mov&&!esBrazo) for(const [mx,my,a,b,ax,ay,f,v] of d.mov){ const w=1-paso(a,b,Math.hypot(x-mx,y-my)); if(w){ p[0]+=Math.cos(q*v+f)*ax*w; p[1]+=Math.sin(q*v+f)*ay*w; } }
-      const c=esBrazo?0:(1-paso(ny-22,ny+4,y))*(d.libre?1-paso(d.libre[0],d.libre[1],x)*paso(d.libre[2],d.libre[3],y):1); if(c){ gira(p,nx,ny,ang,c); p[1]+=(-res*1.6+mira[1]*3)*c; p[0]+=mira[0]*4*c; }
+      const c=esBrazo?0:(1-paso(ny-22,ny+4,y))*(d.libre?1-paso(d.libre[0],d.libre[1],x)*paso(d.libre[2],d.libre[3],y):1)*(d.hombro?1-paso(d.hombro[0],d.hombro[1],x)*paso(d.hombro[2],d.hombro[3],y):1); if(c){ gira(p,nx,ny,ang,c); p[1]+=(-res*1.6+mira[1]*3)*c; p[0]+=mira[0]*4*c; }
       // respiración: el torso se ensancha apenas
       const tor=paso(ny,ny+30,y)*(1-paso(ny+110,ny+150,y)); p[0]+=(x-nx)*res*(dor?.022:.011)*tor;
       vb[k++]=p[0]/W; vb[k++]=p[1]/H; vb[k++]=x/W; vb[k++]=y/H;
     }
     gl.bufferData(gl.ARRAY_BUFFER,vb,gl.DYNAMIC_DRAW); gl.bindTexture(gl.TEXTURE_2D,tex[cuadro].t);
-    if(!esBrazo){ gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); } gl.drawElements(gl.TRIANGLES,N*N*6,gl.UNSIGNED_SHORT,0);
+    if(limpiar){ gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); } gl.drawElements(gl.TRIANGLES,N*N*6,gl.UNSIGNED_SHORT,0);
   }
   function cuerda(fase,alto,frente){
     if((Math.sin(fase)>0)!==frente) return;
@@ -109,7 +109,8 @@ function Mascota(cv, conf, alCambiar){
     if(pose==='cuerda') cuerda(fase,alto,false);
     if(pose==='sogas') soga(-1,fijo?.3:q);
     cx.save(); cx.translate(260+lado,PISO-alto); if(lado) cx.rotate(Math.cos(q*1.7)*.06); if(pose==='piensa'&&!fijo) cx.rotate(Math.tanh(Math.sin(q*2.1)*3)*.03); cx.scale(1+(1-sy)*.7,sy);
-    if(gl){ malla(fijo?0:t,fijo?0:q,im); if(DEF[pose].brazo) malla(fijo?0:t,fijo?0:q,'brazo'); cx.drawImage(gc,-230,-500,W,H); } else { cx.drawImage(tex[im].im,-230,-500); if(DEF[pose].brazo) cx.drawImage(tex.brazo.im,-230,-500); }
+    if(gl){ const T=fijo?0:t, Q=fijo?0:q, B=DEF[pose].brazo, M=DEF[pose].manga;
+      if(B&&M) malla(T,Q,'brazo',true); malla(T,Q,im,!(B&&M)); if(B&&!M) malla(T,Q,'brazo'); cx.drawImage(gc,-230,-500,W,H); } else { const B=DEF[pose].brazo, M=DEF[pose].manga; if(B&&M) cx.drawImage(tex.brazo.im,-230,-500); cx.drawImage(tex[im].im,-230,-500); if(B&&!M) cx.drawImage(tex.brazo.im,-230,-500); }
     cx.restore();
     if(pose==='cuerda') cuerda(fase,alto,true);
     if(pose==='sogas') soga(1,fijo?.3:q);
