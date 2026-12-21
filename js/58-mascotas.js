@@ -46,7 +46,7 @@ function mascotaProvisional(m, etapa){
 function mascotaImgHTML(m, etapa, cls){
   if(!m) return '';
   const src=imgSrc(`mascotas/${m.id}-${etapa}.webp`), alt=`${m.nm}, etapa ${etapa}`;
-  return `<img class="${cls||''}" src="${src}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${mascotaProvisional(m,etapa)}'">`;
+  return `<img class="${cls||''}" data-masc="${m.id}-${etapa}" src="${src}" alt="${esc(alt)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${mascotaProvisional(m,etapa)}'">`;
 }
 
 // Nivel del socio en el reto (con o sin mascota): etapa según sus puntos
