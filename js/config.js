@@ -42,15 +42,15 @@ const GYM = {
   // ── El reto ──
   reto: {
     nombre: 'Reto Fit CCA',
-    inicio: '2027-01-11',   // lunes de arranque (AAAA-MM-DD). Ajusta a la fecha real.
+    inicio: '2027-01-18',   // lunes de arranque (AAAA-MM-DD). La semana anterior (11 de enero) es de mediciones iniciales y armado de rutinas.
     semanas: 12,
     // Solo estos 3 objetivos se evalúan en el reto (el registro no ofrece otros)
     objetivos: ['GANAR MÚSCULO','PERDER PESO','RECOMPOSICIÓN CORPORAL'],
     // Fases del reto por semana (la progresión por bloques de la app sigue funcionando dentro de cada fase)
     fases: [
-      { desde:1, hasta:4,  nombre:'Adaptación' },
-      { desde:5, hasta:8,  nombre:'Fuerza e hipertrofia' },
-      { desde:9, hasta:12, nombre:'Definición y cierre' }
+      { desde:1,  hasta:2,  nombre:'Inicio y adaptación' },
+      { desde:3,  hasta:10, nombre:'Desarrollo' },
+      { desde:11, hasta:12, nombre:'Definición y cierre' }
     ],
     evaluaciones: [0, 6, 12]  // semanas de evaluación (peso, % grasa, medidas, fotos)
   },
