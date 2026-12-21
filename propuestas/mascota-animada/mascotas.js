@@ -1,11 +1,11 @@
 /* Datos de cada mascota para motor.js. Coordenadas en el lienzo de la pose (460x540, apoyo en 230,500).
    cu: cuello · ca: centro de la cabeza (ondulan las branquias alrededor) · cola: [pivoteX,pivoteY, x0,x1, y0,y1, yFin, ángulo, velocidad] (crece de x0 a x1) · orejas [x,y,radio] · dur: segundos
    brazo [uniónX,uniónY,muñecaX,muñecaY,vaivén,centro] (capa aparte; con manga:1 gira completo por detrás de la manga) · hombro: zona que no sigue a la cabeza · ojos: miran arriba al pensar · lado: cuánto ladea la cabeza · mano [x,y,radio,radio2] · im: usa el cuadro de otra pose
-   mov [x,y,radio,radio2,ancho,alto,desfase,velocidad]: manos y pies que se mueven en círculo · alas [x,y,giro,lado,escala,ángulo,velocidad]: en el lienzo, van detrás del cuerpo */
+   piezas [capa, pivoteX, pivoteY, ancho, alto, giro, acercamiento, desfase, velocidad]: van encima del cuerpo, en orden */
 // Pasa puntos medidos en la hoja al lienzo de la pose; (ax,ay) es el punto de apoyo que usa recortar-poses.py
 const enHoja=(ax,ay,d)=>{ const X=x=>x-ax+230, Y=y=>y-ay+500, o={...d};
   o.cu=[X(d.cu[0]),Y(d.cu[1])];
-  for(const k of ['orejas','ojos','mov']) if(d[k]) o[k]=d[k].map(p=>[X(p[0]),Y(p[1]),...p.slice(2)]);
+  for(const k of ['orejas','ojos']) if(d[k]) o[k]=d[k].map(p=>[X(p[0]),Y(p[1]),...p.slice(2)]);
   if(d.cola) o.cola=d.cola.map(c=>[X(c[0]),Y(c[1]),X(c[2]),X(c[3]),Y(c[4]),Y(c[5]),Y(c[6]),c[7],c[8]]);
   if(d.mano) o.mano=[X(d.mano[0]),Y(d.mano[1]),d.mano[2],d.mano[3]];
   if(d.pelo) o.pelo=Y(d.pelo); return o; };
@@ -19,7 +19,7 @@ window.MASCOTAS={
       frente:  enHoja(220,474,LOBO),
       piensa:  enHoja(220,474,{...LOBO,im:'frente',lado:.1,ojos:[[177,193,16],[255,189,15]],dur:5.6}),
       saluda:  {...enHoja(1372,473,{cu:[1352,288],orejas:[[1268,100,34],[1385,88,30]],cola:[[1260,400,1252,1210,285,315,440,.13,4]]}),dur:2.6,manga:1,hombro:[284,298,284,297],brazo:[287,317,325,303,.18,.14]},
-      sogas:   enHoja(229,974,{cu:[232,792],cola:[[140,900,134,90,800,830,935,.13,6]],mov:[[99,776,30,64,2,13,0,13],[300,869,28,56,2,8,3.14,13]],dur:6}),
+      sogas:   enHoja(229,974,{cu:[232,792],cola:[[140,900,134,90,800,830,935,.13,6]],piezas:[['brazo1',160,326,0,0,-.15,0,0,13],['manga1',160,326,0,0,0,0,0,0],['brazo2',302,354,0,4,.05,0,3.14,13],['manga2',302,354,0,0,0,0,0,0]],dur:6}),
       festeja: enHoja(605,921,{cu:[600,735],cola:[[525,840,515,470,760,790,890,.2,11]],dur:3.4}),
       pulgar:  enHoja(993,974,{cu:[975,785],cola:[[880,900,868,825,785,815,940,.13,4]],mano:[908,800,36,72],dur:2.6}),
       duerme:  enHoja(1378,974,{cu:[1350,795],dur:1e9})
@@ -41,7 +41,7 @@ window.MASCOTAS={
       frente:  enHoja(222,472,COLI),
       piensa:  enHoja(222,472,{...COLI,im:'frente',lado:.09,ojos:[[183,165,18],[272,143,12]],dur:5.6}),
       saluda:  {...enHoja(1374,472,{cu:[1368,282],pelo:90,alas:[[160,328,.04,1,.95,.17,6]],cola:[[1250,425,1246,1185,365,385,460,.08,2.2]]}),dur:2.6,manga:1,hombro:[260,276,266,282],brazo:[287,304,320,291,.2,.12]},
-      vuela:   enHoja(205,945,{cu:[222,748],pelo:590,alas:[[166,322,0,1,1,.42,36],[288,322,.09,-1,.9,.42,36]],cola:[[120,900,110,50,840,860,945,.1,6]],mov:[[178,892,34,58,11,11,0,11],[230,912,34,58,11,11,3.14,11]],dur:6.4}),
+      vuela:   enHoja(205,945,{cu:[222,748],pelo:590,alas:[[166,322,0,1,1,.42,36],[288,322,.09,-1,.9,.42,36]],cola:[[120,900,110,50,840,860,945,.1,6]],piezas:[['pie2',255,467,2,10,.07,.05,3.14,11],['pie1',203,445,2,10,-.07,.05,0,11]],dur:6.4}),
       festeja: enHoja(592,945,{cu:[600,750],pelo:590,alas:[[172,332,-.12,1,.97,.32,28],[290,326,.1,-1,.86,.32,28]],dur:3.4}),
       pulgar:  enHoja(990,973,{cu:[985,785],pelo:592,alas:[[146,316,.085,1,.88,.15,4]],cola:[[870,925,862,805,870,890,965,.08,2.2]],mano:[935,792,34,66],dur:2.6}),
       duerme:  enHoja(1377,973,{cu:[1365,778],pelo:605,dur:1e9})

@@ -54,7 +54,6 @@ function Mascota(cv, conf, alCambiar){
       if(d.ojos&&!esBrazo) for(const [ox,oy,or] of d.ojos){ const w=1-paso(or*.7,or*1.7,Math.hypot(x-ox,y-oy)), e=Math.min(1,q*4); if(w){ p[0]+=duda*4*w*e; p[1]-=6*w*e; } }
       if(d.mano){ const b=d.mano, w=1-paso(b[2],b[3],Math.hypot(x-b[0],y-b[1])), z=Math.max(0,Math.sin(q*6))*.16*Math.exp(-q*.9); p[0]+=(x-b[0])*z*w; p[1]+=(y-b[1]-20)*z*w; }
       if(d.cola&&!esBrazo) for(const [px,py,x0,x1,y0,y1,yf,a,v] of d.cola){ const w=paso(x0,x1,x)*paso(y0,y1,y)*(1-paso(yf-15,yf+10,y)); if(w) gira(p,px,py,Math.sin(t*v)*a,w); }
-      if(d.mov&&!esBrazo) for(const [mx,my,a,b,ax,ay,f,v] of d.mov){ const w=1-paso(a,b,Math.hypot(x-mx,y-my)); if(w){ p[0]+=Math.cos(q*v+f)*ax*w; p[1]+=Math.sin(q*v+f)*ay*w; } }
       const c=esBrazo?0:(1-paso(ny-22,ny+4,y))*(d.hombro?1-paso(d.hombro[0],d.hombro[1],x)*paso(d.hombro[2],d.hombro[3],y):1); if(c){ gira(p,nx,ny,ang,c); p[1]+=(-res*1.6+mira[1]*3)*c; p[0]+=mira[0]*4*c; }
       // respiración: el torso se ensancha apenas
       const tor=paso(ny,ny+30,y)*(1-paso(ny+110,ny+150,y)); p[0]+=(x-nx)*res*(dor?.022:.011)*tor;
@@ -71,7 +70,7 @@ function Mascota(cv, conf, alCambiar){
   }
   // cuerda de batalla: va de la mano al piso y la onda viaja hacia la punta
   function soga(l,q){
-    const y0=Math.sin(q*13+(l>0?Math.PI:0))*(l>0?8:13), A=l>0?[342,502+y0]:[126,374+y0], B=l>0?[500,594]:[22,594], C=l>0?[440,490]:[24,350], P=[];
+    const k=Math.sin(q*13), A=l>0?[342+k*2.4,502-k*4.5]:[126-k*8,374+k*9], B=l>0?[500,594]:[22,594], C=l>0?[440,490]:[24,350], P=[];
     for(let i=0;i<=40;i++){ const u=i/40, v=1-u, o=Math.sin(q*13-u*9+(l>0?Math.PI:0))*(l>0?15:19)*Math.sin(Math.PI*Math.min(1,u*1.05));
       P.push([v*v*A[0]+2*u*v*C[0]+u*u*B[0]+(l<0?o*.55:0), Math.min(596,v*v*A[1]+2*u*v*C[1]+u*u*B[1]+o)]); }
     const linea=(g,c,a=0,b=40)=>{ cx.beginPath(); for(let i=a;i<=b;i++) i>a?cx.lineTo(...P[i]):cx.moveTo(...P[i]); cx.lineWidth=g; cx.strokeStyle=c; cx.stroke(); };
@@ -113,6 +112,8 @@ function Mascota(cv, conf, alCambiar){
     if(tex.ala) for(const [x,y,g,l,k,a,v] of DEF[pose].alas||[]){ const f=fijo?0:Math.sin(t*v); cx.save(); cx.translate(x-230,y-500); cx.scale(l,1); cx.rotate(g+f*a); cx.scale(k*(1-Math.abs(f)*a*.35),k); cx.drawImage(tex.ala.im,-166,-322); cx.restore(); }
     if(gl){ const T=fijo?0:t, Q=fijo?0:q, B=DEF[pose].brazo, M=DEF[pose].manga;
       if(B&&M) malla(T,Q,'brazo',true); malla(T,Q,im,!(B&&M)); if(B&&!M) malla(T,Q,'brazo'); cx.drawImage(gc,-230,-500,W,H); } else { const B=DEF[pose].brazo, M=DEF[pose].manga; if(B&&M) cx.drawImage(tex.brazo.im,-230,-500); cx.drawImage(tex[im].im,-230,-500); if(B&&!M) cx.drawImage(tex.brazo.im,-230,-500); }
+    // piezas sueltas (pies, brazos): giran y se desplazan enteras, sin estirarse
+    for(const [n,x,y,ax,ay,a,e,f,v] of DEF[pose].piezas||[]){ const c=fijo?0:Math.cos(q*v+f), k=fijo?0:Math.sin(q*v+f); cx.save(); cx.translate(x-230+ax*c,y-500+ay*k); cx.rotate(a*k); cx.scale(1+e*c,1+e*c); cx.drawImage(tex[n].im,-x,-y); cx.restore(); }
     cx.restore();
     if(pose==='cuerda') cuerda(fase,alto,true);
     if(pose==='sogas') soga(1,fijo?.3:q);

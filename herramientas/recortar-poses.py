@@ -111,6 +111,43 @@ if MID=='lobo':   # las cuerdas de batalla se borran: las dibuja el motor, ondea
     d.polygon([(0,240),(97,256),(99,278),(84,284),(72,293),(66,302),(58,330),(48,450),(0,450)],fill=255)
     d.polygon([(324,386),(348,390),(440,500),(440,539),(380,539),(366,490),(351,441),(343,427),(328,413)],fill=255)
     P['sogas'][np.asarray(g)>0,3]=0
+# Pies del colibrí al pedalear y brazos del lobo con las cuerdas: piezas aparte, para que se muevan sin estirarse.
+def cercano(img,ok):
+    j=ndi.distance_transform_edt(~ok,return_distances=False,return_indices=True); return img[...,:3][j[0],j[1]]
+def pieza(pose,nombre,contorno,debajo,oculto=None):
+    """Saca una pieza de la pose · debajo: polígono del cuerpo que tapaba (se rellena) · oculto: tramo que queda bajo otra pieza"""
+    q=P[pose]; m=contorno; c=q.copy(); c[...,3]*=m
+    if oculto is not None:
+        # se rellena el tramo oculto y también la unión (3 px), que traía la sombra de la pieza de encima
+        borde=ndi.binary_dilation(oculto>.02,iterations=3); ok=ndi.binary_erosion(c[...,3]>250,iterations=1)&~borde
+        t=(oculto>0)|(borde&(c[...,3]>0)); col=ndi.gaussian_filter(cercano(c,ok),(1,1,0)); c[t,:3]=col[t]
+        c[...,3]=np.maximum(c[...,3],oculto*255); une=ndi.binary_closing(c[...,3]>128,iterations=2)&borde; c[une,:3]=col[une]; c[une,3]=255
+    P[nombre]=c
+    # junto a la pieza el cuerpo se conserva hasta el filo (si no, queda una rayita de fondo), pero con color del cuerpo
+    aro=(ndi.grey_dilation(m,size=(7,7))>.02); limpio=ndi.binary_erosion(q[...,3]>250,iterations=1)&~aro
+    a=q[...,3]*(1-m); yb,xb=np.mgrid[-3:4,-3:4]
+    firme=ndi.binary_dilation(ndi.binary_opening((a>128)|(debajo>.5),structure=xb*xb+yb*yb<=9),iterations=1)
+    a[aro&~firme]=0; a=np.maximum(a,255*debajo)
+    a=np.where(aro&firme&(q[...,3]>250)&ndi.binary_dilation(debajo>.5,iterations=5),255,a)
+    t=(aro|(debajo>0))&(a>0); fondo=ndi.gaussian_filter(cercano(q,limpio),(1.5,1.5,0)); q[t,:3]=fondo[t]; q[...,3]=a
+if MID=='colibri':
+    g=lambda pts: poli(pts,130,350,8)
+    izq=g([(300,690),(315,600),(370,530),(440,475),(520,440),(610,432),(690,448),(740,476),(768,513),(820,548),(857,600),(870,660),(853,740),(803,830),(743,900),(703,965),(664,1015),(590,1062),(480,1085),(395,1068),(338,1015),(306,942),(303,870),(312,790),(300,720)])
+    der=g([(868,712),(900,690),(960,672),(1040,668),(1120,680),(1200,715),(1250,755),(1284,795),(1262,822),(1300,870),(1318,960),(1290,1045),(1190,1122),(1050,1178),(900,1222),(790,1215),(705,1155),(672,1080),(680,1010),(700,965),(743,900),(803,830),(853,745)])
+    # el pie derecho se completa un poco por debajo del izquierdo
+    pose=P['vuela'].copy(); oc=izq*g([(860,700),(900,690),(900,1000),(690,1060),(672,1050),(680,965),(716,875),(778,785)])
+    pieza('vuela','pie2',der,g([(866,712),(880,690),(1040,655),(1200,700),(1284,790),(1262,850),(1200,890),(1000,890),(880,820)]),oculto=oc)
+    pieza('vuela','pie1',izq,g([(298,690),(300,560),(520,425),(760,480),(870,640),(870,720),(700,765),(400,765)]))
+if MID=='lobo':
+    g=lambda pts: poli(pts,60,240,8); h=lambda pts: poli(pts,250,320,8)
+    m1=g([(700,455),(800,470),(866,560),(890,680),(838,855),(700,965),(570,905),(590,893),(650,906),(742,850),(798,740),(812,640),(785,545),(735,490),(700,470)])
+    m2=h([(195,375),(205,250),(318,125),(440,95),(545,135),(605,228),(580,238),(520,170),(480,155),(400,170),(313,233),(260,313),(243,383),(250,440)])
+    for n,m in (('manga1',m1),('manga2',m2)): P[n]=P['sogas'].copy(); P[n][...,3]*=m
+    cerca=lambda manga,brazo: manga*ndi.binary_dilation(brazo>.5,iterations=4)   # solo asoma 4 px bajo el puño: más, y se sale por el otro lado
+    b1=g([(700,468),(735,488),(785,543),(814,640),(800,742),(745,853),(650,910),(588,897),(480,865),(330,780),(190,725),(70,560),(70,420),(235,305),(306,296),(304,164),(320,158),(400,162),(452,198),(497,253),(532,310),(552,370),(562,393),(600,418),(660,453)])
+    pieza('sogas','brazo1',b1,g([(300,150),(320,215),(400,290),(500,350),(610,425),(700,470),(620,300),(500,150)]),oculto=cerca(m1,b1))
+    b2=h([(582,236),(520,170),(480,155),(400,170),(313,233),(260,313),(243,383),(248,437),(296,480),(236,508),(213,600),(236,692),(298,753),(340,778),(410,790),(560,784),(645,790),(610,640),(590,530),(735,560),(700,430),(650,290),(606,230)])
+    pieza('sogas','brazo2',b2,h([(195,420),(290,465),(420,560),(470,700),(640,800),(340,792),(225,705)]),oculto=cerca(m2,b2))
 # El brazo que saluda va en su propia capa ("brazo"), para que al moverse no jale la cabeza. Lo que tapaba
 # (oreja o branquias) se rellena con la pose de frente, girada y movida para que coincida.
 def brazo(contorno,corte,giro=0,de=(0,0),a=(0,0),zona=(0,0,0,0),derecho=False,limpia=True,rellena=None,manga=None):
