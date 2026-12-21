@@ -98,7 +98,7 @@ Maquetas del panel de control: `docs/maquetas/frontdesk.html` (ábrelo en el nav
 | Arranque | Carteles con el QR en caja, links de cada entrenador, capacitación |
 
 ## 5. Pendiente de decidir
-1. **Fecha real de inicio** (hoy está puesta el lunes 11 de enero de 2027 en `js/config.js`).
+1. ~~Fecha real de inicio~~ Decidido: arranque el lunes 18 de enero de 2027; la semana del 11 de enero es de mediciones iniciales y armado de rutinas. Fases: Inicio y adaptación (1–2), Desarrollo (3–10), Definición y cierre (11–12).
 2. Cuántos entrenadores y el tope de socios para cada uno.
 3. ¿El socio que no tiene código de entrenador sigue tu filosofía (director), o se le asigna uno después?
 4. ¿La nutrición entra en el reto? Hoy la pestaña sigue activa.
