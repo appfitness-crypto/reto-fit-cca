@@ -2090,3 +2090,8 @@ html[data-theme] .pat-row .pat-acc .tb-btn{grid-column:auto;justify-self:stretch
 /* Logo con fondo en degradado o viñeta: llena el marco, sin orilla interior */
 .pat-vis-i.pl-ok.pl-deg{padding:0;}
 .pat-vis-i.pl-ok.pl-deg .pat-vis-img{width:100%;height:100%;object-fit:contain;}   /* nunca se corta el logo */
+
+/* ═══ MASCOTA ANIMADA (js/83-mascota-animada.js) ═══ El lienzo va encima de la imagen fija, que se oculta al primer cuadro */
+.masc-viva{position:absolute;pointer-events:none;max-width:none;}
+img.masc-fija{visibility:hidden!important;}
+.ms-stage:has(.masc-viva) .ms-sh,.fn-stage:has(.masc-viva) .fn-sh{display:none;}
