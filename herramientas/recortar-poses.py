@@ -68,6 +68,37 @@ if MID=='gorila':
     pelo=(150,80,280,150); o,b=P.pop('ojos'),P.pop('boca')
     P['parpadeo']=parche(f,o,(247,192,80,52),mover=alinea(f,o,pelo))
     P['habla']=parche(f,b,(259,258,66,40),mover=alinea(f,b,pelo))
+# Alas del colibrí: se borran de cada pose y queda una sola ala limpia ("ala", la izquierda de la pose "vuela"),
+# que el motor dibuja detrás del cuerpo girando desde la espalda (y volteada para el otro lado).
+def poli(pts,x0,y0,k):
+    g=Image.new('L',(W*4,H*4)); ImageDraw.Draw(g).polygon([((x0+x/k)*4,(y0+y/k)*4) for x,y in pts],fill=255)
+    return np.asarray(g.resize((W,H),Image.BOX)).astype(np.float32)/255
+if MID=='colibri':
+    Z=640/180
+    ALAS=[('frente',40,200,4,[(225,150),(285,203),(330,258),(385,304),(430,347),(476,398),(442,435),(414,478),(394,530),(380,575),(377,603),(340,625),(0,625),(0,40),(80,50),(180,100)]),
+     ('saluda',30,210,4,[(225,140),(290,185),(345,217),(400,262),(455,302),(500,347),(540,386),(507,425),(484,480),(472,530),(457,570),(449,592),(380,615),(0,615),(0,60),(80,65),(170,95)]),
+     ('pulgar',30,210,4,[(240,135),(345,187),(395,232),(450,277),(514,338),(472,362),(427,400),(397,450),(380,500),(376,556),(330,575),(0,560),(0,25),(80,30),(170,70)]),
+     ('vuela',30,210,Z,[(270,105),(435,217),(470,257),(520,297),(536,303),(492,330),(470,380),(476,440),(499,495),(478,522),(462,552),(440,578),(330,582),(100,560),(0,480),(0,25),(90,28),(180,55)]),
+     ('vuela',250,220,Z,[(170,263),(200,281),(235,293),(262,307),(300,321),(331,345),(345,380),(337,417),(316,447),(290,461),(255,454),(225,464),(200,470),(160,464),(125,452),(120,480),(116,520),(170,552),(270,552),(380,520),(480,400),(560,250),(577,85),(500,75),(350,150),(250,205)]),
+     ('festeja',30,240,Z,[(258,116),(295,151),(345,174),(380,212),(419,245),(428,270),(445,294),(475,302),(510,326),(521,333),(513,380),(491,425),(471,470),(456,482),(440,505),(360,520),(240,502),(100,440),(0,330),(0,45),(80,50),(170,75)]),
+     ('festeja',250,240,Z,[(450,58),(405,72),(362,90),(345,97),(322,126),(285,166),(250,201),(222,219),(234,229),(221,253),(195,264),(160,290),(124,313),(126,360),(123,420),(129,460),(131,485),(200,502),(330,478),(420,412),(500,330),(545,200),(540,60)])]
+    HUECOS=[(108,245,157,292),(116,260,148,290),(114,254,150,284),(150,270,178,292),(0,0,0,0),(0,0,0,0),(294,248,310,264)]
+    for i,(n,x0,y0,k,pts) in enumerate(ALAS):
+        q=P[n]; m=poli(pts,x0,y0,k); cerca=ndi.binary_dilation(m>.02,iterations=8)
+        # restos claros del fondo: solo dentro del ala y en el hueco junto a la cabeza (la playera también es clara)
+        gx0,gy0,gx1,gy1=HUECOS[i]; yy,xx=np.mgrid[0:H,0:W]; zona=(m>.02)|((xx>gx0)&(xx<gx1)&(yy>gy0)&(yy<gy1))
+        q[ndi.binary_dilation(zona&(q[...,2]>q[...,0]+3)&(q[...,:3].min(2)>150),iterations=1),3]=0
+        if i==3:
+            ala=q.copy(); ala[...,3]*=m; raiz=np.hypot(xx-166,yy-322)<24   # raíz oculta bajo el cuerpo
+            tela=ndi.binary_dilation((xx>146)&(yy>290)&(ala[...,2]>75)&(ala[...,3]>0),iterations=2)   # filo de la playera que se coló
+            ok=ndi.binary_erosion(ala[...,3]>250,iterations=2)&~tela; j=ndi.distance_transform_edt(~ok,return_distances=False,return_indices=True)
+            t=(raiz&(ala[...,3]<250))|(tela&(ala[...,3]>0)); ala[t,:3]=ala[...,:3][j[0],j[1]][t]; ala[t,3]=255
+            lisa=np.clip((ndi.gaussian_filter(ala[...,3]/255,1.6)-.5)*2.5+.5,0,1)*255; ok=ala[...,3]>200   # orilla sin dientes
+            j=ndi.distance_transform_edt(~ok,return_distances=False,return_indices=True); ala=np.dstack([ala[...,:3][j[0],j[1]],lisa]); P['ala']=ala
+            q=P[n]
+        q[...,3]*=1-ndi.grey_dilation(m,size=(3,3))
+        yb,xb=np.mgrid[-3:4,-3:4]; firme=ndi.binary_dilation(ndi.binary_opening(q[...,3]>128,structure=xb*xb+yb*yb<=9),iterations=2)
+        q[cerca&~firme,3]=0
 CARAS={ # zona que no cambia (para alinear), parche de los ojos, parche de la boca, ¿la boca cambia la silueta?
  'lobo':((150,60,300,130),(226,198,92,54),(238,274,62,32),False),
  'rinoceronte':((140,75,220,130),(199,191,48,38),(278,261,78,44),False),

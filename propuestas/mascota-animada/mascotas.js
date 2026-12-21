@@ -1,18 +1,17 @@
 /* Datos de cada mascota para motor.js. Coordenadas en el lienzo de la pose (460x540, apoyo en 230,500).
-   cu: cuello · ca: centro de la cabeza (ondulan las branquias alrededor) · cola: [pivoteX,pivoteY, x0,x1, y0,y1, yFin, ángulo, velocidad] (también alas; crece de x0 a x1) · orejas [x,y,radio] · dur: segundos
+   cu: cuello · ca: centro de la cabeza (ondulan las branquias alrededor) · cola: [pivoteX,pivoteY, x0,x1, y0,y1, yFin, ángulo, velocidad] (crece de x0 a x1) · orejas [x,y,radio] · dur: segundos
    brazo [uniónX,uniónY,muñecaX,muñecaY,vaivén,centro] (capa aparte; con manga:1 gira completo por detrás de la manga) · hombro: zona que no sigue a la cabeza · ojos: miran arriba al pensar · lado: cuánto ladea la cabeza · mano [x,y,radio,radio2] · im: usa el cuadro de otra pose
-   mov [x,y,radio,radio2,ancho,alto,desfase,velocidad]: manos y pies que se mueven en círculo · libre: zona que no sigue a la cabeza */
+   mov [x,y,radio,radio2,ancho,alto,desfase,velocidad]: manos y pies que se mueven en círculo · alas [x,y,giro,lado,escala,ángulo,velocidad]: en el lienzo, van detrás del cuerpo */
 // Pasa puntos medidos en la hoja al lienzo de la pose; (ax,ay) es el punto de apoyo que usa recortar-poses.py
 const enHoja=(ax,ay,d)=>{ const X=x=>x-ax+230, Y=y=>y-ay+500, o={...d};
   o.cu=[X(d.cu[0]),Y(d.cu[1])];
   for(const k of ['orejas','ojos','mov']) if(d[k]) o[k]=d[k].map(p=>[X(p[0]),Y(p[1]),...p.slice(2)]);
   if(d.cola) o.cola=d.cola.map(c=>[X(c[0]),Y(c[1]),X(c[2]),X(c[3]),Y(c[4]),Y(c[5]),Y(c[6]),c[7],c[8]]);
   if(d.mano) o.mano=[X(d.mano[0]),Y(d.mano[1]),d.mano[2],d.mano[3]];
-  if(d.libre) o.libre=[X(d.libre[0]),X(d.libre[1]),Y(d.libre[2]),Y(d.libre[3])];
   if(d.pelo) o.pelo=Y(d.pelo); return o; };
 const LOBO={cu:[220,285],orejas:[[118,95,36],[262,90,32]],cola:[[104,400,98,55,285,315,440,.13,3.4]]},
   RINO={cu:[215,275],orejas:[[88,110,30],[241,72,12]]},
-  COLI={cu:[215,278],pelo:88,libre:[106,84,172,198],cola:[[150,275,140,60,150,175,345,.13,3],[100,425,96,35,365,385,460,.08,2.2]]};
+  COLI={cu:[215,278],pelo:88,alas:[[150,322,.137,1,.92,.15,3]],cola:[[100,425,96,35,365,385,460,.08,2.2]]};
 window.MASCOTAS={
   lobo:{ nm:'Lobo', etapa:'Cría', tarjeta:['180 pts para ser Joven',40], sombra:178, z:[375,235], nube:[448,118],
     ejercicio:['sogas','Sacude las cuerdas','¡Con todo! No sueltes el ritmo.'],
@@ -41,10 +40,10 @@ window.MASCOTAS={
     def:{
       frente:  enHoja(222,472,COLI),
       piensa:  enHoja(222,472,{...COLI,im:'frente',lado:.09,ojos:[[183,165,18],[272,143,12]],dur:5.6}),
-      saluda:  {...enHoja(1374,472,{cu:[1368,282],pelo:90,libre:[1255,1232,185,208],cola:[[1300,280,1288,1205,165,190,345,.13,5],[1250,425,1246,1185,365,385,460,.08,2.2]]}),dur:2.6,manga:1,hombro:[260,276,266,282],brazo:[287,304,320,291,.2,.12]},
-      vuela:   enHoja(205,945,{cu:[222,748],pelo:590,cola:[[150,765,140,60,630,660,845,.34,34],[262,765,280,350,630,660,845,-.34,34],[120,900,110,50,840,860,945,.1,6]],mov:[[178,892,34,58,11,11,0,11],[230,912,34,58,11,11,3.14,11]],dur:6.4}),
-      festeja: enHoja(592,945,{cu:[600,750],pelo:590,cola:[[525,770,512,425,670,700,850,.26,26],[660,770,680,740,700,720,850,-.26,26]],dur:3.4}),
-      pulgar:  enHoja(990,973,{cu:[985,785],pelo:592,libre:[880,856,685,706],cola:[[900,790,880,815,665,690,850,.13,4],[870,925,862,805,870,890,965,.08,2.2]],mano:[935,792,34,66],dur:2.6}),
+      saluda:  {...enHoja(1374,472,{cu:[1368,282],pelo:90,alas:[[160,328,.04,1,.95,.17,6]],cola:[[1250,425,1246,1185,365,385,460,.08,2.2]]}),dur:2.6,manga:1,hombro:[260,276,266,282],brazo:[287,304,320,291,.2,.12]},
+      vuela:   enHoja(205,945,{cu:[222,748],pelo:590,alas:[[166,322,0,1,1,.42,36],[288,322,.09,-1,.9,.42,36]],cola:[[120,900,110,50,840,860,945,.1,6]],mov:[[178,892,34,58,11,11,0,11],[230,912,34,58,11,11,3.14,11]],dur:6.4}),
+      festeja: enHoja(592,945,{cu:[600,750],pelo:590,alas:[[172,332,-.12,1,.97,.32,28],[290,326,.1,-1,.86,.32,28]],dur:3.4}),
+      pulgar:  enHoja(990,973,{cu:[985,785],pelo:592,alas:[[146,316,.085,1,.88,.15,4]],cola:[[870,925,862,805,870,890,965,.08,2.2]],mano:[935,792,34,66],dur:2.6}),
       duerme:  enHoja(1377,973,{cu:[1365,778],pelo:605,dur:1e9})
     }},
   gorila:{ nm:'Gorila', etapa:'Cría', tarjeta:['180 pts para ser Joven',40], sombra:172, z:[330,235], nube:[430,140], 
