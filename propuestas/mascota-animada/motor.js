@@ -18,7 +18,7 @@ function Mascota(cv, conf, alCambiar){
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer()); vb=new Float32Array((N+1)*(N+1)*4);
     const l=gl.getAttribLocation(prog,'a'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,4,gl.FLOAT,false,0,0);
-    gl.viewport(0,0,W*2,H*2); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    gl.viewport(0,0,W*2,H*2); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
   }
   const carga=c=>c.tex?Promise.resolve():Promise.all(Object.entries(c.poses).map(async([n,src])=>{
     const im=new Image(); im.src=src; await im.decode(); const T=c.nueva=c.nueva||{}; T[n]={im};
@@ -28,11 +28,12 @@ function Mascota(cv, conf, alCambiar){
   const listo=carga(conf).then(()=>{ tex=conf.tex; });
   const gira=(p,px,py,a,w)=>{ a*=w; const c=Math.cos(a),s=Math.sin(a),x=p[0]-px,y=p[1]-py; p[0]=px+x*c-y*s; p[1]=py+x*s+y*c; };
   function malla(t,q,cuadro){
-    const d=DEF[pose], [nx,ny]=d.cu, dor=pose==='duerme';
+    const d=DEF[pose], esBrazo=cuadro==='brazo', [nx,ny]=d.cu, dor=pose==='duerme';
     // ángulo de la cabeza según la pose
     let ang=Math.sin(t*1.3)*.025+mira[0]*.07;
     if(pose==='saluda') ang=Math.sin(q*5)*.035;
-    if(pose==='piensa') ang=(d.lado||0)+Math.sin(q*1.7)*(d.lado?.03:.045);
+    // piensa: ladea la cabeza a un lado, se queda, y luego al otro
+    const duda=pose==='piensa'?Math.tanh(Math.sin(q*2.1)*3):0; if(duda) ang=duda*d.lado;
     if(pose==='festeja') ang=Math.sin(q*9)*.06;
     if(dor) ang=-.02+Math.sin(q*1.5)*.035;
     if(pose==='pesa') ang=0;
@@ -43,21 +44,23 @@ function Mascota(cv, conf, alCambiar){
     for(let j=0;j<=N;j++) for(let i=0;i<=N;i++){
       const x=i/N*W, y=j/N*H, p=[x,y];
       // branquias: solo lo que sale de la cabeza, con desfase para que ondulen
-      if(d.ca){ const [hx,hy]=d.ca, dx=x-hx, dy=y-hy, r=Math.hypot(dx/96,dy/82), g=paso(1,1.7,r)*(1-paso(ny-14,ny+14,y));
+      if(d.ca&&!esBrazo){ const [hx,hy]=d.ca, dx=x-hx, dy=y-hy, r=Math.hypot(dx/96,dy/82), g=paso(1,1.7,r)*(1-paso(ny-14,ny+14,y));
       if(g){ const o=Math.sin(t*vel+Math.atan2(dy,Math.abs(dx))*2.2)*amp*g; p[0]+=-dy/90*o*Math.sign(dx); p[1]+=Math.abs(dx)/90*o; } }
       if(d.orejas) for(const [ox,oy,or] of d.orejas){ const w=1-paso(or,or*1.9,Math.hypot(x-ox,y-oy)); if(w){ const h=Math.sign(ox-nx), mv=Math.max(0,Math.sin(t*1.9)-.55)*Math.sin(t*15)*4; p[0]+=h*mv*w; p[1]-=Math.abs(mv)*.6*w; } }
-      if(d.pelo&&y<d.pelo){ const w=paso(d.pelo,d.pelo-50,y); p[0]+=Math.sin(t*(aire?9:2.3)+y*.05)*(aire?5:2.2)*w; }
+      if(d.pelo&&!esBrazo&&y<d.pelo){ const w=paso(d.pelo,d.pelo-50,y); p[0]+=Math.sin(t*(aire?9:2.3)+y*.05)*(aire?5:2.2)*w; }
       if(sube){ p[1]-=paso(290,150,y)*(5+Math.sin(q*3)*4); p[0]+=temb*paso(330,120,y); }
-      if(d.brazo){ const b=d.brazo, w=1-paso(b[2],b[3],Math.hypot(x-b[0],y-b[1])); if(w) gira(p,b[4],b[5],Math.sin(q*11)*b[6],w); }
+      // brazo que saluda: capa aparte; en la unión no se mueve y hacia la mano gira completo
+      if(esBrazo){ const b=d.brazo, vx=b[2]-b[0], vy=b[3]-b[1], w=paso(0,.85,((x-b[0])*vx+(y-b[1])*vy)/(vx*vx+vy*vy)); if(w) gira(p,b[0],b[1],b[5]+Math.sin(q*10)*b[4],w); }
+      if(d.ojos&&!esBrazo) for(const [ox,oy,or] of d.ojos){ const w=1-paso(or*.7,or*1.7,Math.hypot(x-ox,y-oy)), e=Math.min(1,q*4); if(w){ p[0]+=duda*4*w*e; p[1]-=6*w*e; } }
       if(d.mano){ const b=d.mano, w=1-paso(b[2],b[3],Math.hypot(x-b[0],y-b[1])), z=Math.max(0,Math.sin(q*6))*.16*Math.exp(-q*.9); p[0]+=(x-b[0])*z*w; p[1]+=(y-b[1]-20)*z*w; }
-      if(d.cola&&y>300&&y<440){ const w=paso(172,105,x)*paso(300,350,y); if(w) gira(p,178,365,Math.sin(t*2.6)*.11,w); }
-      const c=1-paso(ny-22,ny+4,y); if(c){ gira(p,nx,ny,ang,c); p[1]+=(-res*1.6+mira[1]*3)*c; p[0]+=mira[0]*4*c; }
+      if(d.cola&&!esBrazo&&y>300&&y<440){ const w=paso(172,105,x)*paso(300,350,y); if(w) gira(p,178,365,Math.sin(t*2.6)*.11,w); }
+      const c=esBrazo?0:1-paso(ny-22,ny+4,y); if(c){ gira(p,nx,ny,ang,c); p[1]+=(-res*1.6+mira[1]*3)*c; p[0]+=mira[0]*4*c; }
       // respiración: el torso se ensancha apenas
       const tor=paso(ny,ny+30,y)*(1-paso(ny+110,ny+150,y)); p[0]+=(x-nx)*res*(dor?.022:.011)*tor;
       vb[k++]=p[0]/W; vb[k++]=p[1]/H; vb[k++]=x/W; vb[k++]=y/H;
     }
     gl.bufferData(gl.ARRAY_BUFFER,vb,gl.DYNAMIC_DRAW); gl.bindTexture(gl.TEXTURE_2D,tex[cuadro].t);
-    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawElements(gl.TRIANGLES,N*N*6,gl.UNSIGNED_SHORT,0);
+    if(!esBrazo){ gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); } gl.drawElements(gl.TRIANGLES,N*N*6,gl.UNSIGNED_SHORT,0);
   }
   function cuerda(fase,alto,frente){
     if((Math.sin(fase)>0)!==frente) return;
@@ -91,13 +94,22 @@ function Mascota(cv, conf, alCambiar){
     const deg=cx.createRadialGradient(0,0,0,0,0,1); deg.addColorStop(0,'rgba(8,30,20,.42)'); deg.addColorStop(.6,'rgba(8,30,20,.24)'); deg.addColorStop(1,'rgba(8,30,20,0)');
     cx.save(); cx.translate(260,PISO-3); cx.scale(anc*s*1.15,17*s); cx.fillStyle=deg; cx.fillRect(-1,-1,2,2); cx.restore();
     if(pose==='cuerda') cuerda(fase,alto,false);
-    cx.save(); cx.translate(260,PISO-alto); cx.scale(1+(1-sy)*.7,sy);
-    if(gl){ malla(fijo?0:t,fijo?0:q,im); cx.drawImage(gc,-230,-500,W,H); } else cx.drawImage(tex[im].im,-230,-500);
+    cx.save(); cx.translate(260,PISO-alto); if(pose==='piensa'&&!fijo) cx.rotate(Math.tanh(Math.sin(q*2.1)*3)*.03); cx.scale(1+(1-sy)*.7,sy);
+    if(gl){ malla(fijo?0:t,fijo?0:q,im); if(DEF[pose].brazo) malla(fijo?0:t,fijo?0:q,'brazo'); cx.drawImage(gc,-230,-500,W,H); } else { cx.drawImage(tex[im].im,-230,-500); if(DEF[pose].brazo) cx.drawImage(tex.brazo.im,-230,-500); }
     cx.restore();
     if(pose==='cuerda') cuerda(fase,alto,true);
+    if(pose==='piensa') nube(fijo?1:q);
     if(pose==='duerme'){ cx.fillStyle='#fff'; cx.strokeStyle='#0A3576'; cx.lineWidth=6; cx.lineJoin='round'; cx.textAlign='center'; for(let i=0;i<3;i++){ const u=fijo?.3+i*.25:((q*.38+i/3)%1); cx.globalAlpha=Math.sin(u*Math.PI); cx.font=`italic 800 ${22+u*26}px "Barlow Condensed",sans-serif`; const zx=conf.z[0]+u*70+Math.sin(u*7)*8, zy=conf.z[1]-u*130; cx.strokeText('Z',zx,zy); cx.fillText('Z',zx,zy); } cx.globalAlpha=1; }
     papel=papel.filter(p=>p.y<AL+20); for(const p of papel){ p.vy+=620*dt; p.vx*=.985; p.x+=p.vx*dt; p.y+=p.vy*dt; p.a+=p.va*dt; cx.save(); cx.translate(p.x,p.y); cx.rotate(p.a); cx.scale(1,Math.cos(p.a*1.7)); cx.fillStyle=p.c; cx.fillRect(-6,-4,12,8); cx.restore(); }
     m.alDibujar&&m.alDibujar(cv);
+  }
+  // nube de pensamiento: crece desde la cabeza y sus tres puntos brincan por turnos
+  function nube(q){
+    const [x,y]=conf.nube, sale=(d)=>{ const u=Math.min(1,Math.max(0,(q-d)/.35)); return u<1?1-Math.pow(1-u,3)*Math.cos(u*5):1; };
+    const bola=(X,Y,R)=>{ if(R>0){ cx.beginPath(); cx.arc(X,Y,R,0,7); cx.fill(); } };
+    cx.fillStyle='#fff'; bola(x-62,y+76,7*sale(.1)); bola(x-44,y+54,11*sale(.2));
+    const k=sale(.32), f=Math.sin(q*2)*3; for(const [a,b,R] of [[-34,4,27],[-10,-16,31],[22,-12,30],[40,8,24],[4,14,30]]) bola(x+a*k,y+f+b*k,R*k);
+    cx.fillStyle='#0A3576'; for(let i=0;i<3;i++) bola(x-20+i*22,y+f-Math.max(0,Math.sin(q*6-i*.9))*9,6.5*k);
   }
   let brinco=0;
   function lanza(){ const C=['#0A3576','#FFFFFF','#F0607E','#1E7A3C','#E3B54A']; for(let i=0;i<70;i++) papel.push({x:260+(Math.random()-.5)*120,y:330,vx:(Math.random()-.5)*620,vy:-300-Math.random()*420,a:Math.random()*6,va:(Math.random()-.5)*14,c:C[i%5]}); }
