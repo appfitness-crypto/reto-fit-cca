@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es-MX"><head><meta charset="utf-8"><title>Mascotas animadas</title>
-<meta name="claude:search" content="Boceto interactivo de mascotas de gimnasio animadas: un gorila bebé que levanta su mancuerna y un ajolote que salta la cuerda. Saludan, festejan, piensan, hablan y duermen. Se elige la mascota y se toca un momento de la app para ver su reacción. Fondo verde lima con panel azul marino, estilo compañero virtual o tamagotchi.">
+<meta name="claude:search" content="Boceto interactivo de cinco mascotas de gimnasio animadas: gorila, lobo, rinoceronte y colibrí bebés, y un ajolote. Entrenan, saludan, festejan, piensan, hablan y duermen. Se elige la mascota y se toca un momento de la app para ver su reacción. Fondo verde lima con panel azul marino, estilo compañero virtual o tamagotchi.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,800&family=Barlow:wght@400;600&display=swap">
 <style>
@@ -12,7 +12,7 @@ h1,h2,b,button{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.1}
 main{display:grid;min-height:100vh}
 .esc{position:relative;background:linear-gradient(var(--campo) 0 80%,var(--piso) 80%);color:var(--tinta);display:flex;flex-direction:column;align-items:center;padding:20px 16px 0}
 h1{font-size:clamp(32px,6vw,48px);margin:0;align-self:flex-start}
-.cab{align-self:stretch;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}#cual{display:flex;background:#0A3576;border-radius:99px;padding:4px}#cual button{min-height:44px;padding:0 18px;border:0;border-radius:99px;background:none;color:#fff;font-size:18px;font-weight:700;cursor:pointer}#cual [aria-pressed=true]{background:#fff;color:#0E1B2C}
+.cab{align-self:stretch;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}#cual{display:flex;flex-wrap:wrap;background:#0A3576;border-radius:26px;padding:4px}#cual button{min-height:44px;padding:0 15px;border:0;border-radius:99px;background:none;color:#fff;font-size:18px;font-weight:700;cursor:pointer}#cual [aria-pressed=true]{background:#fff;color:#0E1B2C}
 #globo{min-height:52px;display:grid;place-items:center;margin:14px 0 -34px;padding:10px 18px;border-radius:18px;background:#fff;color:#0E1B2C;font-weight:600;max-width:340px;text-align:center;line-height:1.3;position:relative;z-index:1}
 #globo::after{content:"";position:absolute;bottom:-9px;left:50%;margin-left:-10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
 #toca{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;border-radius:40px}
@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <div class="mini"><canvas id="chica" width="336" height="369" aria-hidden="true"></canvas><div><b id="tn"></b><small id="tp"></small><div class="bar"><i id="tb"></i></div></div></div>
 <p><small>Boceto. El nombre y los puntos son de ejemplo.</small></p></section>
 </main>
-<script src="poses-gorila.js"></script><script src="poses-ajolote.js"></script><script src="mascotas.js"></script><script src="motor.js"></script>
+<script src="mascotas.js"></script><script src="motor.js"></script>
 <script>{
 const M=[
  ['saluda','Abre la app','Saluda','¡Qué gusto verte! ¿Entrenamos hoy?'],
@@ -52,20 +52,23 @@ const M=[
  ['duerme','5 días sin entrenar','Se duerme','Zzz… Despiértame con una sesión.']];
 const $=i=>document.getElementById(i), mom=$('mom'), globo=$('globo'), chica=$('chica').getContext('2d');
 mom.innerHTML=M.map(m=>`<button id="m-${m[0]}" aria-pressed="false">${m[1]}<span>${m[2]}</span></button>`).join('');
-let fin, id=location.hash==='#ajolote'?'ajolote':'gorila';
+let fin, id=MASCOTAS[location.hash.slice(1)]?location.hash.slice(1):'gorila', mas;
+// Las poses de cada mascota se descargan solo al elegirla
+const trae=k=>MASCOTAS[k].poses?Promise.resolve():new Promise((ok,no)=>{ const e=document.createElement('script'); e.src='poses-'+k+'.js'; e.onload=()=>{ MASCOTAS[k].poses=POSES[k]; ok(); }; e.onerror=no; document.body.append(e); });
 const marca=n=>{ for(const b of mom.children) b.setAttribute('aria-pressed',b.id==='m-'+n); };
 const reposo=()=>{ marca(''); globo.textContent='Tócame o elige un momento.'; };
-const pinta=()=>{ const c=MASCOTAS[id]; $('cual').innerHTML=Object.keys(MASCOTAS).map(k=>`<button id="c-${k}" data-k="${k}" aria-pressed="${k===id}">${MASCOTAS[k].nm}</button>`).join('');
+const pinta=()=>{ const c=MASCOTAS[id]; $('cual').innerHTML=['gorila','lobo','rinoceronte','colibri','ajolote'].map(k=>`<button id="c-${k}" data-k="${k}" aria-pressed="${k===id}">${MASCOTAS[k].nm}</button>`).join('');
  M[1][2]=c.ejercicio[1]; M[1][3]=c.ejercicio[2]; $('m-ejercicio').lastElementChild.textContent=M[1][2];
  $('tn').textContent='Toto, '+c.etapa; $('tp').textContent=c.tarjeta[0]; $('tb').style.width=c.tarjeta[1]+'%'; };
 pinta();
-const mas=Mascota($('mas'),MASCOTAS[id],p=>{ if(p==='frente'&&!fin) reposo(); });
-mom.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const m=M.find(x=>'m-'+x[0]===b.id);
+const arranca=()=>{ mas=Mascota($('mas'),MASCOTAS[id],p=>{ if(p==='frente'&&!fin) reposo(); });
+mas.alDibujar=c=>{ chica.clearRect(0,0,336,369); chica.drawImage(c,60,130,920,1100,14,0,308,369); };
+mas.listo.then(()=>setTimeout(()=>{ if(mas.pose==='frente'&&!fin) $('m-saluda').click(); },700)); };
+trae(id).then(arranca);
+mom.onclick=e=>{ const b=e.target.closest('button'); if(!b||!mas) return; const m=M.find(x=>'m-'+x[0]===b.id);
  clearTimeout(fin); fin=0; marca(m[0]); globo.textContent=m[3];
  if(m[0]==='habla'){ mas.di(3.4); fin=setTimeout(()=>{ fin=0; reposo(); },3800); } else mas.haz(m[0]==='ejercicio'?MASCOTAS[id].ejercicio[0]:m[0]); };
-$('cual').onclick=async e=>{ const k=e.target.dataset.k; if(!k||k===id) return; id=k; pinta(); $('c-'+k).focus(); clearTimeout(fin); fin=0; await mas.cambia(MASCOTAS[k]); $('m-saluda').click(); };
-$('toca').onclick=()=>{ clearTimeout(fin); fin=0; const d=mas.pose==='duerme'; mas.brinca(); marca(''); globo.textContent=d?'¡Ya desperté! ¿Entrenamos?':'¡Jaja, me haces cosquillas!'; fin=setTimeout(()=>{ fin=0; reposo(); },2200); };
-addEventListener('pointermove',e=>{ const r=$('mas').getBoundingClientRect(), l=v=>Math.max(-1,Math.min(1,v)); mas.mira(l((e.clientX-r.left-r.width/2)/400),l((e.clientY-r.top-r.height*.35)/400)); });
-mas.alDibujar=c=>{ chica.clearRect(0,0,336,369); chica.drawImage(c,60,130,920,1100,14,0,308,369); };
-mas.listo.then(()=>setTimeout(()=>{ if(mas.pose==='frente'&&!fin) $('m-saluda').click(); },700));
+$('cual').onclick=async e=>{ const k=e.target.dataset.k; if(!k||k===id||!mas) return; id=k; pinta(); $('c-'+k).focus(); clearTimeout(fin); fin=0; globo.textContent='Ahí voy…'; try{ await trae(k); }catch(_){ globo.textContent='No pude cargar. Revisa tu conexión.'; return; } if(id!==k) return; await mas.cambia(MASCOTAS[k]); $('m-saluda').click(); };
+$('toca').onclick=()=>{ if(!mas) return; clearTimeout(fin); fin=0; const d=mas.pose==='duerme'; mas.brinca(); marca(''); globo.textContent=d?'¡Ya desperté! ¿Entrenamos?':'¡Jaja, me haces cosquillas!'; fin=setTimeout(()=>{ fin=0; reposo(); },2200); };
+addEventListener('pointermove',e=>{ if(!mas) return; const r=$('mas').getBoundingClientRect(), l=v=>Math.max(-1,Math.min(1,v)); mas.mira(l((e.clientX-r.left-r.width/2)/400),l((e.clientY-r.top-r.height*.35)/400)); });
 }</script></body></html>

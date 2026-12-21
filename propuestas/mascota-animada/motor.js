@@ -20,7 +20,7 @@ function Mascota(cv, conf, alCambiar){
     const l=gl.getAttribLocation(prog,'a'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,4,gl.FLOAT,false,0,0);
     gl.viewport(0,0,W*2,H*2); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
   }
-  const carga=c=>c.tex?Promise.resolve():Promise.all(Object.entries(c.poses).map(async([n,src])=>{
+  const carga=async c=>c.tex?0:Promise.all(Object.entries(c.poses).map(async([n,src])=>{
     const im=new Image(); im.src=src; await im.decode(); const T=c.nueva=c.nueva||{}; T[n]={im};
     if(gl){ const t=T[n].t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
       for(const [k,v] of [['WRAP_S','CLAMP_TO_EDGE'],['WRAP_T','CLAMP_TO_EDGE'],['MIN_FILTER','LINEAR'],['MAG_FILTER','LINEAR']]) gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+k],gl[v]); }
@@ -36,7 +36,7 @@ function Mascota(cv, conf, alCambiar){
     const duda=pose==='piensa'?Math.tanh(Math.sin(q*2.1)*3):0; if(duda) ang=duda*d.lado;
     if(pose==='festeja') ang=Math.sin(q*9)*.06;
     if(dor) ang=-.02+Math.sin(q*1.5)*.035;
-    if(pose==='pesa') ang=0;
+    if(pose==='pesa') ang=0; if(pose==='sogas') ang=Math.sin(q*13)*.03; if(pose==='vuela') ang=Math.sin(q*3)*.05;
     const sube=pose==='pesa'&&cuadro==='pesa', temb=sube?Math.sin(t*46)*.9:0;
     if(habla>0) ang+=Math.sin(t*6)*.02;
     const aire=pose==='cuerda'||pose==='festeja', amp=aire?7:dor?2:3.6, vel=aire?9:2.1, res=Math.sin(t*(dor?1.5:2.4));
@@ -53,8 +53,9 @@ function Mascota(cv, conf, alCambiar){
       if(esBrazo){ const b=d.brazo, vx=b[2]-b[0], vy=b[3]-b[1], w=paso(0,.85,((x-b[0])*vx+(y-b[1])*vy)/(vx*vx+vy*vy)); if(w) gira(p,b[0],b[1],b[5]+Math.sin(q*10)*b[4],w); }
       if(d.ojos&&!esBrazo) for(const [ox,oy,or] of d.ojos){ const w=1-paso(or*.7,or*1.7,Math.hypot(x-ox,y-oy)), e=Math.min(1,q*4); if(w){ p[0]+=duda*4*w*e; p[1]-=6*w*e; } }
       if(d.mano){ const b=d.mano, w=1-paso(b[2],b[3],Math.hypot(x-b[0],y-b[1])), z=Math.max(0,Math.sin(q*6))*.16*Math.exp(-q*.9); p[0]+=(x-b[0])*z*w; p[1]+=(y-b[1]-20)*z*w; }
-      if(d.cola&&!esBrazo&&y>300&&y<440){ const w=paso(172,105,x)*paso(300,350,y); if(w) gira(p,178,365,Math.sin(t*2.6)*.11,w); }
-      const c=esBrazo?0:1-paso(ny-22,ny+4,y); if(c){ gira(p,nx,ny,ang,c); p[1]+=(-res*1.6+mira[1]*3)*c; p[0]+=mira[0]*4*c; }
+      if(d.cola&&!esBrazo) for(const [px,py,x0,x1,y0,y1,yf,a,v] of d.cola){ const w=paso(x0,x1,x)*paso(y0,y1,y)*(1-paso(yf-15,yf+10,y)); if(w) gira(p,px,py,Math.sin(t*v)*a,w); }
+      if(d.mov&&!esBrazo) for(const [mx,my,a,b,ax,ay,f,v] of d.mov){ const w=1-paso(a,b,Math.hypot(x-mx,y-my)); if(w){ p[0]+=Math.cos(q*v+f)*ax*w; p[1]+=Math.sin(q*v+f)*ay*w; } }
+      const c=esBrazo?0:(1-paso(ny-22,ny+4,y))*(d.libre?1-paso(d.libre[0],d.libre[1],x)*paso(d.libre[2],d.libre[3],y):1); if(c){ gira(p,nx,ny,ang,c); p[1]+=(-res*1.6+mira[1]*3)*c; p[0]+=mira[0]*4*c; }
       // respiración: el torso se ensancha apenas
       const tor=paso(ny,ny+30,y)*(1-paso(ny+110,ny+150,y)); p[0]+=(x-nx)*res*(dor?.022:.011)*tor;
       vb[k++]=p[0]/W; vb[k++]=p[1]/H; vb[k++]=x/W; vb[k++]=y/H;
@@ -67,6 +68,16 @@ function Mascota(cv, conf, alCambiar){
     const c=Math.cos(fase), L=c>0?212:262, y=PISO-178-alto;
     cx.beginPath(); for(let i=0;i<=30;i++){ const a=i/30*Math.PI, X=260-(140+Math.sin(a)*Math.abs(Math.sin(fase))*16)*Math.cos(a), Y=y+Math.sin(a)*(c*L+Math.sin(fase)*18); i?cx.lineTo(X,Y):cx.moveTo(X,Y); }
     cx.lineCap='round'; cx.lineWidth=6; cx.strokeStyle='#17294a'; cx.stroke(); cx.lineWidth=1.6; cx.strokeStyle='#4a628c'; cx.stroke();
+  }
+  // cuerda de batalla: va de la mano al piso y la onda viaja hacia la punta
+  function soga(l,q){
+    const y0=Math.sin(q*13+(l>0?Math.PI:0))*(l>0?8:13), A=l>0?[342,502+y0]:[126,374+y0], B=l>0?[500,594]:[22,594], C=l>0?[440,490]:[24,350], P=[];
+    for(let i=0;i<=40;i++){ const u=i/40, v=1-u, o=Math.sin(q*13-u*9+(l>0?Math.PI:0))*(l>0?15:19)*Math.sin(Math.PI*Math.min(1,u*1.05));
+      P.push([v*v*A[0]+2*u*v*C[0]+u*u*B[0]+(l<0?o*.55:0), Math.min(596,v*v*A[1]+2*u*v*C[1]+u*u*B[1]+o)]); }
+    const linea=(g,c,a=0,b=40)=>{ cx.beginPath(); for(let i=a;i<=b;i++) i>a?cx.lineTo(...P[i]):cx.moveTo(...P[i]); cx.lineWidth=g; cx.strokeStyle=c; cx.stroke(); };
+    cx.lineCap='round'; cx.lineJoin='round'; linea(24,'#15233f'); linea(20,'#2b4168');
+    cx.lineWidth=3; cx.strokeStyle='#15233f'; for(let i=1;i<40;i+=2){ const [x,y]=P[i], a=Math.atan2(P[i+1][1]-P[i-1][1],P[i+1][0]-P[i-1][0])+.95, c=Math.cos(a)*11, s=Math.sin(a)*11; cx.beginPath(); cx.moveTo(x-c,y-s); cx.lineTo(x+c,y+s); cx.stroke(); }
+    linea(24,'#1E7A3C',37,40);
   }
   function cuadro(ms){
     requestAnimationFrame(cuadro);
@@ -81,8 +92,10 @@ function Mascota(cv, conf, alCambiar){
     let arriba=true;
     if(pose==='pesa'&&!fijo){ const c=(q+.5)%1.5; arriba=c>=.5; const u=arriba?c-.5:c, falta=(arriba?1:0)+.5-u;
       sy=1+(arriba?.07:-.09)*Math.exp(-u*7)*Math.cos(u*17); if(!arriba&&falta<.14) sy-=.1*(1-falta/.14); if(arriba&&falta<.1) sy-=.04*(1-falta/.1); }
-    let alto=0, fase=0;
+    let alto=0, fase=0, lado=0;
     if(pose==='cuerda'){ fase=q*Math.PI*2/.66; alto=fijo?20:Math.max(0,Math.cos(fase)*.62+.38)*40; if(!fijo) sy*=1-.05*Math.max(0,-Math.cos(fase)); }
+    if(pose==='vuela'){ const e=paso(0,.7,q)*(1-paso(DEF.vuela.dur-.6,DEF.vuela.dur,q)); alto=fijo?50:e*(62+Math.sin(q*3.4)*20); lado=fijo?0:e*Math.sin(q*1.7)*34; }
+    if(pose==='sogas'&&!fijo) sy*=1-.022*(1+Math.cos(q*26));
     if(pose==='festeja'){ const u=(q%.62)/.62; alto=fijo?30:4*u*(1-u)*86; if(!fijo) sy*=1+.05*Math.cos(u*Math.PI*2)*-1; }
     if(pose==='frente'&&!fijo&&brinco>0){ brinco-=dt; const u=1-Math.max(0,brinco)/.42; alto=4*u*(1-u)*42; }
     for(const i of [0,1]) mira[i]+=(miraT[i]-mira[i])*Math.min(1,dt*7);
@@ -92,12 +105,14 @@ function Mascota(cv, conf, alCambiar){
     cx.setTransform(2,0,0,2,0,0); cx.clearRect(0,0,AN,AL);
     const s=1-alto/170, anc=pose==='duerme'?Math.max(165,conf.sombra):conf.sombra;
     const deg=cx.createRadialGradient(0,0,0,0,0,1); deg.addColorStop(0,'rgba(8,30,20,.42)'); deg.addColorStop(.6,'rgba(8,30,20,.24)'); deg.addColorStop(1,'rgba(8,30,20,0)');
-    cx.save(); cx.translate(260,PISO-3); cx.scale(anc*s*1.15,17*s); cx.fillStyle=deg; cx.fillRect(-1,-1,2,2); cx.restore();
+    cx.save(); cx.translate(260+lado,PISO-3); cx.scale(anc*s*1.15,17*s); cx.fillStyle=deg; cx.fillRect(-1,-1,2,2); cx.restore();
     if(pose==='cuerda') cuerda(fase,alto,false);
-    cx.save(); cx.translate(260,PISO-alto); if(pose==='piensa'&&!fijo) cx.rotate(Math.tanh(Math.sin(q*2.1)*3)*.03); cx.scale(1+(1-sy)*.7,sy);
+    if(pose==='sogas') soga(-1,fijo?.3:q);
+    cx.save(); cx.translate(260+lado,PISO-alto); if(lado) cx.rotate(Math.cos(q*1.7)*.06); if(pose==='piensa'&&!fijo) cx.rotate(Math.tanh(Math.sin(q*2.1)*3)*.03); cx.scale(1+(1-sy)*.7,sy);
     if(gl){ malla(fijo?0:t,fijo?0:q,im); if(DEF[pose].brazo) malla(fijo?0:t,fijo?0:q,'brazo'); cx.drawImage(gc,-230,-500,W,H); } else { cx.drawImage(tex[im].im,-230,-500); if(DEF[pose].brazo) cx.drawImage(tex.brazo.im,-230,-500); }
     cx.restore();
     if(pose==='cuerda') cuerda(fase,alto,true);
+    if(pose==='sogas') soga(1,fijo?.3:q);
     if(pose==='piensa') nube(fijo?1:q);
     if(pose==='duerme'){ cx.fillStyle='#fff'; cx.strokeStyle='#0A3576'; cx.lineWidth=6; cx.lineJoin='round'; cx.textAlign='center'; for(let i=0;i<3;i++){ const u=fijo?.3+i*.25:((q*.38+i/3)%1); cx.globalAlpha=Math.sin(u*Math.PI); cx.font=`italic 800 ${22+u*26}px "Barlow Condensed",sans-serif`; const zx=conf.z[0]+u*70+Math.sin(u*7)*8, zy=conf.z[1]-u*130; cx.strokeText('Z',zx,zy); cx.fillText('Z',zx,zy); } cx.globalAlpha=1; }
     papel=papel.filter(p=>p.y<AL+20); for(const p of papel){ p.vy+=620*dt; p.vx*=.985; p.x+=p.vx*dt; p.y+=p.vy*dt; p.a+=p.va*dt; cx.save(); cx.translate(p.x,p.y); cx.rotate(p.a); cx.scale(1,Math.cos(p.a*1.7)); cx.fillStyle=p.c; cx.fillRect(-6,-4,12,8); cx.restore(); }
