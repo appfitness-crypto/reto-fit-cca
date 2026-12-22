@@ -2099,3 +2099,26 @@ img.masc-fija{visibility:hidden!important;}
 /* Animada levanta pesas y vuela: su globo va arriba, para no taparla */
 .ms-stage:has(.masc-viva) .ms-bubble{left:auto;right:12px;top:58px;max-width:calc(100% - 16px);transform:translateY(6px);border-radius:18px 18px 4px 18px;}
 .ms-stage:has(.masc-viva) .ms-bubble.on{transform:none;}
+
+/* ═══ Patrocinadores limpios: sin "Aliados del reto" ni "Presentado por", sin tarjetas ═══
+   Franja clara de lado a lado (como la cabecera de un cartel) y los logos encima, sin su recuadro:
+   js/82 vuelve transparente el fondo liso del logo. Un logo blanco se pinta oscuro para que se lea.
+   Los logos que son foto o degradado conservan su imagen, con esquinas suaves. */
+.pat-cm{gap:0;padding:9px 0;background:#E7EDEA;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 10px 24px -14px rgba(0,0,0,.55);color:#17231F;}
+.pat-cm-v{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);}
+.pat-cm-f{gap:26px;padding:0 22px;align-items:center;}
+.pat-cm-i,.pat-cm-i.pl-ok,.pat-cm-i.pl-ok.pl-cla,.pat-cm-i.pl-ok.pl-osc{min-width:0;max-width:none;height:44px;padding:0;border-radius:0;background:none;box-shadow:none;}
+.pat-cm-i img.pl{height:calc(44px * var(--pl-q,.62));max-height:36px;max-width:132px;}
+.pat-cm-i:not(.pl-key) img.pl.pl-ok,.pat-cm-i.pl-foto img{border-radius:8px;}
+.pat-cm-i.pl-kclaro img{filter:brightness(0);opacity:.86;}
+.pat-cm-i i{font:italic 800 19px/1 var(--fd);color:#17231F;white-space:nowrap;text-transform:uppercase;}
+.pat-cm-i:active{transform:scale(.96);}
+.pat-cm-i:focus-visible{outline:2px solid #17231F;outline-offset:4px;border-radius:6px;}
+@media (min-width:700px){ .pat-cm{padding:12px 0;} .pat-cm-i,.pat-cm-i.pl-ok{height:54px;} .pat-cm-i img.pl{height:calc(54px * var(--pl-q,.62));max-height:44px;max-width:160px;} .pat-cm-f{gap:36px;} }
+
+/* Presentado por (portada): solo el logo, directo sobre la franja clara de arriba, sin placa */
+.pat-firma{min-height:56px;max-width:210px;padding:4px 2px;gap:0;border-radius:12px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;}
+.pat-firma img.pl,.pat-firma img.pl.pl-ok{width:auto;height:calc(64px * var(--pl-q,.62));max-height:50px;max-width:200px;padding:0;border-radius:0;background:none;box-shadow:none;}
+.pat-firma img.pl:not(.pl-key).pl-ok{border-radius:8px;}
+.pat-firma img.pl-kclaro{filter:brightness(0);opacity:.86;}
+.pat-firma i{width:auto;height:auto;background:none;font:italic 800 17px/1 var(--fd);text-transform:uppercase;color:#17231F;white-space:nowrap;}

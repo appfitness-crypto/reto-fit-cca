@@ -75,8 +75,7 @@ let patFirmaI=0, patFirmaIv=null;
 function patFirmaHTML(L,i){
   const p=L[i%L.length], f=p.logo||p.img;
   return `<button type="button" class="pat-firma" onclick="patVer('portada',${i%L.length})" aria-label="Presentado por ${esc(p.nombre)}. Toca para ver la promoción.">
-    ${f?`<img src="${esc(f)}" alt="" decoding="async">`:`<i aria-hidden="true">${esc(String(p.nombre).trim().charAt(0).toUpperCase())}</i>`}
-    <span class="pat-firma-t"><small>Presentado por</small><b>${esc(p.nombre)}</b></span></button>`;
+    ${f?`<img src="${esc(f)}" alt="" decoding="async">`:`<i aria-hidden="true">${esc(p.nombre)}</i>`}</button>`;
 }
 function patFirmaPintar(L){
   L=L||patEn('portada');
