@@ -228,6 +228,26 @@ function patMapSem(w){
   if(cur>=0){ const c=patCopia(act[cur].id); c.semanas=Object.assign({},c.semanas); delete c.semanas[w]; if(!sig){ patGuardar(act[cur].id,c,'Semana '+w+' sin patrocinador'); return; } patGuardarSilencio(act[cur].id,c); }
   const n=sig||act[0]; if(!n) return; const c=patCopia(n.id); c.semanas=Object.assign({},c.semanas,{[w]:true}); patGuardar(n.id,c,'Semana '+w+': '+c.nombre);
 }
+// ── Cómo se ven los logos (lo elige el director): franja clara, el puro logo sobre la foto, o con tarjetas (como antes) ──
+const PAT_ESTILOS=[
+  {k:'franja', nm:'Franja clara', d:'Los logos sin su fondo, sobre una franja clara de lado a lado.'},
+  {k:'sola', nm:'Sin franja', d:'El puro logo en blanco, directo sobre la foto.'},
+  {k:'clasico', nm:'Con tarjetas', d:'Como antes: cada logo en su tarjeta, con "Aliados del reto" y "Presentado por".'}
+];
+function patEstilo(){ const v=DB.config&&DB.config.patEstilo; return PAT_ESTILOS.some(e=>e.k===v)?v:'franja'; }
+function patEstiloHTML(){
+  const cur=patEstilo();
+  return `<div class="tr-card pm-card"><h3 class="tr-h3">Cómo se ven los logos</h3>
+    <p class="tr-mu">Elige el estilo de la franja de Inicio y de la portada. Se aplica a todos los socios al momento.</p>
+    <div class="pm-est" role="radiogroup" aria-label="Estilo de los logos">${PAT_ESTILOS.map(e=>`<button type="button" role="radio" aria-checked="${e.k===cur}" class="pm-est-o${e.k===cur?' on':''}" onclick="patEstiloSet('${e.k}')"><span class="pm-est-v ${e.k}" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(e.nm)}</b><small>${esc(e.d)}</small></button>`).join('')}</div></div>`;
+}
+function patEstiloSet(v){
+  if(!PAT_ESTILOS.some(e=>e.k===v)) return;
+  DB.config=DB.config||{}; DB.config.patEstilo=v; guardarLocal();
+  fbEncolar('/config/patEstilo','set',v);
+  if(typeof abrirPatrocinadores==='function') abrirPatrocinadores();
+  showToast('✓ Estilo de logos: '+PAT_ESTILOS.find(e=>e.k===v).nm);
+}
 function patMapaHTML(){
   const act=patTodos().filter(p=>p.activo!==false).sort((a,b)=>String(a.creado||'').localeCompare(String(b.creado||'')));
   let z='', h='';
@@ -244,7 +264,7 @@ function patMapaHTML(){
         <p class="tr-mu pm-nota">Toca una semana para pasar al siguiente patrocinador; después del último queda vacía.</p>`; }
     h+=`<div class="pm-l${con?'':' vacio'}"><div class="pm-t"><b>${esc(L.nm)}</b><span class="pm-tipo">${L.tipo==='ex'?'Exclusivo':L.tipo==='co'?'Compartido':'Por semana'}</span><p>${esc(L.d)}</p></div>${ctl}</div>`;
   });
-  return `<div class="tr-card pm-card"><h3 class="tr-h3">Dónde sale cada uno</h3>
+  return patEstiloHTML()+`<div class="tr-card pm-card"><h3 class="tr-h3">Dónde sale cada uno</h3>
     <p class="tr-mu">Los <b>exclusivos</b> son de un solo patrocinador; los <b>compartidos</b> muestran a todos los que actives. Un lugar sin patrocinador no se muestra. Los cambios se ven al momento en la app.</p>${h}</div>`;
 }
 function patResultadosHTML(){
@@ -322,7 +342,8 @@ function patCarMini(){
   const fila=L.map((p,i)=>item(p,i)).join('')+(mueve?L.map((p,i)=>item(p,i,true)).join(''):'');
   // Va fuera de la foto (que recorta sus orillas) para cruzar la pantalla de lado a lado
   const cont=sc.parentElement; if(getComputedStyle(cont).position==='static') cont.style.position='relative';
-  cont.insertAdjacentHTML('beforeend',`<div class="pat-cm${mueve?' mueve':''}" aria-label="Aliados del reto"><div class="pat-cm-v"><div class="pat-cm-f" style="--n:${L.length}">${fila}</div></div></div>`);
+  const est=patEstilo();
+  cont.insertAdjacentHTML('beforeend',`<div class="pat-cm est-${est}${mueve?' mueve':''}" aria-label="Aliados del reto">${est==='clasico'?'<span class="pat-cm-k">Aliados del reto</span>':''}<div class="pat-cm-v"><div class="pat-cm-f" style="--n:${L.length}">${fila}</div></div></div>`);
   const cm=cont.lastElementChild, bar=sc.querySelector('.ih-reto');
   const ubicar=()=>{ if(!cm.isConnected) return; const c=cont.getBoundingClientRect(), r=sc.getBoundingClientRect();
     const top=(r.top-c.top)+(bar?bar.offsetTop+bar.offsetHeight+10:14);

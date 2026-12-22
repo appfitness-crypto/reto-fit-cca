@@ -74,8 +74,10 @@ const PAT_PORTADA_MODO='firma';   // 'firma' (arriba) o 'abajo' (carrusel al des
 let patFirmaI=0, patFirmaIv=null;
 function patFirmaHTML(L,i){
   const p=L[i%L.length], f=p.logo||p.img;
-  return `<button type="button" class="pat-firma" onclick="patVer('portada',${i%L.length})" aria-label="Presentado por ${esc(p.nombre)}. Toca para ver la promoción.">
-    ${f?`<img src="${esc(f)}" alt="" decoding="async">`:`<i aria-hidden="true">${esc(p.nombre)}</i>`}</button>`;
+  const cla=typeof patEstilo==='function' && patEstilo()==='clasico';
+  return `<button type="button" class="pat-firma${cla?' est-clasico':''}" onclick="patVer('portada',${i%L.length})" aria-label="Presentado por ${esc(p.nombre)}. Toca para ver la promoción.">
+    ${f?`<img src="${esc(f)}" alt="" decoding="async">`:`<i aria-hidden="true">${esc(cla?String(p.nombre).trim().charAt(0).toUpperCase():p.nombre)}</i>`}${cla?`
+    <span class="pat-firma-t"><small>Presentado por</small><b>${esc(p.nombre)}</b></span>`:''}</button>`;
 }
 function patFirmaPintar(L){
   L=L||patEn('portada');

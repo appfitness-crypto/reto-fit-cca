@@ -109,7 +109,7 @@ function plAplicar(img){
   const t=img.closest('.pl-t')||img;
   plAnalizar(src).then(a=>{
     if(!a||!img.isConnected) return;
-    const sinFondo=img.closest('.pat-cm-i,.pat-firma');
+    const sinFondo=img.closest('.pat-cm-i,.pat-firma') && !img.closest('.est-clasico');
     if(sinFondo && a.key){ if(a.key.src) img.src=a.key.src; t.classList.add('pl-key', a.key.claro?'pl-kclaro':'pl-kosc'); }
     else if(a.src) img.src=a.src;
     const r=Math.max(0.4,Math.min(6,a.r));
