@@ -231,15 +231,29 @@ function patMapSem(w){
 // ── Cómo se ven los logos (lo elige el director): franja clara, el puro logo sobre la foto, o con tarjetas (como antes) ──
 const PAT_ESTILOS=[
   {k:'franja', nm:'Franja clara', d:'Los logos sin su fondo, sobre una franja clara de lado a lado.'},
-  {k:'sola', nm:'Sin franja', d:'El puro logo en blanco, directo sobre la foto.'},
+  {k:'sola', nm:'Sin franja', d:'El puro logo, directo sobre la foto.'},
   {k:'clasico', nm:'Con tarjetas', d:'Como antes: cada logo en su tarjeta, con "Aliados del reto" y "Presentado por".'}
 ];
+// Color de los logos donde el fondo es oscuro (portada con tema Oscuro y estilo Sin franja). Sobre fondo claro siempre van en su color.
+const PAT_COLORES=[{k:'blanco',nm:'En blanco'},{k:'original',nm:'Color original'}];
+function patColor(){ const v=DB.config&&DB.config.patColor; return v==='original'?'original':'blanco'; }
+function patColorSet(v){
+  if(!PAT_COLORES.some(e=>e.k===v)) return;
+  DB.config=DB.config||{}; DB.config.patColor=v; guardarLocal();
+  fbEncolar('/config/patColor','set',v);
+  if(typeof abrirPatrocinadores==='function') abrirPatrocinadores();
+  if(typeof patFirmaPintar==='function') try{ patFirmaPintar(); }catch(e){}
+  showToast('✓ Logos sobre fondo oscuro: '+PAT_COLORES.find(e=>e.k===v).nm.toLowerCase());
+}
 function patEstilo(){ const v=DB.config&&DB.config.patEstilo; return PAT_ESTILOS.some(e=>e.k===v)?v:'franja'; }
 function patEstiloHTML(){
   const cur=patEstilo();
   return `<div class="tr-card pm-card"><h3 class="tr-h3">Cómo se ven los logos</h3>
     <p class="tr-mu">Elige el estilo de la franja de Inicio y de la portada. Se aplica a todos los socios al momento.</p>
-    <div class="pm-est" role="radiogroup" aria-label="Estilo de los logos">${PAT_ESTILOS.map(e=>`<button type="button" role="radio" aria-checked="${e.k===cur}" class="pm-est-o${e.k===cur?' on':''}" onclick="patEstiloSet('${e.k}')"><span class="pm-est-v ${e.k}" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(e.nm)}</b><small>${esc(e.d)}</small></button>`).join('')}</div></div>`;
+    <div class="pm-est" role="radiogroup" aria-label="Estilo de los logos">${PAT_ESTILOS.map(e=>`<button type="button" role="radio" aria-checked="${e.k===cur}" class="pm-est-o${e.k===cur?' on':''}" onclick="patEstiloSet('${e.k}')"><span class="pm-est-v ${e.k}" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(e.nm)}</b><small>${esc(e.d)}</small></button>`).join('')}</div>
+    ${cur==='clasico'?'':`<div class="pm-col"><b>Logos sobre fondo oscuro</b>
+      <p class="tr-mu">En la portada con tema Oscuro${cur==='sola'?' y en la franja de Inicio':''}. Un logo oscuro casi no se ve sobre la foto: en blanco siempre se lee. Sobre fondo claro van en su color.</p>
+      <div class="tr-tabs pm-col-o" role="radiogroup" aria-label="Color de los logos sobre fondo oscuro">${PAT_COLORES.map(c=>{ const on=c.k===patColor(); return `<button type="button" role="radio" aria-checked="${on}" class="tr-tab${on?' on':''}" onclick="patColorSet('${c.k}')">${esc(c.nm)}</button>`; }).join('')}</div></div>`}</div>`;
 }
 function patEstiloSet(v){
   if(!PAT_ESTILOS.some(e=>e.k===v)) return;
@@ -343,7 +357,7 @@ function patCarMini(){
   // Va fuera de la foto (que recorta sus orillas) para cruzar la pantalla de lado a lado
   const cont=sc.parentElement; if(getComputedStyle(cont).position==='static') cont.style.position='relative';
   const est=patEstilo();
-  cont.insertAdjacentHTML('beforeend',`<div class="pat-cm est-${est}${mueve?' mueve':''}" aria-label="Aliados del reto">${est==='clasico'?'<span class="pat-cm-k">Aliados del reto</span>':''}<div class="pat-cm-v"><div class="pat-cm-f" style="--n:${L.length}">${fila}</div></div></div>`);
+  cont.insertAdjacentHTML('beforeend',`<div class="pat-cm est-${est} col-${patColor()}${mueve?' mueve':''}" aria-label="Aliados del reto">${est==='clasico'?'<span class="pat-cm-k">Aliados del reto</span>':''}<div class="pat-cm-v"><div class="pat-cm-f" style="--n:${L.length}">${fila}</div></div></div>`);
   const cm=cont.lastElementChild, bar=sc.querySelector('.ih-reto');
   const ubicar=()=>{ if(!cm.isConnected) return; const c=cont.getBoundingClientRect(), r=sc.getBoundingClientRect();
     const top=(r.top-c.top)+(bar?bar.offsetTop+bar.offsetHeight+10:14);
