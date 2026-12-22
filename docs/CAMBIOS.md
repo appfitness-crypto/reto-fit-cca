@@ -5,13 +5,26 @@
 - En teléfonos bajitos el registro muestra solo la foto: el formulario ocupa el lugar del número.
 - **Sesiones:** Pecho (máquina de pecho), Pierna (cuádriceps) y Espalda (remo con mancuerna), en el gimnasio del club. Las personas se generaron con IA.
 - Las fotos anteriores están en `docs/fotos-anteriores/` (`portada-remo*`, `sesion-*`).
-- Service worker: `retofit-cca-v141`.
+- Service worker: `retofit-cca-v144`.
 
 ---
 
 # Cambios — Foto real del club en Fuerza general y Accesorios
 - **Portadas de sesión:** `img/sesiones/general.webp` y `accesorios.webp` son ahora el salón de pesas del club, en lugar de los tenis sobre fondo verde (guardados en `docs/fotos-anteriores/sesiones-tenis.webp`).
 - `general` también es la foto de cualquier sesión sin portada propia (por ejemplo, Fortalecimiento seguro). Movilidad, cardio y las de cada músculo no cambian.
+- Service worker: `retofit-cca-v144`.
+
+---
+
+# Cambios — El Xolo corre a galope
+- **Mascota animada (js/83-mascota-animada.js):** el Xolo estira y recoge las cuatro patas en cada zancada. Cada pata gira completa desde la manga o la cadera, sin doblarse; también mueve orejas y cola y levanta polvo.
+- Service worker: `retofit-cca-v141`.
+
+---
+
+# Cambios — Las 12 Crías ya están animadas
+- **Mascota animada (js/83-mascota-animada.js):** se suman Ajolote (cuerda), Xolo (corre), Panda (pesa rusa), Jaguar (saltos de tijera), Búho (medita), Águila (mancuernas), Venado (pelota) y León (box) en Cría. Con esto, todas las mascotas empiezan animadas.
+- Cada una descarga solo sus poses (`js/mascotas/<id>.js`, ~300 KB; la Cría del Ajolote es `ajolote1.js`). De Joven en adelante siguen con su imagen fija, salvo el Ajolote Joven.
 - Service worker: `retofit-cca-v140`.
 
 ---

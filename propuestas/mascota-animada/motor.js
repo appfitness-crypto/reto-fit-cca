@@ -1,5 +1,7 @@
 /* Motor de animación de mascotas (boceto). Deforma cada pose con una malla WebGL (cabeza, branquias, cola, brazo)
    y cambia de pose con un rebote. Uso: const m = Mascota(canvas, MASCOTAS.gorila); m.haz('saluda'); m.di(segundos); m.cambia(MASCOTAS.ajolote) */
+// Golpe de box: 0 = guardia, 1 = brazo estirado. Dos rápidos y una pausa.
+const golpe=q=>{ const c=q%1.3; let g=0; for(const i of [.12,.5]) if(c>i){ const u=c-i; g=Math.max(g,u<.07?u/.07:Math.exp(-(u-.07)*13)); } return g; };
 function Mascota(cv, conf, alCambiar){
   const W=460, H=540, AN=520, AL=640, PISO=600, N=36, quieto=matchMedia('(prefers-reduced-motion:reduce)');
   const cx=cv.getContext('2d'), gc=document.createElement('canvas'); gc.width=W*2; gc.height=H*2;
@@ -37,9 +39,10 @@ function Mascota(cv, conf, alCambiar){
     if(pose==='festeja') ang=Math.sin(q*9)*.06;
     if(dor) ang=-.02+Math.sin(q*1.5)*.035;
     if(pose==='pesa') ang=0; if(pose==='sogas') ang=Math.sin(q*13)*.03; if(pose==='vuela') ang=Math.sin(q*3)*.05;
+    if(pose==='medita') ang=Math.sin(q*1.4)*.03; if(pose==='salta') ang=Math.sin(q*7)*.03; if(pose==='corre') ang=-Math.sin(q*12)*.06; if(pose==='box') ang=0;
     const sube=pose==='pesa'&&cuadro==='pesa', temb=sube?Math.sin(t*46)*.9:0;
     if(habla>0) ang+=Math.sin(t*6)*.02;
-    const aire=pose==='cuerda'||pose==='festeja', amp=aire?7:dor?2:3.6, vel=aire?9:2.1, res=Math.sin(t*(dor?1.5:2.4));
+    const aire=['cuerda','festeja','salta','corre'].includes(pose), amp=aire?7:dor?2:3.6, vel=aire?9:2.1, res=Math.sin(t*(dor?1.5:2.4));
     let k=0;
     for(let j=0;j<=N;j++) for(let i=0;i<=N;i++){
       const x=i/N*W, y=j/N*H, p=[x,y];
@@ -48,7 +51,7 @@ function Mascota(cv, conf, alCambiar){
       if(g){ const o=Math.sin(t*vel+Math.atan2(dy,Math.abs(dx))*2.2)*amp*g; p[0]+=-dy/90*o*Math.sign(dx); p[1]+=Math.abs(dx)/90*o; } }
       if(d.orejas) for(const [ox,oy,or] of d.orejas){ const w=1-paso(or,or*1.9,Math.hypot(x-ox,y-oy)); if(w){ const h=Math.sign(ox-nx), mv=Math.max(0,Math.sin(t*1.9)-.55)*Math.sin(t*15)*4; p[0]+=h*mv*w; p[1]-=Math.abs(mv)*.6*w; } }
       if(d.pelo&&!esBrazo&&y<d.pelo){ const w=paso(d.pelo,d.pelo-50,y); p[0]+=Math.sin(t*(aire?9:2.3)+y*.05)*(aire?5:2.2)*w; }
-      if(sube){ p[1]-=paso(290,150,y)*(5+Math.sin(q*3)*4); p[0]+=temb*paso(330,120,y); }
+      if(sube){ p[1]-=paso(290,150,y)*(5+Math.sin(q*3)*4)*(d.sube??1); p[0]+=temb*paso(330,120,y); }
       // brazo que saluda: capa aparte; en la unión no se mueve y hacia la mano gira completo
       if(esBrazo){ const b=d.brazo, vx=b[2]-b[0], vy=b[3]-b[1], w=d.manga?1:paso(0,.85,((x-b[0])*vx+(y-b[1])*vy)/(vx*vx+vy*vy)); if(w) gira(p,b[0],b[1],b[5]+Math.sin(q*10)*b[4],w); }
       if(d.ojos&&!esBrazo) for(const [ox,oy,or] of d.ojos){ const w=1-paso(or*.7,or*1.7,Math.hypot(x-ox,y-oy)), e=Math.min(1,q*4); if(w){ p[0]+=duda*4*w*e; p[1]-=6*w*e; } }
@@ -62,10 +65,16 @@ function Mascota(cv, conf, alCambiar){
     gl.bufferData(gl.ARRAY_BUFFER,vb,gl.DYNAMIC_DRAW); gl.bindTexture(gl.TEXTURE_2D,tex[cuadro].t);
     if(limpiar){ gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); } gl.drawElements(gl.TRIANGLES,N*N*6,gl.UNSIGNED_SHORT,0);
   }
+  // piezas con movimiento propio: [capa, pivoteX, pivoteY, q=>[dx,dy,giro]]
+  function sueltas(l,q,fijo){ for(const [n,x,y,f] of l||[]){ const [dx,dy,a]=fijo?[0,0,0]:f(q); cx.save(); cx.translate(x-230+dx,y-500+dy); cx.rotate(a); cx.drawImage(tex[n].im,-x,-y); cx.restore(); } }
+  // líneas de velocidad de la carrera
+  function viento(q){ cx.lineCap='round'; cx.strokeStyle='#fff'; for(let i=0;i<4;i++){ const u=(q*1.9+i*.27)%1, y=[372,440,500,556][i], x=150-u*190; cx.globalAlpha=Math.sin(u*Math.PI)*.85; cx.lineWidth=6; cx.beginPath(); cx.moveTo(x,y); cx.lineTo(x+46,y); cx.stroke(); }
+    // polvo: sale de las patas en cada zancada
+    cx.fillStyle='#fff'; for(let i=0;i<4;i++){ const u=(q*1.91+.1)%1, n=i/4; cx.globalAlpha=(1-u)*.4*Math.min(1,u*8); cx.beginPath(); cx.arc(205-n*58-u*100,593-u*(8+(i%2)*22),4+u*(8+n*10),0,7); cx.fill(); } cx.globalAlpha=1; }
   function cuerda(fase,alto,frente){
     if((Math.sin(fase)>0)!==frente) return;
-    const c=Math.cos(fase), L=c>0?212:262, y=PISO-178-alto;
-    cx.beginPath(); for(let i=0;i<=30;i++){ const a=i/30*Math.PI, X=260-(140+Math.sin(a)*Math.abs(Math.sin(fase))*16)*Math.cos(a), Y=y+Math.sin(a)*(c*L+Math.sin(fase)*18); i?cx.lineTo(X,Y):cx.moveTo(X,Y); }
+    const c=Math.cos(fase), L=c>0?212:262, [hm,an]=conf.cuerda||[178,140], y=PISO-hm-alto;
+    cx.beginPath(); for(let i=0;i<=30;i++){ const a=i/30*Math.PI, X=260-(an+Math.sin(a)*Math.abs(Math.sin(fase))*16)*Math.cos(a), Y=y+Math.sin(a)*(c*L+Math.sin(fase)*18); i?cx.lineTo(X,Y):cx.moveTo(X,Y); }
     cx.lineCap='round'; cx.lineWidth=6; cx.strokeStyle='#17294a'; cx.stroke(); cx.lineWidth=1.6; cx.strokeStyle='#4a628c'; cx.stroke();
   }
   // cuerda de batalla: va de la mano al piso y la onda viaja hacia la punta
@@ -91,9 +100,14 @@ function Mascota(cv, conf, alCambiar){
     let arriba=true;
     if(pose==='pesa'&&!fijo){ const c=(q+.5)%1.5; arriba=c>=.5; const u=arriba?c-.5:c, falta=(arriba?1:0)+.5-u;
       sy=1+(arriba?.07:-.09)*Math.exp(-u*7)*Math.cos(u*17); if(!arriba&&falta<.14) sy-=.1*(1-falta/.14); if(arriba&&falta<.1) sy-=.04*(1-falta/.1); }
-    let alto=0, fase=0, lado=0;
+    let alto=0, fase=0, lado=0, giro=0;
     if(pose==='cuerda'){ fase=q*Math.PI*2/.66; alto=fijo?20:Math.max(0,Math.cos(fase)*.62+.38)*40; if(!fijo) sy*=1-.05*Math.max(0,-Math.cos(fase)); }
     if(pose==='vuela'){ const e=paso(0,.7,q)*(1-paso(DEF.vuela.dur-.6,DEF.vuela.dur,q)); alto=fijo?50:e*(62+Math.sin(q*3.4)*20); lado=fijo?0:e*Math.sin(q*1.7)*34; }
+    // saltos de tijera: brinca al abrir y al cerrar; con las piernas juntas los pies quedan más abajo
+    if(pose==='salta'){ const e=(1-Math.cos(q*8))/2; alto=fijo?16:Math.abs(Math.sin(q*8))*26+(1-e)*DEF.salta.baja; }
+    if(pose==='medita'){ const e=paso(.2,1.6,q)*(1-paso(DEF.medita.dur-1,DEF.medita.dur,q)); alto=fijo?30:e*(46+Math.sin(q*1.6)*12); }
+    if(pose==='corre'){ const e=(1-Math.cos(q*12))/2; alto=fijo?14:20+(1-e)*34; giro=fijo?0:Math.sin(q*12)*.085; if(!fijo) sy*=.95+e*.09; }
+    if(pose==='box'&&!fijo){ const g=golpe(q); lado=g*14-4; giro=g*.035; sy*=1-.02*(1+Math.cos(q*9)); }
     if(pose==='sogas'&&!fijo) sy*=1-.022*(1+Math.cos(q*26));
     if(pose==='festeja'){ const u=(q%.62)/.62; alto=fijo?30:4*u*(1-u)*86; if(!fijo) sy*=1+.05*Math.cos(u*Math.PI*2)*-1; }
     if(pose==='frente'&&!fijo&&brinco>0){ brinco-=dt; const u=1-Math.max(0,brinco)/.42; alto=4*u*(1-u)*42; }
@@ -107,13 +121,16 @@ function Mascota(cv, conf, alCambiar){
     cx.save(); cx.translate(260+lado,PISO-3); cx.scale(anc*s*1.15,17*s); cx.fillStyle=deg; cx.fillRect(-1,-1,2,2); cx.restore();
     if(pose==='cuerda') cuerda(fase,alto,false);
     if(pose==='sogas') soga(-1,fijo?.3:q);
-    cx.save(); cx.translate(260+lado,PISO-alto); if(lado) cx.rotate(Math.cos(q*1.7)*.06); if(pose==='piensa'&&!fijo) cx.rotate(Math.tanh(Math.sin(q*2.1)*3)*.03); cx.scale(1+(1-sy)*.7,sy);
+    if(pose==='corre'&&!fijo) viento(q);
+    cx.save(); cx.translate(260+lado,PISO-alto); if(giro) cx.rotate(giro); else if(lado) cx.rotate(Math.cos(q*1.7)*.06); if(pose==='piensa'&&!fijo) cx.rotate(Math.tanh(Math.sin(q*2.1)*3)*.03); cx.scale(1+(1-sy)*.7,sy);
     // alas: piezas aparte detrás del cuerpo; al batir se acortan un poco, como si giraran hacia el fondo
     if(tex.ala) for(const [x,y,g,l,k,a,v] of DEF[pose].alas||[]){ const f=fijo?0:Math.sin(t*v); cx.save(); cx.translate(x-230,y-500); cx.scale(l,1); cx.rotate(g+f*a); cx.scale(k*(1-Math.abs(f)*a*.35),k); cx.drawImage(tex.ala.im,-166,-322); cx.restore(); }
+    sueltas(DEF[pose].detras,q,fijo);
     if(gl){ const T=fijo?0:t, Q=fijo?0:q, B=DEF[pose].brazo, M=DEF[pose].manga;
       if(B&&M) malla(T,Q,'brazo',true); malla(T,Q,im,!(B&&M)); if(B&&!M) malla(T,Q,'brazo'); cx.drawImage(gc,-230,-500,W,H); } else { const B=DEF[pose].brazo, M=DEF[pose].manga; if(B&&M) cx.drawImage(tex.brazo.im,-230,-500); cx.drawImage(tex[im].im,-230,-500); if(B&&!M) cx.drawImage(tex.brazo.im,-230,-500); }
     // piezas sueltas (pies, brazos): giran y se desplazan enteras, sin estirarse
     for(const [n,x,y,ax,ay,a,e,f,v] of DEF[pose].piezas||[]){ const c=fijo?0:Math.cos(q*v+f), k=fijo?0:Math.sin(q*v+f); cx.save(); cx.translate(x-230+ax*c,y-500+ay*k); cx.rotate(a*k); cx.scale(1+e*c,1+e*c); cx.drawImage(tex[n].im,-x,-y); cx.restore(); }
+    sueltas(DEF[pose].delante,q,fijo);
     cx.restore();
     if(pose==='cuerda') cuerda(fase,alto,true);
     if(pose==='sogas') soga(1,fijo?.3:q);
