@@ -1,3 +1,10 @@
+# Cambios — Lobo, gorila, rinoceronte y ajolote animados
+- **Mascota animada (js/83-mascota-animada.js):** además del Colibrí, ya se mueven el Lobo (cuerdas), el Gorila (mancuerna) y el Rinoceronte (balón) en Cría, y el Ajolote (salta la cuerda) en Joven, desde 300 puntos.
+- Cada una descarga solo sus poses (`js/mascotas/<id>.js`, ~300 KB). Las demás mascotas y etapas siguen con su imagen fija.
+- Service worker: `retofit-cca-v136`.
+
+---
+
 # Cambios — Colibrí Cría animado (a prueba)
 - **Mascota animada (js/83-mascota-animada.js):** quien tenga al Colibrí en Cría lo ve moverse en Inicio, "Mi compañero", la credencial del Perfil y el fin de sesión. Respira, parpadea, saluda, vuela, festeja y se duerme si lleva 5 días o más sin entrenar. En "Mi compañero" cada toque hace algo distinto.
 - Las demás mascotas y etapas siguen con su imagen fija. También se queda fija si falla la carga o si el celular pide menos movimiento.

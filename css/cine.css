@@ -2095,3 +2095,7 @@ html[data-theme] .pat-row .pat-acc .tb-btn{grid-column:auto;justify-self:stretch
 .masc-viva{position:absolute;pointer-events:none;max-width:none;}
 img.masc-fija{visibility:hidden!important;}
 .ms-stage:has(.masc-viva) .ms-sh,.fn-stage:has(.masc-viva) .fn-sh{display:none;}
+.ms-bubble{width:max-content;max-width:min(200px,calc(50vw - 36px));}   /* frases largas: que no se salgan de la pantalla */
+/* Animada levanta pesas y vuela: su globo va arriba, para no taparla */
+.ms-stage:has(.masc-viva) .ms-bubble{left:auto;right:12px;top:58px;max-width:calc(100% - 16px);transform:translateY(6px);border-radius:18px 18px 4px 18px;}
+.ms-stage:has(.masc-viva) .ms-bubble.on{transform:none;}
