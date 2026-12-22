@@ -1427,16 +1427,6 @@ html[data-theme="dark"] .cred-lgi.on i{color:#0A0E13;}
 .ee-foto-b.q{color:var(--mu);}
 .ee-foto-b[hidden]{display:none;}
 
-/* Portada: el número arranca debajo de la barra superior (antes ésta le cortaba la parte de arriba) y, si son
-   dos cifras, van una a cada lado de la persona para que las dos se lean y ella quede al frente */
-html[data-theme] #s-inicio .wc-num{top:calc(var(--wc-top) + 22px);font-size:min(78vw,calc((100svh - 64px)*.4),420px);}
-html[data-theme] #s-inicio .wc-num.dos{display:flex;justify-content:space-between;padding:0 4.5% 0 2.5%;letter-spacing:0;}
-html[data-theme] #s-inicio .wc-num.dos span{display:block;}
-html[data-theme] :is(#s-login,#s-registro) .lg-num{top:calc(78px + env(safe-area-inset-top,0px));font-size:clamp(110px,calc((100svh - 600px)*1.3),min(66vw,280px));}
-#s-login .lg-num.dos,#s-registro .lg-num.dos{display:flex;justify-content:space-between;padding:0 6% 0 4%;letter-spacing:0;}
-#s-login .lg-num.dos span,#s-registro .lg-num.dos span{display:block;}
-@media (min-width:1025px){ :is(#s-login,#s-registro) .lg-num.dos{justify-content:center;gap:14vw;padding:0;} }
-
 /* ═══ Orden y aire entre tarjetas (socio) ═══ */
 /* Mi plan: el calendario y la tarjeta del día ya no se tocan */
 .rcal{margin-bottom:14px;}

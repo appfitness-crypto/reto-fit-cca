@@ -4,11 +4,11 @@ Son las 9 fotos que enviaste, recortadas en 3:2. Para cambiar una foto de lugar,
 
 | Lugar en la app | Archivo | Foto |
 |---|---|---|
-| hero/bienvenida | img/hero/bienvenida.webp | foto 9 (morada con barra) |
-| hero/inicio | img/hero/inicio.webp | foto 8 (cuerdas, blanco y negro) |
-| sesiones/pecho | img/sesiones/pecho.webp | foto 7 (pecho, fondo oscuro) |
-| sesiones/espalda | img/sesiones/espalda.webp | foto 5 (espalda con cuerda) |
-| sesiones/pierna | img/sesiones/pierna.webp | foto 2 (sentadilla frontal) |
+| hero/bienvenida | img/hero/bienvenida.webp | cuádriceps en el gimnasio del club (modelo con IA) |
+| hero/inicio | img/hero/inicio.webp | cuádriceps en el gimnasio del club (modelo con IA) |
+| sesiones/pecho | img/sesiones/pecho.webp | máquina de pecho del club (persona con IA) |
+| sesiones/espalda | img/sesiones/espalda.webp | remo con mancuerna en el club (persona con IA) |
+| sesiones/pierna | img/sesiones/pierna.webp | cuádriceps en el gimnasio del club (modelo con IA) |
 | sesiones/hombro | img/sesiones/hombro.webp | foto 9 (morada con barra) |
 | sesiones/cardio | img/sesiones/cardio.webp | foto 4 (pesa rusa, de espaldas) |
 | sesiones/cardiovascular | img/sesiones/cardiovascular.webp | foto 4 (pesa rusa, de espaldas) |
