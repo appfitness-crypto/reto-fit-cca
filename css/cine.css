@@ -2174,9 +2174,15 @@ img.masc-fija{visibility:hidden!important;}
 }
 
 /* Portada con tema Oscuro: la barra de arriba es oscura, así que el logo va en blanco (o en su color, si así lo eligió el director) */
-html[data-theme="dark"] .pat-firma.col-blanco img.pl-key{filter:brightness(0) invert(1);opacity:.95;}
-html[data-theme="dark"] .pat-firma:not(.est-clasico) img.pl-kclaro{filter:none;opacity:1;}
-html[data-theme="dark"] .pat-firma.col-blanco i{color:#fff;}
+/* Portada: en Oscuro y en Salvia el logo va en blanco (la barra de arriba se ve oscura); en Claro, en su color */
+:is(html[data-theme="dark"],html[data-theme="light2"]) .pat-firma.col-blanco img.pl-key{filter:brightness(0) invert(1) drop-shadow(0 1px 6px rgba(0,0,0,.35));opacity:1;}
+:is(html[data-theme="dark"],html[data-theme="light2"]) .pat-firma:not(.est-clasico) img.pl-kclaro{filter:drop-shadow(0 1px 6px rgba(0,0,0,.35));opacity:1;}
+:is(html[data-theme="dark"],html[data-theme="light2"]) .pat-firma.col-blanco i{color:#fff;}
+/* Logo de la portada más grande */
+.pat-firma:not(.est-clasico){min-height:68px;max-width:250px;}
+.pat-firma:not(.est-clasico) :is(img.pl,img.pl.pl-ok){height:calc(88px * var(--pl-q,.62));max-height:66px;max-width:240px;}
+.pat-firma:not(.est-clasico) i{font-size:21px;}
+@media (min-width:700px){ .pat-firma:not(.est-clasico){max-width:300px;} .pat-firma:not(.est-clasico) :is(img.pl,img.pl.pl-ok){height:calc(100px * var(--pl-q,.62));max-height:76px;max-width:280px;} }
 .pm-col{margin-top:14px;padding-top:12px;border-top:1px solid var(--b);}
 .pm-col>b{font-size:14px;}
 .pm-col .tr-mu{margin:4px 0 8px;}
