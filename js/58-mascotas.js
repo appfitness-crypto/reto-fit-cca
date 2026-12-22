@@ -157,27 +157,44 @@ function mascotaAbrirSelector(cambio){
   mascotaSel=s.mascota?s.mascota.id:null;
   let ov=document.getElementById('masc-sel'); if(ov) ov.remove();
   ov=document.createElement('div'); ov.id='masc-sel'; ov.className='masc-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-labelledby','masc-sel-t');
-  ov.innerHTML=`<div class="masc-hoja">
-    <h2 id="masc-sel-t">Elige a tu compañero del reto</h2>
-    <p class="masc-sub">Crece contigo: cada punto que ganas lo hace evolucionar en 5 etapas, de Cría a Leyenda.</p>
-    ${MASCOTA_ESTILOS.map(e=>`<div class="masc-grupo"><div class="masc-gt">${esc(e.nm)}<small>${esc(e.d)}</small></div>
+  ov.innerHTML=`<div class="masc-hoja mz">
+    <section class="mz-hero" id="mz-hero" aria-live="polite">${mascotaVistaHTML(mascotaSel)}</section>
+    <div class="mz-fil" role="group" aria-label="Filtrar por estilo">${[{id:'',nm:'Todos'}].concat(MASCOTA_ESTILOS).map((e,i)=>`<button type="button" aria-pressed="${i===0}" onclick="mascotaFiltrar('${e.id}',this)">${esc(e.nm)}</button>`).join('')}</div>
+    ${MASCOTA_ESTILOS.map(e=>`<div class="masc-grupo" data-estilo="${e.id}"><div class="masc-gt">${esc(e.nm)}<small>${esc(e.d)}</small></div>
       <div class="masc-grid">${MASCOTAS.filter(m=>m.estilo===e.id).map(m=>`<button type="button" class="masc-op${mascotaSel===m.id?' on':''}" data-id="${m.id}" aria-pressed="${mascotaSel===m.id}" onclick="mascotaElegir('${m.id}')">
-        ${mascotaImgHTML(m,5)}<b>${esc(m.nm)}</b><small>${esc(m.frase)}</small></button>`).join('')}</div></div>`).join('')}
-    <button type="button" class="masc-sin" onclick="mascotaDiscreto(true)">Prefiero sin mascota: muéstrame mi nivel como insignia (Bronce, Plata, Oro…)</button>
-    <label class="masc-nl">Ponle nombre<input id="masc-nombre" maxlength="18" placeholder="Ej. Toto" value="${esc(s.mascota&&s.mascota.nombre||'')}"></label>
-    <div class="masc-acc">
-      ${cambio?'':`<button type="button" class="masc-luego" onclick="mascotaLuego()">Después</button>`}
-      ${cambio?`<button type="button" class="masc-luego" onclick="document.getElementById('masc-sel').remove()">Cancelar</button>`:''}
-      <button type="button" class="masc-ok" id="masc-ok" onclick="mascotaGuardar()" ${mascotaSel?'':'disabled'}>Elegir</button>
+        <span class="mz-ck" aria-hidden="true">${ico('check')}</span>${mascotaImgHTML(m,5)}<b>${esc(m.nm)}</b><small>${esc(m.frase)}</small></button>`).join('')}</div></div>`).join('')}
+    <button type="button" class="masc-sin" onclick="mascotaDiscreto(true)">${ico('shield')}<span>Prefiero sin mascota<small>Muestra mi nivel como insignia: Bronce, Plata, Oro…</small></span></button>
+    <div class="mz-bar">
+      <label class="masc-nl"><span>Ponle nombre</span><input id="masc-nombre" maxlength="18" placeholder="${mascotaSel?'Ej. '+esc(mascotaDef(mascotaSel).nm):'Primero elige uno'}" value="${esc(s.mascota&&s.mascota.nombre||'')}"></label>
+      <div class="masc-acc">
+        ${cambio?`<button type="button" class="masc-luego" onclick="document.getElementById('masc-sel').remove()">Cancelar</button>`:`<button type="button" class="masc-luego" onclick="mascotaLuego()">Después</button>`}
+        <button type="button" class="masc-ok" id="masc-ok" onclick="mascotaGuardar()" ${mascotaSel?'':'disabled'}>${mascotaSel?'Elegir a '+esc(mascotaDef(mascotaSel).nm):'Elige uno'}</button>
+      </div>
     </div>
   </div>`;
   document.body.appendChild(ov);
 }
+// Escena de arriba del selector: cómo empieza (Cría) y cómo termina (Leyenda) la mascota elegida
+function mascotaVistaHTML(id){
+  const m=id?mascotaDef(id):null;
+  if(!m) return `<h2 id="masc-sel-t">Elige a tu compañero del reto</h2>
+    <p class="mz-sub">Crece contigo: cada punto que ganas lo hace evolucionar en 5 etapas, de Cría a Leyenda.</p>
+    <div class="mz-pasos" aria-hidden="true">${['Cría','Joven','Entrenado','Atleta','Leyenda'].map((n,i)=>`<span style="--i:${i}">${n}</span>`).join('')}</div>`;
+  return `<h2 id="masc-sel-t" class="mz-oculto">Elige a tu compañero del reto</h2>
+    <p class="mz-nom" aria-hidden="true"><span>${esc(m.nm)}</span></p>
+    <div class="mz-evo"><figure class="mz-a">${mascotaImgHTML(m,1)}<figcaption>Empieza en Cría</figcaption></figure><span class="mz-fl">${ico('arrow')}</span><figure class="mz-b">${mascotaImgHTML(m,5)}<figcaption>Llega a Leyenda</figcaption></figure></div>
+    <p class="mz-frase"><b>${esc(m.nm)}</b>. “${esc(m.frase)}”</p>`;
+}
+function mascotaFiltrar(est,btn){
+  document.querySelectorAll('.mz-fil button').forEach(b=>b.setAttribute('aria-pressed',b===btn));
+  document.querySelectorAll('#masc-sel .masc-grupo').forEach(g=>{ g.hidden=!!est && g.dataset.estilo!==est; });
+}
 function mascotaElegir(id){
   mascotaSel=id;
+  const h=document.getElementById('mz-hero'); if(h){ h.innerHTML=mascotaVistaHTML(id); h.classList.remove('mz-pop'); void h.offsetWidth; h.classList.add('mz-pop'); }
   document.querySelectorAll('.masc-op').forEach(b=>{ const on=b.dataset.id===id; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
-  const ok=document.getElementById('masc-ok'); if(ok) ok.disabled=false;
-  const n=document.getElementById('masc-nombre'); if(n && !n.value) n.placeholder='Ej. '+mascotaDef(id).nm;
+  const ok=document.getElementById('masc-ok'); if(ok){ ok.disabled=false; ok.textContent='Elegir a '+mascotaDef(id).nm; }
+  const n=document.getElementById('masc-nombre'); if(n) n.placeholder='Ej. '+mascotaDef(id).nm;
 }
 function mascotaGuardar(){
   const s=activeSocio; if(!s||!mascotaSel) return;
