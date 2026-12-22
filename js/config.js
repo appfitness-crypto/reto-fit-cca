@@ -60,12 +60,12 @@ const GYM = {
 
   // ── Aviso de privacidad (revísalo con tu asesor legal antes de publicar) ──
   privacidad: {
-    responsable: '',    // tu nombre o razón social (vacío = el nombre de la app)
+    responsable: 'Reto Fit CCA, del Club Campestre de Aguascalientes',   // vacío = el nombre de la app
     domicilio: '',      // domicilio completo del responsable (recomendado)
     correo: '',         // correo para derechos ARCO (recomendado)
     telefono: '',
-    version: '1.0',     // si cambias el texto, sube la versión: se les vuelve a pedir aceptar
-    fecha: ''           // ej. 'octubre 2026'
+    version: '1.1',     // si cambias el texto, sube la versión: se les vuelve a pedir aceptar
+    fecha: 'diciembre 2026'           // ej. 'octubre 2026'
   }
 };
 

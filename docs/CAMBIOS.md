@@ -3,9 +3,10 @@
 - **Perfil → Aviso de privacidad:** el texto completo con la fecha y hora en que lo aceptó. El staff tiene su copia en Menú → Aviso de privacidad.
 - **Director → Menú → Avisos de privacidad aceptados (js/84-consentimientos.js):** nombre, correo, fecha, hora, versión y medio de cada persona; buscador, filtro de pendientes y descarga para Excel. Los socios anteriores salen con la fecha que ya tenía su expediente.
 - **Quien no ha aceptado la versión vigente** ve el aviso al entrar. Para volver a pedirlo a todos, sube `privacidad.version` en `js/config.js`.
+- **Responsable:** Reto Fit CCA, del Club Campestre de Aguascalientes. El aviso sube a la versión 1.1, así que los socios actuales lo aceptan una vez más al entrar.
 - **Datos:** `/consentimientos/<uid>/<llave>` con la hora del servidor. Las reglas solo dejan agregar: nadie puede cambiar una aceptación. Se borra únicamente cuando la persona elimina su cuenta, como promete el aviso.
 - **Necesita las reglas nuevas** (`firebase-rules.json`); se publican solas al unir a `main`.
-- Service worker: `retofit-cca-v138`.
+- Service worker: `retofit-cca-v139`.
 
 ---
 
