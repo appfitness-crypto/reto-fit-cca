@@ -16,8 +16,8 @@ Son las 9 fotos que enviaste, recortadas en 3:2. Para cambiar una foto de lugar,
 | sesiones/torso | img/sesiones/torso.webp | foto 3 (torso, fondo negro) |
 | sesiones/descanso | img/sesiones/descanso.webp | foto 3 (torso, fondo negro) |
 | sesiones/movilidad | img/sesiones/movilidad.webp | foto 1 (piernas y pesa rusa, verde) |
-| sesiones/accesorios | img/sesiones/accesorios.webp | foto 1 (piernas y pesa rusa, verde) |
-| sesiones/general | img/sesiones/general.webp | foto 1 (piernas y pesa rusa, verde) |
+| sesiones/accesorios | img/sesiones/accesorios.webp | foto real del club: salón de pesas |
+| sesiones/general | img/sesiones/general.webp | foto real del club: salón de pesas |
 | grupos/pecho | img/grupos/pecho.webp | foto 7 (pecho, fondo oscuro) |
 | grupos/triceps | img/grupos/triceps.webp | foto 8 (cuerdas, blanco y negro) |
 | grupos/biceps | img/grupos/biceps.webp | foto 8 (cuerdas, blanco y negro) |

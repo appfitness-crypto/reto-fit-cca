@@ -1,3 +1,10 @@
+# Cambios — Foto real del club en Fuerza general y Accesorios
+- **Portadas de sesión:** `img/sesiones/general.webp` y `accesorios.webp` son ahora el salón de pesas del club, en lugar de los tenis sobre fondo verde (guardados en `docs/fotos-anteriores/sesiones-tenis.webp`).
+- `general` también es la foto de cualquier sesión sin portada propia (por ejemplo, Fortalecimiento seguro). Movilidad, cardio y las de cada músculo no cambian.
+- Service worker: `retofit-cca-v140`.
+
+---
+
 # Cambios — Aviso de privacidad al registrarse, copia en Perfil y registro del director
 - **Al crear la cuenta** (cliente o staff) hay que marcar la casilla del Aviso de Privacidad. Antes el cliente lo aceptaba al final de la evaluación, cuando ya había dado sus datos de salud; esa casilla se quitó.
 - **Perfil → Aviso de privacidad:** el texto completo con la fecha y hora en que lo aceptó. El staff tiene su copia en Menú → Aviso de privacidad.
