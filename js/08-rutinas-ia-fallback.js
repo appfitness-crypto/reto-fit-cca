@@ -487,7 +487,7 @@ async function confirmarRutina(){
     disciplina:qAnswers.disciplina||'', lesionRehab:qAnswers.lesionRehab||'', entorno:qAnswers.entorno||'',
     origenRutina:(rutina.origen||'plantilla'),
     status:'activo', asignado:qAnswers.entrenadorNombre||'Plan de la app', entrenadorId:qAnswers.entrenadorId||'', codigoEnt:qAnswers.entrenadorCodigo||(DB.socios[code]&&DB.socios[code].codigoEnt)||'', fechaRegistro:fechaISO(new Date()),
-    consentimiento:consentimientoNuevo('registro'),
+    consentimiento:consentParaSocio(code),   // lo aceptó al crear su cuenta (js/84)
     rutina:rutinaConvertida,
     metodo:rutina.metodo||null,
     logs:{ sesiones:[], pesoCorporal:[{fecha:fechaISO(new Date()),kg:qAnswers.peso}], prs:{}, asistencia:[], medidas:[], lesiones:[] }
@@ -1698,6 +1698,7 @@ function renderPerfilTab(){
       ${rmLista.length?fila('abrirModalRM()','dumbbell','Tus RM <small>opcional</small>'):''}
       ${s.status==='activo'?fila('generarPDFRutina()','file','<span id="btn-pdf-rutina">Descargar mi rutina en PDF</span>'):''}
       ${typeof instFilaPerfilHTML==='function'?instFilaPerfilHTML():''}
+      ${consentFilaPerfilHTML(s)}
       ${s.entrenadorId?'':fila('vincularEntrenador()','key','Tengo código de entrenador')}
       <div class="pf-row pf-tema">${it(temaActual()==='dark'?'moon':'sun','sm')}<span class="pf-row-t">Apariencia</span>${temaSegHTML()}</div>
     </div>

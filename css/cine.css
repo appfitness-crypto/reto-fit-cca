@@ -2099,3 +2099,33 @@ img.masc-fija{visibility:hidden!important;}
 /* Animada levanta pesas y vuela: su globo va arriba, para no taparla */
 .ms-stage:has(.masc-viva) .ms-bubble{left:auto;right:12px;top:58px;max-width:calc(100% - 16px);transform:translateY(6px);border-radius:18px 18px 4px 18px;}
 .ms-stage:has(.masc-viva) .ms-bubble.on{transform:none;}
+
+/* ═══ AVISO DE PRIVACIDAD · casilla del registro, copia del socio y registro del director (js/84) ═══ */
+.reg-priv{display:flex;gap:12px;align-items:flex-start;margin:4px 2px 12px;cursor:pointer;color:rgba(226,236,232,.88);font:500 13.5px/1.45 var(--fb);}
+.reg-priv input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--cine-acc);cursor:pointer;}
+.reg-priv input:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.reg-priv a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:2px;}
+#aviso-cuerpo p{margin:0 0 12px;}
+#aviso-cuerpo .priv-recibo{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--tx) 7%,transparent);font-size:14px;line-height:1.4;}
+.priv-recibo .ico{width:20px;height:20px;flex:none;}
+.pf-row small.pf-priv{display:block;margin:2px 0 0;}
+.cons-q{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;margin-bottom:10px;border-radius:14px;background:color-mix(in srgb,var(--tx) 6%,transparent);}
+.cons-q:focus-within{outline:2px solid var(--cine-acc);}
+.cons-q .ico{width:18px;height:18px;color:var(--mu);flex:none;}
+.cons-q input{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--tx);font:500 16px/1.2 var(--fb);}
+.cons-l{margin-top:6px;}
+.cons-i{padding:12px 0;border-bottom:1px solid var(--b);}
+.cons-n{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;color:var(--tx);font-size:15.5px;overflow-wrap:anywhere;}
+.cons-n em{padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--tx) 8%,transparent);color:var(--tx);font:700 12px/1.2 var(--fb);}
+.cons-n em.p{background:color-mix(in srgb,var(--cine-acc) 22%,transparent);}
+.cons-c{display:block;color:var(--mu);font-size:13.5px;line-height:1.4;overflow-wrap:anywhere;}
+.cons-f{display:block;margin-top:5px;color:var(--tx);font-size:14px;line-height:1.35;}
+.cons-f b{font-weight:600;}
+.cons-f small{display:block;color:var(--mu);font-size:13px;}
+/* Con la casilla, el formulario sube: la sombra de la foto también, para que el texto se lea */
+@media (max-width:1024px){
+  #s-registro .lg-ov{background:linear-gradient(180deg,rgba(17,26,23,.25) 0%,rgba(17,26,23,.3) 22%,rgba(17,26,23,.82) 44%,var(--cine-night,#111A17) 62%);}
+}
+@media (max-width:1024px) and (max-height:740px){
+  #s-registro .lg-ov{background:linear-gradient(180deg,rgba(17,26,23,.45) 0%,rgba(17,26,23,.78) 22%,rgba(17,26,23,.92) 44%,var(--cine-night,#111A17) 62%);}
+}

@@ -37,6 +37,7 @@ async function altaStaffCrear(nombre, correo, pass){
     if(tipo!=='entrenador') await fbDB.ref('/nutris/'+user.uid).set(true);
     await fbDB.ref('/roles/'+user.uid).set('entrenador');
     paso='perfil';
+    consentRegistrar(user,'registro','staff',nombre);
     const ent=await entRegistrarPerfil(user.uid, nombre, {funciones:ALTA_TIPOS[tipo].fun, acceso:correo, alta:'propia'});
     document.getElementById('reg-pass').value=''; document.getElementById('reg-clave').value='';
     await fbCargarRol(user);

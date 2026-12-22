@@ -47,24 +47,7 @@ function cerrarAvisoPrivacidad(){ const m=document.getElementById('modal-aviso')
 function avisoAceptar(){ const cb=PRIV_CB; cerrarAvisoPrivacidad(); if(cb) cb(true); }
 function avisoRechazar(){ const cb=PRIV_CB; cerrarAvisoPrivacidad(); if(cb) cb(false); }
 
-// Registro del consentimiento que se guarda dentro del socio
-function consentimientoNuevo(medio){
-  return { aviso:privVersion(), fecha:new Date().toISOString(), medio:medio||'registro' };
-}
+// ¿El expediente del socio trae aceptada la versión vigente? El registro con fecha y hora está en js/84-consentimientos.js
 function consentimientoVigente(s){
   return !!(s && s.consentimiento && s.consentimiento.aviso===privVersion());
 }
-
-// Casillero de la pantalla "Tu plan": el botón de confirmar queda apagado hasta aceptar
-function privCasilleroCambio(){
-  const ok=document.getElementById('priv-chk').checked;
-  document.querySelectorAll('.priv-btn').forEach(b=>{ b.style.opacity=ok?'1':'.45'; b.setAttribute('aria-disabled',ok?'false':'true'); });
-}
-function privCasilleroOk(){
-  const c=document.getElementById('priv-chk');
-  if(c && c.checked) return true;
-  showToast('Para continuar, acepta el Aviso de Privacidad');
-  const box=document.getElementById('priv-box'); if(box){ box.scrollIntoView({block:'center',behavior:'smooth'}); box.style.outline='2px solid var(--r)'; setTimeout(()=>{ box.style.outline=''; },1800); }
-  return false;
-}
-function privCasilleroReset(){ const c=document.getElementById('priv-chk'); if(c){ c.checked=false; privCasilleroCambio(); } }

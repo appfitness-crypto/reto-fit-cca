@@ -683,13 +683,7 @@ S.removeItem=function(x){return this===L?r.call(this,k(x)):r.call(this,x);};
       </div>
     </div>
     <div id="pv-confirmar" hidden>
-    <div id="priv-box" style="margin:0 0 14px;padding:14px 16px;border:1px solid var(--b2);border-radius:14px;background:var(--gl)">
-      <label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-family:var(--fb);font-size:var(--fs-sm);line-height:1.55;color:var(--tx)">
-        <input type="checkbox" id="priv-chk" onchange="privCasilleroCambio()" style="width:24px;height:24px;flex:none;margin-top:1px;accent-color:var(--v2)">
-        <span>He leído el <a href="#" onclick="abrirAvisoPrivacidad('lectura');return false" style="color:var(--v);font-weight:700;text-decoration:underline">Aviso de Privacidad</a> y doy mi <b>consentimiento expreso</b> para el tratamiento de mis datos personales, incluidos mis datos de salud. Si soy menor de edad, lo acepta mi madre, padre o tutor.</span>
-      </label>
-    </div>
-    <button class="priv-btn" onclick="pvConfirmar()" style="width:100%;height:50px;background:var(--grad);border:none;border-radius:11px;font-family:var(--fd);font-size:var(--fs-2xl);letter-spacing:.02em;color:var(--btn-tx);cursor:pointer;">CONFIRMAR MI PLAN →</button>
+    <button onclick="pvConfirmar()" style="width:100%;height:50px;background:var(--grad);border:none;border-radius:11px;font-family:var(--fd);font-size:var(--fs-2xl);letter-spacing:.02em;color:var(--btn-tx);cursor:pointer;">CONFIRMAR MI PLAN →</button>
     </div>
     </div>
   </div>
@@ -805,6 +799,7 @@ S.removeItem=function(x){return this===L?r.call(this,k(x)):r.call(this,x);};
       </div>
       <label class="lg-f"><svg class="ico" aria-hidden="true"><use href="#i-key"/></svg><input type="text" id="reg-clave" placeholder="clave" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"><span>Clave de registro (te la da el director)</span></label>
     </div>
+    <label class="reg-priv"><input type="checkbox" id="reg-priv" onchange="if(this.checked)cuentaErr('reg-err','')"><span>Leí el <a href="privacidad.html" onclick="abrirAvisoPrivacidad('lectura');return false">Aviso de Privacidad</a> y acepto el uso de mis datos personales y de salud. Si soy menor de edad, acepta mi madre, padre o tutor.</span></label>
     <div class="login-err" id="reg-err" role="alert"></div>
     <button type="submit" class="lg-go" id="reg-btn"><span class="lg-d"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span><span id="reg-btn-t">Crear cuenta y empezar</span></button>
     <div class="lg-links lg-links-c"><button type="button" onclick="if(cuentaTipo==='entrenador')loginEntPend=true;go('s-login')">¿Ya tienes cuenta? <b>Entra</b></button></div>
@@ -826,6 +821,8 @@ S.removeItem=function(x){return this===L?r.call(this,k(x)):r.call(this,x);};
       <div class="tb-btn" id="btn-nutri" onclick="abrirNutricionStaff()" style="display:none;color:var(--n);border-color:color-mix(in srgb,var(--n) 25%,transparent)">🥗 Nutrición: filosofía y recetas</div>
       <div class="tb-btn" id="btn-ver-ent" onclick="abrirEntrenadores()" style="display:none;color:var(--n);border-color:color-mix(in srgb,var(--n) 20%,transparent)">👥 Entrenadores</div>
       <div class="tb-btn" id="btn-claves-staff" onclick="clavesStaffAbrir()" style="display:none"><svg class="ico" aria-hidden="true"><use href="#i-key"/></svg>Claves de registro del staff</div>
+      <div class="tb-btn" id="btn-consent" onclick="abrirConsentimientos()" style="display:none"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Avisos de privacidad aceptados</div>
+      <div class="tb-btn" id="btn-mi-aviso" onclick="abrirMiAviso()"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg>Aviso de privacidad</div>
       <div class="tb-btn" id="btn-nuevo-ent" onclick="abrirNuevoEntrenador()" style="display:none;color:var(--v);border-color:color-mix(in srgb, var(--v) 30%, transparent)">➕ Nuevo entrenador o nutriólogo</div>
       <div class="tb-btn" id="btn-conocimiento" onclick="abrirConocimiento()" style="color:var(--p);border-color:color-mix(in srgb,var(--p) 25%,transparent)">📚 Conocimiento</div>
       <div class="tb-btn" id="btn-reglas" onclick="retoReglasAbrir()" style="display:none">📍 Ubicación y reglas del reto</div>
@@ -974,6 +971,7 @@ S.removeItem=function(x){return this===L?r.call(this,k(x)):r.call(this,x);};
 <script defer src="js/81-pdf-comida.js"></script>
 <script defer src="js/82-patrocinadores-logos.js"></script>
 <script defer src="js/83-mascota-animada.js"></script>
+<script defer src="js/84-consentimientos.js"></script>
 <script defer src="js/99-arranque.js"></script>
 
 <!-- ═══ MODAL AVISO DE PRIVACIDAD ═══ -->

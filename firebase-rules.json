@@ -202,6 +202,41 @@
         ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'coordinador' || (auth.uid === $uid && auth.provider !== 'anonymous' && !root.child('roles').child($uid).exists()))",
         ".validate": "newData.hasChildren(['clave','tipo','ts']) && newData.child('clave').isString() && newData.child('clave').val().length <= 40 && newData.child('tipo').isString() && newData.child('tipo').val().matches(/^(entrenador|nutricion|ambos)$/) && newData.child('ts').isNumber()"
       }
+    },
+    "consentimientos": {
+      ".read": "auth != null && root.child('roles').child(auth.uid).val() === 'coordinador'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && auth.provider !== 'anonymous' && !newData.exists() && !root.child('socios').child($uid).exists() && !root.child('roles').child($uid).exists()",
+        "$id": {
+          ".write": "auth != null && auth.uid === $uid && auth.provider !== 'anonymous' && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['v','ts','d','m','t'])",
+          "v": {
+            ".validate": "newData.isString() && newData.val().length <= 20"
+          },
+          "ts": {
+            ".validate": "newData.val() === now"
+          },
+          "d": {
+            ".validate": "newData.isNumber()"
+          },
+          "m": {
+            ".validate": "newData.val() === 'registro' || newData.val() === 'entrada'"
+          },
+          "t": {
+            ".validate": "newData.val() === 'cliente' || newData.val() === 'staff'"
+          },
+          "n": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "c": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "$otro": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

@@ -187,7 +187,7 @@ function pvConfirmar(){
     showToast('Antes de guardar, dinos si el plan va con lo que buscas');
     return;
   }
-  if(privCasilleroOk()) confirmarRutina();
+  confirmarRutina();   // el aviso de privacidad ya se aceptó al crear la cuenta (js/84)
 }
 
 // ── Después de la rehabilitación: pasar a su objetivo ──
