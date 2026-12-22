@@ -125,37 +125,47 @@ function mascotaAbrir(){
   const pts=st.pts.toLocaleString('es-MX');
   const msg = st.antes ? `Tu ${esc(st.m.nm.toLowerCase())} empieza a crecer cuando arranque el reto.`
     : st.cansada ? `${esc(st.nombre)} te extraña: llevas ${st.dias} días sin entrenar. Una sesión hoy lo anima.` : '';
+  const ganar=[['calendar','Cada sesión registrada',P.sesion],['check','Si la completas entera',P.completa],['flame','Semana con 3 o más sesiones',P.semana],['ruler','Semana con peso o medidas',P.medicion]];
+  const nowI=E.findIndex(e=>e.n===st.etapa.n);
   w.innerHTML=`
-    <div class="ms-top"><button type="button" class="ms-back" onclick="mascotaCerrar()" aria-label="Volver">${ico('chevl')}</button><span class="ms-tt">Mi compañero</span><span class="ms-pts"><b>${pts}</b> pts</span></div>
-    <div class="ms-stage">
-      <p class="ms-name" aria-hidden="true"><span data-fit="0.9">${esc(st.nombre)}</span></p>
-      <div class="ms-light"></div><div class="ms-ring"></div><div class="ms-sh"></div>
-      <div class="ms-bubble" id="ms-bubble">${esc(st.m.frase)}</div>
-      <button type="button" class="ms-pet${st.cansada?' cansada':''}" id="ms-pet" onclick="mascotaSaltar()" aria-label="${esc(st.nombre)}, ${esc(st.m.nm)} en etapa ${esc(st.etapa.nm)}. Tócalo para que salte.">${mascotaImgHTML(st.m, st.etapa.n)}</button>
-    </div>
-    <div class="ms-body">
-      <h1>${esc(st.etapa.nm)}</h1>
-      <p class="ms-meta"><b>${esc(st.nombre)}</b> · ${esc(st.m.nm.toLowerCase())} · etapa ${st.etapa.n} de 5</p>
-      <p class="ms-frase">“${esc(st.m.frase)}”</p>
-      ${msg?`<p class="ms-msg">${msg}</p>`:''}
-      <div class="ms-prog">
-        ${st.sig?`<div class="ms-row"><b>${pts} <small>/ ${st.sig.pts.toLocaleString('es-MX')} pts</small></b><span>Te faltan ${st.faltan.toLocaleString('es-MX')} para ${esc(st.sig.nm)}</span></div>
-        <div class="ms-bar"><i style="width:${Math.max(2,st.pct)}%"></i></div>`:`<div class="ms-row"><b>${pts} <small>pts</small></b><span>¡Llegó a su forma final!</span></div>`}
+    <section class="ms-hero">
+      <div class="ms-top"><button type="button" class="ms-back" onclick="mascotaCerrar()" aria-label="Volver">${ico('chevl')}</button><span class="ms-tt">Mi compañero</span><span class="ms-pts"><b>${pts}</b> pts</span></div>
+      <div class="ms-stage">
+        <p class="ms-name" aria-hidden="true"><span data-fit="0.9">${esc(st.nombre)}</span></p>
+        <div class="ms-light"></div><div class="ms-sh"></div>
+        <div class="ms-bubble" id="ms-bubble">${esc(st.m.frase)}</div>
+        <button type="button" class="ms-pet${st.cansada?' cansada':''}" id="ms-pet" onclick="mascotaSaltar()" aria-label="${esc(st.nombre)}, ${esc(st.m.nm)} en etapa ${esc(st.etapa.nm)}. Tócalo para que salte.">${mascotaImgHTML(st.m, st.etapa.n)}</button>
       </div>
-      <div class="ms-evo" role="group" aria-label="Etapas de ${esc(st.nombre)}">${E.map((e,i)=>{
-        const lk=e.n>st.etapa.n, now=e.n===st.etapa.n;
-        const tip=now?`${e.nm} · su etapa actual`:lk?`${e.nm} · se desbloquea con ${e.pts.toLocaleString('es-MX')} pts`:`${e.nm} · lo lograste${e.pts?' con '+e.pts.toLocaleString('es-MX')+' pts':''}`;
-        return `<button type="button" class="${lk?'lk':''}${now?' now':''}" style="--i:${i}" data-tip="${esc(tip)}" onclick="document.getElementById('ms-tip').textContent=this.dataset.tip">${mascotaImgHTML(st.m, e.n)}${lk?ico('lock'):''}<span>${esc(e.nm)}</span><small>${e.pts.toLocaleString('es-MX')}</small></button>`;
-      }).join('')}</div>
-      <p class="ms-tip" id="ms-tip" aria-live="polite">Toca una etapa para ver cuándo se desbloquea.</p>
-      <section class="ms-earn"><h2>Cómo gana puntos ${esc(st.nombre)}</h2><ul>
-        <li><span>Cada sesión registrada</span><b>+${P.sesion}</b></li>
-        <li><span>Si la completas entera</span><b>+${P.completa}</b></li>
-        <li><span>Semana con 3 o más sesiones</span><b>+${P.semana}</b></li>
-        <li><span>Semana con peso o medidas</span><b>+${P.medicion}</b></li>
-      </ul><p class="ms-nota">También suma tu progreso según tu objetivo.</p></section>
-      <button type="button" class="ms-cambiar" onclick="mascotaAbrirSelector(true)">Cambiar nombre o mascota</button>
-      <button type="button" class="ms-cambiar ms-cambiar-s" onclick="mascotaCerrar();mascotaDiscreto(true)">Prefiero sin mascota (modo discreto)</button>
+      <div class="ms-hf">
+        <div class="ms-hf-r"><h1>${esc(st.etapa.nm)}</h1><span class="ms-chip">Etapa ${st.etapa.n} de 5</span></div>
+        <p class="ms-meta"><b>${esc(st.nombre)}</b>, tu ${esc(st.m.nm.toLowerCase())}. “${esc(st.m.frase)}”</p>
+      </div>
+    </section>
+    <div class="ms-body">
+      ${msg?`<p class="ms-msg${st.cansada?' alerta':''}">${ico(st.cansada?'heart':'clock')}<span>${msg}</span></p>`:''}
+      <section class="ms-card ms-prog">
+        ${st.sig?`<span class="ms-k">Para llegar a ${esc(st.sig.nm)}</span>
+        <div class="ms-row"><b>${pts}<small>de ${st.sig.pts.toLocaleString('es-MX')} pts</small></b></div>
+        <div class="ms-bar"><i style="width:${Math.max(2,st.pct)}%"></i></div>
+        <p class="ms-foot">Te faltan <b>${st.faltan.toLocaleString('es-MX')} pts</b>. Una sesión completa suma ${P.sesion+P.completa}.</p>`
+        :`<span class="ms-k">Forma final</span><div class="ms-row"><b>${pts}<small>pts</small></b></div><p class="ms-foot">¡${esc(st.nombre)} llegó a Leyenda!</p>`}
+      </section>
+      <section class="ms-card">
+        <span class="ms-k">Sus etapas</span>
+        <div class="ms-evo" role="group" aria-label="Etapas de ${esc(st.nombre)}" style="--p:${nowI/(E.length-1)}">${E.map((e,i)=>{
+          const lk=e.n>st.etapa.n, now=e.n===st.etapa.n;
+          const tip=now?`${e.nm}: su etapa actual`:lk?`${e.nm}: se desbloquea con ${e.pts.toLocaleString('es-MX')} pts`:`${e.nm}: lo lograste${e.pts?' con '+e.pts.toLocaleString('es-MX')+' pts':''}`;
+          return `<button type="button" class="${lk?'lk':'ok'}${now?' now':''}" style="--i:${i}" data-tip="${esc(tip)}" aria-label="${esc(tip)}" onclick="document.getElementById('ms-tip').textContent=this.dataset.tip"><span class="ms-av">${mascotaImgHTML(st.m, e.n)}${lk?ico('lock'):''}</span><span class="ms-en">${esc(e.nm)}</span><small>${e.pts.toLocaleString('es-MX')}</small></button>`;
+        }).join('')}</div>
+        <p class="ms-tip" id="ms-tip" aria-live="polite">Toca una etapa para ver cuándo se desbloquea.</p>
+      </section>
+      <section class="ms-card ms-earn">
+        <span class="ms-k">Cómo gana puntos ${esc(st.nombre)}</span>
+        <ul>${ganar.map(([i,t,v])=>`<li><span class="ms-ei">${ico(i)}</span><b>+${v}</b><span>${t}</span></li>`).join('')}</ul>
+        <p class="ms-nota">También suma tu progreso según tu objetivo.</p>
+      </section>
+      <button type="button" class="ms-cambiar" onclick="mascotaAbrirSelector(true)">${ico('pencil')}Cambiar nombre o mascota</button>
+      <button type="button" class="ms-cambiar-s" onclick="mascotaCerrar();mascotaDiscreto(true)">Prefiero sin mascota (modo discreto)</button>
     </div>`;
   go('s-mascota');
   cineAjustar(w);
