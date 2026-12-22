@@ -1,3 +1,10 @@
+# Cambios — Las 12 Crías ya están animadas
+- **Mascota animada (js/83-mascota-animada.js):** se suman Ajolote (cuerda), Xolo (corre), Panda (pesa rusa), Jaguar (saltos de tijera), Búho (medita), Águila (mancuernas), Venado (pelota) y León (box) en Cría. Con esto, todas las mascotas empiezan animadas.
+- Cada una descarga solo sus poses (`js/mascotas/<id>.js`, ~300 KB; la Cría del Ajolote es `ajolote1.js`). De Joven en adelante siguen con su imagen fija, salvo el Ajolote Joven.
+- Service worker: `retofit-cca-v140`.
+
+---
+
 # Cambios — Aviso de privacidad al registrarse, copia en Perfil y registro del director
 - **Al crear la cuenta** (cliente o staff) hay que marcar la casilla del Aviso de Privacidad. Antes el cliente lo aceptaba al final de la evaluación, cuando ya había dado sus datos de salud; esa casilla se quitó.
 - **Perfil → Aviso de privacidad:** el texto completo con la fecha y hora en que lo aceptó. El staff tiene su copia en Menú → Aviso de privacidad.
