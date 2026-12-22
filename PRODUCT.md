@@ -20,7 +20,7 @@ The routine comes from the socio's own club trainer (the trainer's philosophy sh
 ## Operating Context
 - Payment happens at the club's cashier; the socio receives a QR or a link (the trainer's link pre-fills their code) and self-registers with email.
 - Registration evaluation (11 steps) profiles the socio and asks for exactly one of three objectives: **Incremento de masa muscular**, **Bajar porcentaje de grasa**, **Recomposición corporal**.
-- Reto calendar: 12 weeks, 3 phases (Adaptación 1–4, Fuerza e hipertrofia 5–8, Definición y cierre 9–12), evaluations at weeks 0, 6 and 12.
+- Reto calendar: 12 weeks from Monday 2027-01-18 (initial measurements and routine setup the week of 2027-01-11), 3 phases (Inicio y adaptación 1–2, Desarrollo 3–10, Definición y cierre 11–12), evaluations at weeks 0, 6 and 12.
 - Data: Firebase project `reto-fit-cca`; offline queue for weak gym wifi.
 
 ## Capabilities and Constraints
@@ -29,7 +29,7 @@ The routine comes from the socio's own club trainer (the trainer's philosophy sh
 - Ranking: the socio sees **only their own place and points** within their objective, never other socios' names. Trainers and director see the full ranking.
 - Body-fat % is an estimate (US Navy formula from waist, neck, hip, height), not a clinical measurement.
 - Technique video per exercise is planned (unlisted YouTube recommended); today exercises have photos.
-- Open: whether nutrition stays in the reto; real reto start date (placeholder 2027-01-11).
+- Open: whether nutrition stays in the reto.
 
 ## Brand Commitments
 - Name shown as **Reto Fit CCA** (just "CCA", no long club name).

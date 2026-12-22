@@ -111,11 +111,11 @@ Para la ficha "Cómo se hace", los **pasos** y el **error común** de cada ejerc
 
 ## Estado actual
 
-Hay **226 ejercicios** en el catálogo:
+Hay **231 ejercicios** en el catálogo:
 
 | Estado | Ejercicios | Qué significa |
 |---|---|---|
-| **Listo** | 226 | En el estilo nuevo: 3 ejercicios con imagen y video (sentadilla goblet, peso muerto rumano con mancuernas y sentadilla libre) y 223 con imagen. |
+| **Listo** | 231 | En el estilo nuevo: 3 ejercicios con imagen y video (sentadilla goblet, peso muerto rumano con mancuernas y sentadilla libre) y 228 con imagen. |
 | **Rehacer** | 0 | Ya no queda ninguna imagen del estilo anterior. |
 | **Falta** | 0 | Todos los ejercicios del catálogo tienen imagen. |
 
@@ -400,3 +400,26 @@ Hay **226 ejercicios** en el catálogo:
 | Extensión de tríceps con banda | `extension-de-triceps-con-banda` | Tríceps | **Listo** (imagen) |
 | Press Pallof con banda | `press-pallof-con-banda` | Core · Oblicuos | **Listo** (imagen) |
 | Leñador con banda | `lenador-con-banda` | Oblicuos · Core | **Listo** (imagen) |
+
+### Potencia y acondicionamiento
+
+| Ejercicio | Archivo | Músculos | Estado |
+|---|---|---|---|
+| Wall ball | `wall-ball` | Cuádriceps · Glúteo · Hombro | **Listo** (imagen) |
+| Slam con balón medicinal | `slam-con-balon-medicinal` | Core · Dorsal · Hombro | **Listo** (imagen) |
+| Pase de pecho con balón medicinal | `pase-de-pecho-con-balon-medicinal` | Pecho · Tríceps · Core | **Listo** (imagen) |
+| Sprints | `sprints` | Sistema cardiovascular · Piernas | **Listo** (imagen) |
+| Cargada de potencia | `cargada-de-potencia` | Glúteo · Cuádriceps · Trapecio | **Listo** (imagen) |
+
+### Fuera del catálogo (rutinas por deporte y movilidad)
+
+No son ejercicios del catálogo, pero aparecen en las rutinas por deporte del club o como bloque de movilidad, y ya tienen imagen propia:
+
+| Ejercicio | Archivo | También la usan |
+|---|---|---|
+| Movilidad articular dinámica | `movilidad-articular-dinamica` | — |
+| Zancada con salto | `zancada-con-salto` | — |
+| Saltos suaves en el sitio | `saltos-suaves-en-el-sitio` | Saltos de bajo impacto (aterrizaje suave) |
+| Escalera de agilidad | `escalera-de-agilidad` | — |
+| Rotación explosiva con balón | `rotacion-explosiva-con-balon` | Swing con balón medicinal |
+| Sprints | `sprints` | Intervalos HIIT (sprint/descanso) |

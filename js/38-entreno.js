@@ -141,6 +141,15 @@ const EJ_PASOS = {
   'sentadilla-con-salto':{e:'Ninguno',p:['Baja en sentadilla con los pies al ancho de los hombros.','Salta hacia arriba con fuerza estirando todo el cuerpo.','Aterriza suave en la punta de los pies y baja directo a la siguiente sentadilla.'],x:'Aterrizar con las rodillas rígidas o hacia adentro.'},
   'superman-isometrico':{e:'Ninguno',p:['Acuéstate boca abajo con los brazos estirados al frente.','Levanta brazos, pecho y piernas unos centímetros del piso.','Aguanta arriba el tiempo indicado mirando al piso.'],x:'Echar la cabeza hacia atrás o subir de más arqueando la espalda.'},
   'salto-de-cuerda':{e:'Una cuerda para saltar',p:['Toma la cuerda con los codos pegados al cuerpo y las manos a la altura de la cadera.','Gira la cuerda con las muñecas y salta apenas lo necesario para que pase bajo los pies.','Cae suave en la punta de los pies con las rodillas un poco dobladas y mantén un ritmo constante.'],x:'Girar la cuerda con los brazos completos o saltar demasiado alto.'},
+  'wall-ball':{e:'Balón medicinal y una pared',p:['Párate a un paso de la pared con el balón al pecho y los pies al ancho de los hombros.','Baja en sentadilla con el pecho arriba y sube con fuerza lanzando el balón a la marca de la pared.','Recibe el balón con los brazos arriba y baja directo a la siguiente sentadilla.'],x:'Lanzar solo con los brazos sin usar las piernas, o recibir el balón con la espalda redonda.'},
+  'slam-con-balon-medicinal':{e:'Balón medicinal que no rebota (slam ball)',p:['De pie, sube el balón sobre la cabeza estirando todo el cuerpo.','Azota el balón al piso frente a ti con fuerza, cerrando el abdomen.','Recógelo llevando la cadera atrás con la espalda recta y repite.'],x:'Recoger el balón con la espalda redonda o usar un balón que rebote hacia la cara.'},
+  'pase-de-pecho-con-balon-medicinal':{e:'Balón medicinal y una pared',p:['Párate frente a la pared con el balón al pecho y las rodillas un poco flexionadas.','Empuja el balón hacia la pared estirando los brazos lo más rápido que puedas.','Recíbelo con los codos suaves, llévalo al pecho y lanza de nuevo.'],x:'Recibir el balón con los brazos rígidos o arquear la espalda baja al lanzar.'},
+  'rotacion-explosiva-con-balon':{e:'Balón medicinal y una pared',p:['Párate de lado a la pared con el balón a la altura de la cadera del lado de afuera.','Gira la cadera y el tronco hacia la pared y lanza el balón con los brazos casi estirados.','Recíbelo, regresa a la posición inicial y repite; luego cambia de lado.'],x:'Girar solo con los brazos o con la espalda baja en lugar de la cadera.'},
+  'sprints':{e:'Pista, cancha o pasillo libre',p:['Arranca con el cuerpo inclinado al frente y pasos cortos y potentes.','Acelera hasta tu máxima velocidad con un braceo fuerte, codos a 90°.','Frena poco a poco y regresa caminando para recuperar antes del siguiente.'],x:'Salir sin calentar o frenar de golpe al final.'},
+  'escalera-de-agilidad':{e:'Escalera de agilidad en el piso',p:['Párate al inicio de la escalera con las rodillas flexionadas y el peso en la punta de los pies.','Pisa dentro de cada cuadro rápido y preciso, sin pisar las barras.','Mantén los brazos activos y la vista al frente; acelera solo cuando el patrón salga limpio.'],x:'Ver los pies todo el tiempo o pisar con los talones.'},
+  'zancada-con-salto':{e:'Ninguno',p:['Empieza en zancada, con las dos rodillas dobladas a 90°.','Salta hacia arriba con fuerza y cambia de pierna en el aire.','Aterriza suave en zancada con la otra pierna al frente y sigue.'],x:'Que la rodilla de adelante se vaya hacia adentro o golpee el piso la de atrás.'},
+  'saltos-suaves-en-el-sitio':{e:'Ninguno',p:['De pie, con los pies al ancho de la cadera y las rodillas apenas flexionadas.','Da saltos pequeños y rápidos impulsándote con los tobillos.','Aterriza en la punta de los pies, suave y en silencio, y rebota al siguiente.'],x:'Aterrizar con los talones o con las rodillas rígidas.'},
+  'cargada-de-potencia':{e:'Barra olímpica con discos',p:['Barra sobre la mitad del pie, agárrala un poco más abierta que los hombros con la espalda recta.','Sube la barra pegada a las piernas y, al pasar las rodillas, extiende la cadera con fuerza.','Mete los codos al frente rápido y recibe la barra sobre los hombros con las rodillas un poco flexionadas.'],x:'Jalar con los brazos antes de extender la cadera o alejar la barra del cuerpo.'},
   'jumping-jacks':{e:'Ninguno',p:['De pie con los pies juntos y los brazos a los lados.','Salta abriendo las piernas más que los hombros mientras subes los brazos por arriba de la cabeza.','Salta de nuevo para regresar a la posición inicial y repite con ritmo.'],x:'Caer con los talones y las rodillas rígidas.'},
   'tijeras-flutter-kicks':{e:'Ninguno',p:['Acuéstate boca arriba con las manos bajo la cadera y la espalda baja pegada al piso.','Levanta las piernas rectas unos centímetros del piso.','Sube y baja las piernas alternando, con movimientos cortos y rápidos.'],x:'Despegar la espalda baja del piso; si pasa, sube un poco más las piernas.'},
   'crunch-bicicleta':{e:'Ninguno',p:['Acuéstate boca arriba con las puntas de los dedos detrás de las orejas y despega los hombros del piso.','Lleva un codo hacia la rodilla contraria mientras estiras la otra pierna.','Cambia de lado girando el torso, como si pedalearas.'],x:'Mover solo los codos sin girar el torso o jalar el cuello.'},
@@ -371,14 +380,20 @@ function renderRutinaTab(){
     return `<button type="button" class="en-dia${sem[i]?' done':''}${rest&&!sem[i]?' rest':''}${fuera?' movida':''}${hoy?' hoy':''}" aria-pressed="${k===rutDia}" onclick="rutElegir('${k}')" aria-label="${EN_DIAS[i]} ${fechas[i]}${est}${hoy?', hoy':''}">
       <small>${EN_DIAS_CORTO[i]}</small><b class="num">${fechas[i]}</b><span class="en-st">${sem[i]?ico('check'):fuera?ico('arrow'):rest?'':'<span class="en-dot"></span>'}</span></button>`;
   }).join('');
+  cont.classList.add('pe');
   cont.innerHTML=`
-    ${appHead('Mi plan',esc(sc(s.objetivo||'Entrenar'))+' · '+s.dias+' días por semana')}
+    <div class="app-h pe-h"><div class="app-h-l">${logoMiniHTML()}<div class="app-t">Mi plan</div></div><span class="pe-goal" title="${s.dias} días por semana">${ico('target')}${esc(sc(s.objetivo||'Entrenar'))}</span></div>
     ${pend}
     ${casaChipSocio(s)}
     ${typeof retoCalHTML==='function'?retoCalHTML(s,strip,b,semA):`<div class="en-strip" role="group" aria-label="Días de esta semana">${strip}</div>`}
-    <div id="en-dia">${rutDiaHTML(s)}</div>
-    <div class="en-tip">${ico('spark')}<span>Toca un ejercicio para ver cómo se hace. El peso sugerido sale de tu última sesión: si completaste todas las series, subes un poco; si no, repites el peso.</span></div>`;
+    <div id="en-dia">${rutDiaHTML(s)}</div>`;
 }
+// "Pierna B · Día ligero" → nombre y etiqueta por separado (la etiqueta la pone js/51-carga-dia)
+function peTipo(tipo){ const t=sc(String(tipo||'')), m=t.split(/\s+·\s+/); return {nm:m[0]||t, tag:m.slice(1).join(' · ')}; }
+// Dosis corta para tarjetas: "4 × 15 reps" → "4×15"
+function peDosis(e,s){ return limpiarReps(rxTexto(e,s).sr).replace(/\s*[—–].*$/,'').replace(/\s*reps?\b/gi,'').replace(/\s*×\s*/g,'×').trim(); }
+// La figura de portada: el primer ejercicio de verdad (no calentamiento ni bloque especial)
+function peFigura(ejs){ return ejs.find(e=>!enEspecial(e))||ejs[0]; }
 function rutElegir(k){
   rutDia=k; const s=activeSocio; if(!s) return;
   document.querySelectorAll('#dsec-rutina .en-dia').forEach((b,i)=>b.setAttribute('aria-pressed',DIAS_ORDER[i]===k));
@@ -390,7 +405,7 @@ function rutDiaHTML(s){
   const movidas=movidasA(s,k).filter(src=>!sem[DIAS_ORDER.indexOf(src)]).map(src=>rutCardHTML(s,src,k));
   const propia=d&&d.ejercicios&&d.ejercicios.length;
   if(!propia){
-    return movidas.join('')||`<div class="en-card"><div class="en-rest"><h3>Descanso</h3><p>El músculo crece hoy. Camina 20 a 30 minutos, estira y duerme 7 u 8 horas.</p></div></div>`;
+    return movidas.join('')||`<article class="pe-hoy pe-rest"><div class="pe-hoy-in"><span class="pe-est">${ico('moon')}${k===HOY_KEY?'Hoy':esc(sc(EN_DIAS[DIAS_ORDER.indexOf(k)]))}</span><h3 class="pe-t">Descanso</h3><p class="pe-tag">Recupera para mañana</p><p class="pe-rest-tx">Camina 20 a 30 min, estira y duerme 7 u 8 horas.</p></div></article>`;
   }
   return movidas.join('')+rutCardHTML(s,k,k);
 }
@@ -400,32 +415,35 @@ function rutCardHTML(s,rk,vk){
   const hoyI=DIAS_ORDER.indexOf(HOY_KEY), esHoy=vk===HOY_KEY, hecho=sem[i], movida=rk!==vk, fuera=!hecho&&!movida&&movidaDe(s,rk);
   const ejs=d.ejercicios;
   const grupos=[...new Set(ejs.map(e=>sc(String(e.ms||'').split(/[·,]/)[0].trim())).filter(Boolean))].slice(0,3);
-  const estado=hecho?'Hecho':fuera?'Movida al '+movTxtDia(fuera):movida?'Sesión del '+movTxtDia(rk)+', movida':esHoy?'Hoy':vi<hoyI?'Pendiente':'Próximo';
   const enCurso=esHoy&&sesionTemp&&sesionTemp.diaKey===k&&Object.keys(sesionTemp.ej||{}).length;
-  const filas=ejs.map((e,j)=>{
-    const c=cargaSugerida(s,e), r=rxTexto(e,s);
-    const sub=r.sr+(c&&c.ult!=null?' · última '+enKg(c.ult):'')+(!c&&!enEspecial(e)&&!histEj(s,e.nm).length?' · nuevo para ti':'');
-    const der=c?`<b class="num">${enKgCarga(c)}</b>${c.sube>0?`<small>+${kgToDisplay(c.sube)}</small>`:c.ult!=null?'<small class="igual">igual</small>':'<small class="igual">sugerido</small>'}`:'';
-    return `<button type="button" class="en-ej" onclick="verComoDia('${k}',${j})" aria-label="${esc(e.nm)}: ver cómo se hace">
-      <span class="en-th">${pic(basesEjercicioMini(e),'dumbbell','thumb')}</span>
-      <span class="en-ej-t"><b>${esc(e.nm)}</b><span>${esc(sub)}</span></span>
-      <span class="en-carga">${der}</span></button>`;
+  const tiles=ejs.map((e,j)=>{
+    const c=cargaSugerida(s,e);
+    const kg=c?`<em class="num">${enKgCarga(c)}${c.sube>0?`<small>+${kgToDisplay(c.sube)}</small>`:''}</em>`:'';
+    return `<button type="button" class="pe-tile" onclick="verComoDia('${k}',${j})" aria-label="${esc(e.nm)}: ver cómo se hace">
+      <span class="pe-tile-im">${pic(basesEjercicioMini(e),'dumbbell','thumb')}</span>
+      <b>${esc(e.nm)}</b><span class="pe-tile-d"><span class="num">${esc(peDosis(e,s))}</span>${kg}</span></button>`;
   }).join('');
-  const cta=fuera
-    ? `<button type="button" class="en-btn en-btn-g" onclick="movDeshacer('${k}')">${ico('arrow')}Regresarla a su día</button>`
-    : esHoy&&!fuera
-    ? `<button type="button" class="en-btn en-btn-p" onclick="iniciarSesion('${k}')">${ico('play')}${enCurso?'Continuar sesión':hecho?'Registrar otra sesión':'Empezar sesión'}</button>${!hecho&&!movida&&!enCurso?`<button type="button" class="en-btn en-btn-g" onclick="moverSesion('${k}')">${ico('calendar')}Hoy no puedo, moverla</button>`:''}`
-    : `${!hecho?`<button type="button" class="en-btn en-btn-p" onclick="moverSesion('${k}','${HOY_KEY}')">${ico('play')}Hacerla hoy</button>`:''}<div class="en-cta-2"><button type="button" class="en-btn en-btn-g" onclick="openDay('${k}')">${ico('info')}Ver detalle</button>${!hecho&&!movida?`<button type="button" class="en-btn en-btn-g" onclick="moverSesion('${k}')">${ico('calendar')}Mover a otro día</button>`:movida?`<button type="button" class="en-btn en-btn-g" onclick="movDeshacer('${k}')">${ico('arrow')}Regresarla al ${movTxtDia(k)}</button>`:''}</div>`;
+  const T=peTipo(d.tipo), fig=peFigura(ejs);
+  const icoBtn=(ic,lab,fn)=>`<button type="button" class="pe-ib" onclick="${fn}" aria-label="${lab}" title="${lab}">${ico(ic)}</button>`;
+  let cta;
+  if(fuera) cta=`<button type="button" class="pe-go soft" onclick="movDeshacer('${k}')">${ico('arrow')}Regresarla a su día</button>`;
+  else if(esHoy) cta=`<button type="button" class="pe-go" onclick="iniciarSesion('${k}')">${ico('play')}${enCurso?'Continuar':hecho?'Registrar otra':'Empezar'}</button>${!hecho&&!movida&&!enCurso?icoBtn('calendar','Hoy no puedo, moverla',`moverSesion('${k}')`):''}`;
+  else cta=`${!hecho?`<button type="button" class="pe-go" onclick="moverSesion('${k}','${HOY_KEY}')">${ico('play')}Hacerla hoy</button>`:`<button type="button" class="pe-go soft" onclick="openDay('${k}')">${ico('check')}Ver lo que hiciste</button>`}${!hecho&&!movida?icoBtn('calendar','Mover a otro día',`moverSesion('${k}')`):movida?icoBtn('arrow','Regresarla al '+movTxtDia(k),`movDeshacer('${k}')`):''}`;
   const series=ejs.reduce((a,e)=>a+(parseInt(e.series)||0),0);
-  return `<article class="en-card en-card-dia${movida?' en-card-mov':''}">
-    <div class="en-dh">
-      <div class="en-dh-top"><h3 class="en-dh-t">${esc(sc(d.tipo))}</h3><span class="en-dh-chip${esHoy&&!hecho?' hoy':''}${hecho?' ok':''}">${hecho?ico('check'):''}${estado}</span></div>
-      <p class="en-dh-f">${EN_DIAS[vi]} ${fechas[vi]}${grupos.length?' · '+esc(enListaY(grupos)):''}</p>
-      <div class="en-dh-n"><div><b>~${minutosDia(d,s)}</b><small>min</small></div><div><b>${ejs.length}</b><small>ejercicios</small></div>${series?`<div><b>${series}</b><small>series</small></div>`:''}</div>
+  const cuando=esHoy?'Hoy':hecho?'Hecha':movida?'Del '+movTxtDia(rk)+', movida':fuera?'Movida al '+movTxtDia(fuera):sc(EN_DIAS[vi])+' '+fechas[vi];
+  const tag=T.tag||(grupos.length?enListaY(grupos.slice(0,2)):'');
+  return `<article class="pe-hoy${movida?' pe-mov':''}${hecho?' pe-ok':''}">
+    <span class="pe-fig" aria-hidden="true">${pic(basesEjercicio(fig),'dumbbell','fill')}</span>
+    <div class="pe-hoy-in">
+      <span class="pe-est">${ico(hecho?'check':esHoy?'flame':'calendar')}${esc(cuando)}</span>
+      <h3 class="pe-t">${esc(T.nm)}</h3>
+      ${tag?`<p class="pe-tag">${esc(tag)}</p>`:''}
+      <div class="pe-n num"><div><b>~${minutosDia(d,s)}</b><small>${ico('clock')}min</small></div><div><b>${ejs.length}</b><small>${ico('dumbbell')}ejercicios</small></div>${series?`<div><b>${series}</b><small>${ico('layers')}series</small></div>`:''}</div>
+      <div class="pe-cta">${cta}</div>
     </div>
-    <div class="en-cta">${cta}</div>
-    <div class="en-ejs">${filas}</div>
-  </article>`;
+  </article>
+  <div class="pe-sec"><h3>${hecho?'Hiciste':esHoy?'Hoy toca':'Ejercicios'}</h3><button type="button" onclick="openDay('${k}')">Ver todo${ico('chev')}</button></div>
+  <div class="pe-carr" role="list">${tiles}</div>`;
 }
 // ═════════════ DETALLE DEL DÍA ═════════════
 // Lo que la tarjeta de "Mi plan" no dice: qué músculos trabajas, qué equipo necesitas, cómo se hacen los
@@ -447,8 +465,8 @@ function ddHTML(s,k){
   const enCurso=esHoy&&sesionTemp&&sesionTemp.diaKey===k&&Object.keys(sesionTemp.ej||{}).length;
   const cuando=EN_DIAS[i].charAt(0).toUpperCase()+EN_DIAS[i].slice(1)+' '+f.getDate()+(esHoy?' · hoy':'');
   const top=`<div class="dd-top"><button type="button" class="en-icon-btn dd-back" onclick="ddVolver()" aria-label="Volver a Mi plan">${ico('chevl')}</button></div>`;
-  if(!ejs.length) return `${top}<section class="dd-hero dd-hero-rest"><div class="dd-hero-tx"><p>${esc(cuando)}</p><h1>Descanso</h1></div></section>
-    <div class="dd-body"><p class="dd-lead">El músculo crece hoy. Camina 20 a 30 minutos, estira y duerme 7 u 8 horas.</p></div>`;
+  if(!ejs.length) return `<div class="pe">${top}<section class="dd-hero pe-dh">${pic(basesSesion('descanso'),'moon','fill')}<div class="pe-dh-tx"><small>${esc(cuando)}</small><h1>Descanso</h1><p>Recupera para mañana</p></div></section>
+    <div class="dd-body"><p class="dd-lead">Camina 20 a 30 minutos, estira y duerme 7 u 8 horas.</p></div></div>`;
   const series=ejs.reduce((a,e)=>a+(parseInt(e.series)||0),0);
   // músculos: el principal de cada ejercicio cuenta 1 y los secundarios ½
   const pesoM={};
@@ -466,26 +484,31 @@ function ddHTML(s,k){
     const der=h?`<b class="num">${h.kg?enKg(h.kg):h.seg?h.seg+' s':h.fc?h.fc+' lpm':ico('check')}</b><small>${h.s||0} de ${h.p||parseInt(e.series)||0}</small>`
       : c?`<b class="num">${enKgCarga(c)}</b><small>${c.sube>0?'+'+kgToDisplay(c.sube):'sugerido'}</small>`:'';
     const g=e.grupo?String(e.grupo):'', gSig=ejs[j+1]&&ejs[j+1].grupo&&String(ejs[j+1].grupo).charAt(0)===g.charAt(0);
-    return `<li class="dd-ej${h?' hecho':''}${g&&gSig?' liga':''}"><button type="button" onclick="verComoDia('${k}',${j})" aria-label="${esc(e.nm)}: ver cómo se hace">
-      <span class="dd-n num" aria-hidden="true">${esc(g||String(j+1))}</span>
-      <span class="en-th">${pic(basesEjercicioMini(e),'dumbbell','thumb')}</span>
-      <span class="dd-ej-t"><b>${esc(e.nm)}</b><span>${esc(sub)}</span>${met?`<em class="dd-tag">${esc(met)}</em>`:''}</span>
+    const desc=dp.nada?'':dp.libre?(dp.meta?'~'+t(dp.meta):'libre'):t(dp.seg);
+    return `<li class="dd-ej pe-ej${h?' hecho':''}${g&&gSig?' liga':''}"><button type="button" onclick="verComoDia('${k}',${j})" aria-label="${esc(e.nm)}, ${esc(sub)}: ver cómo se hace">
+      <span class="en-th">${pic(basesEjercicioMini(e),'dumbbell','thumb')}<span class="dd-n num" aria-hidden="true">${esc(g||String(j+1))}</span></span>
+      <span class="dd-ej-t"><b>${esc(e.nm)}</b><span class="pe-dz"><span class="num">${esc(peDosis(e,s))}</span>${desc?`<small>${ico('timer')}${esc(desc)}</small>`:''}</span>${met?`<em class="dd-tag">${esc(met)}</em>`:''}</span>
       <span class="en-carga">${der}</span></button></li>`;
   }).join('');
   const cta=esHoy&&!movidaDe(s,k)?`<div class="dd-cta"><button type="button" class="en-btn en-btn-p" onclick="iniciarSesion('${k}')">${ico('play')}${enCurso?'Continuar sesión':reg?'Registrar otra sesión':'Empezar sesión'}</button></div>`
-    : !reg?`<div class="dd-cta"><button type="button" class="en-btn en-btn-p" onclick="moverSesion('${k}','${HOY_KEY}')">${ico('play')}Hacerla hoy</button><small>Es la del ${EN_DIAS[i]}: cuenta para esta semana</small></div>`:'';
-  return `${top}
-  <section class="dd-hero dd-hero-cine"><h1 class="rt-title dd-big" aria-label="${esc(sc(d.tipo))}">${typeof cineLineas==='function'?cineLineas(esc(sc(d.tipo)),0.86):esc(sc(d.tipo))}</h1>${pic(basesSesion(d.tipo),iconoTipo(d.tipo),'fill')}
-    <div class="dd-hero-tx"><p>${reg?ico('check')+'Hecho · ':''}${esc(cuando)}</p></div></section>
+    : !reg?`<div class="dd-cta"><button type="button" class="en-btn en-btn-p" onclick="moverSesion('${k}','${HOY_KEY}')" aria-describedby="dd-cta-n">${ico('play')}Hacerla hoy</button><small id="dd-cta-n" class="sr-only">Es la del ${EN_DIAS[i]}: cuenta para esta semana</small></div>`:'';
+  const T=peTipo(d.tipo);
+  // "Trabajas": foto redonda de cada grupo que tenga imagen en img/grupos; los demás, como texto
+  const conFoto=[], sinFoto=[];
+  musc.forEach(([m])=>{ const g=slugImg(m), g1=g.split('-')[0], f=[g,g1,GRUPO_ALIAS[g],GRUPO_ALIAS[g1]].find(z=>z&&GRUPOS_IMG.has(z));
+    if(f&&!conFoto.some(x=>x.f===f)) conFoto.push({f,m}); else if(!f) sinFoto.push(m); });
+  const trabajas=conFoto.length?`<div class="pe-mus">${conFoto.slice(0,5).map(x=>`<span><img src="${imgSrc('grupos/'+x.f+'.webp')}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><b>${esc(x.m)}</b></span>`).join('')}</div>`
+    : musc.length?`<div class="dd-mus">${musc.slice(0,4).map(x=>`<span class="p">${esc(x[0])}</span>`).join('')}</div>`:'';
+  return `<div class="pe">${top}
+  <section class="dd-hero pe-dh">${pic(basesSesion(d.tipo),iconoTipo(d.tipo),'fill')}
+    <div class="pe-dh-tx"><small>${reg?ico('check')+'Hecha · ':''}${esc(cuando)}</small><h1>${esc(T.nm)}</h1>${T.tag?`<p>${esc(T.tag)}</p>`:''}</div></section>
+  <div class="pe-strip num"><div><b>~${minutosDia(d,s)}</b><small>${ico('clock')}min</small></div><div><b>${ejs.length}</b><small>${ico('dumbbell')}ejercicios</small></div><div><b>${series}</b><small>${ico('layers')}series</small></div>${reg&&reg.volumen?`<div><b>${Math.round(reg.volumen).toLocaleString('es-MX')}</b><small>kg movidos</small></div>`:''}</div>
   <div class="dd-body">
-    <p class="dd-facts num"><span><b>~${minutosDia(d,s)}</b> min</span><span><b>${ejs.length}</b> ejercicios</span><span><b>${series}</b> series</span>${reg&&reg.volumen?`<span><b>${Math.round(reg.volumen).toLocaleString('es-MX')}</b> kg movidos</span>`:''}</p>
-    ${musc.length||zonas.length?`<section class="dd-resumen">
-      ${musc.length?`<div class="dd-mus" aria-label="Trabajas">${musc.slice(0,3).map(x=>`<span class="p">${esc(x[0])}</span>`).join('')}${musc.length>3?`<span>+${musc.length-3} más</span>`:''}</div>`:''}
-      ${zonas.length?`<p class="dd-need">${ico('dumbbell')}<span>Necesitas <b>${esc(ddFrase(zonas).toLowerCase())}</b></span></p>`:''}
-    </section>`:''}
-    <section class="dd-sec"><div class="dd-h"><h2>${reg&&ejs.some(e=>hechoDe(e.nm))?'Lo que hiciste':'Ejercicios'}</h2><span>Toca uno para ver cómo se hace</span></div><ol class="dd-ejs">${filas}</ol></section>
+    ${trabajas?`<section class="dd-sec"><div class="dd-h"><h2>Trabajas</h2></div>${trabajas}</section>`:''}
+    ${zonas.length?`<p class="dd-need">${ico('dumbbell')}<span>Necesitas <b>${esc(ddFrase(zonas).toLowerCase())}</b></span></p>`:''}
+    <section class="dd-sec"><div class="dd-h"><h2>${reg&&ejs.some(e=>hechoDe(e.nm))?'Lo que hiciste':'Ejercicios'}</h2><span>Toca uno para ver cómo</span></div><ol class="dd-ejs">${filas}</ol></section>
     ${mets.length?`<section class="dd-sec"><div class="dd-h"><h2>${mets.length===1?'Método de hoy':'Métodos de hoy'}</h2></div>${mets.map(M=>`<details class="dd-met"><summary><b>${esc(ddMetCorto(M.nm))}</b><span>Cómo se hace</span>${ico('chev')}</summary><p>${esc(sinEmoji(M.como))}</p></details>`).join('')}</section>`:''}
-  </div>${cta}`;
+  </div>${cta}</div>`;
 }
 // Nombre corto del método para la etiqueta del ejercicio: "Drop set (series descendentes)" → "Drop set"
 function ddFrase(a){ const t=enListaY(a.map(x=>String(x).toLowerCase())); return t.charAt(0).toUpperCase()+t.slice(1); }
@@ -571,7 +594,7 @@ function renderSes(){
   const nSer=seriesHoy(e0,aj)||parseInt(e0.series)||1, big=sesBigTxt(e0,i,especial,w,nSer), dist=sesEsDist(e0);
   const alts=e0.alternativas||[], altSel=reg.alt;
   const prog=ejs.map((x,j)=>{ const p=sesAvance(j,x); return `<button type="button" class="en-rail-i${p>=1?' ok':''}${j===i?' now':''}" onclick="sesIrA(${j})" aria-label="Ejercicio ${j+1}: ${esc(x.nm)}${p>=1?', hecho':''}"${j===i?' aria-current="step"':''}>${pic(basesEjercicioMini(x),'dumbbell','thumb')}<em class="en-rail-n" aria-hidden="true">${j+1}</em></button>`; }).join('');
-  const hechosN=ejs.filter((x,j)=>sesAvance(j,x)>=1).length;
+  const hechosN=ejs.filter((x,j)=>sesAvance(j,x)>=1).length, sig=ejs[i+1];
   let series='';
   if(especial){
     const r=rxTexto(e0,s), n=sesHechas(i);
@@ -614,7 +637,6 @@ function renderSes(){
     }
     series=`${btnTiempo?`<div class="en-tm-row">${btnTiempo}</div>`:''}<div class="en-sets en-sets-cine">${card}</div>`;
   }
-  const sig=ejs[i+1];
   cont.innerHTML=`
     <div class="en-s-top">
       <button type="button" class="en-icon-btn" aria-label="Salir de la sesión (se guarda lo que llevas)" onclick="sesSalir()">${ico('chevl')}</button>
@@ -647,6 +669,13 @@ function renderSes(){
       ${i>0?`<button type="button" class="en-btn en-btn-g en-btn-ic" aria-label="Ejercicio anterior" onclick="sesIr(-1)">${ico('chevl')}</button>`:''}
       ${sig?'':`<button type="button" class="en-btn en-btn-p" id="en-sig" data-pend="${sesAvance(i,e0)<1?1:0}" onclick="sesTerminar()">Terminar sesión</button>`}
     </div>`;
+  sesRailCentrar(cont);
+}
+// La tira de miniaturas se desliza de lado: deja a la vista el ejercicio actual sin mover la página
+function sesRailCentrar(cont){
+  const rail=cont&&cont.querySelector('.en-rail'), now=rail&&rail.querySelector('.now');
+  if(!rail||!now||rail.scrollWidth<=rail.clientWidth) return;
+  rail.scrollLeft=Math.max(0,now.offsetLeft-rail.offsetLeft-(rail.clientWidth-now.offsetWidth)/2);
 }
 // Tres datos grandes: series, repeticiones (o metros/segundos) y descanso, sin jerga
 function sesTresHTML(e0,aj,dist,dPlan,des){

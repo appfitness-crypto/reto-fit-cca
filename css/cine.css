@@ -458,14 +458,15 @@ html[data-theme="dark"] .dd-mus span.p{background:color-mix(in srgb,var(--cine-a
 .en-cambia[aria-expanded="true"]{background:#EEF2F6;color:#0A0E13;}
 .en-cambia .ico{width:17px;height:17px;}
 /* Avance con miniaturas */
-.en-rail{display:flex;gap:6px;}
-.en-rail-i{position:relative;flex:1;min-width:0;height:40px;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--cine-screen);cursor:pointer;}
+.en-rail{display:flex;gap:8px;align-items:center;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;padding:5px 5px;margin:-5px -5px;scroll-padding-inline:5px;}
+.en-rail::-webkit-scrollbar{display:none;}
+.en-rail-i{position:relative;flex:0 0 52px;width:52px;height:52px;scroll-snap-align:center;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--cine-screen);cursor:pointer;}
 .en-rail-i .pic{position:absolute;inset:0;border-radius:0;background:transparent;}
-.en-rail-i .pic img{object-fit:cover;object-position:50% 35%;opacity:.45;}
+.en-rail-i .pic img{object-fit:cover;object-position:50% 30%;opacity:.6;}
 .en-rail-i .pic-ph{display:none;}
-.en-rail-i.ok .pic img{opacity:.8;}
+.en-rail-i.ok .pic img{opacity:.85;}
 .en-rail-i.ok::after{content:"";position:absolute;right:5px;bottom:5px;width:14px;height:14px;border-radius:50%;background:var(--cine-musc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A0E13' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/10px no-repeat;}
-.en-rail-i.now{flex:1.8;box-shadow:inset 0 0 0 2px var(--cine-acc);}
+.en-rail-i.now{flex-basis:60px;width:60px;height:60px;outline:2px solid var(--cine-acc);outline-offset:2px;}
 .en-rail-i.now .pic img{opacity:1;}
 /* Una línea de datos y el consejo en una línea */
 .en-ses .en-ex h3{font-size:28px;margin-top:4px;}
@@ -1992,3 +1993,109 @@ html[data-theme="dark"] .pm-sem button.on{color:#0A0E13;}
 .bv-p small{display:block;margin-top:3px;font-size:13px;line-height:1.4;color:var(--mu);}
 .bv-p>button{grid-column:2;justify-self:start;min-height:44px;padding:0 18px;}
 .bv-d{width:100%;min-height:46px;}
+
+/* ═══ Logos de patrocinadores que se acomodan solos (js/82-patrocinadores-logos.js) ═══
+   La tarjeta toma el color de fondo del logo (--pl-bg) y su ancho sigue la proporción (--pl-r):
+   los logos anchos ocupan más ancho, los cuadrados menos, todos con la misma presencia (--pl-q = 1/√proporción). */
+.pl-t.pl-ok{background:var(--pl-bg,#fff);}
+.pl-t.pl-ok.pl-cla{box-shadow:inset 0 0 0 1px rgba(23,35,31,.08);}
+img.pl{display:block;object-fit:contain;}
+
+/* Aliados del reto (franja de Inicio): alto fijo, ancho según el logo */
+.pat-cm-f{gap:10px;}
+.pat-cm-i{width:auto;min-width:56px;max-width:150px;height:52px;padding:6px 12px;border-radius:14px;}
+.pat-cm-i img.pl{width:auto;height:calc(46px * var(--pl-q,.62));max-height:40px;max-width:126px;}
+.pat-cm-i.pl-ok.pl-cla{box-shadow:0 6px 14px -8px rgba(0,0,0,.6),inset 0 0 0 1px rgba(23,35,31,.08);}
+.pat-cm-i.pl-ok.pl-osc{box-shadow:0 6px 14px -8px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.14);}
+.pat-cm-i.pl-ok.pl-cuad{padding:5px 8px;}
+@media (min-width:700px){
+  .pat-cm-i{width:auto;height:60px;max-width:180px;padding:7px 14px;}
+  .pat-cm-i img.pl{height:calc(54px * var(--pl-q,.62));max-height:46px;max-width:150px;}
+}
+
+/* Presentado por (portada): el logo es una tarjeta de su color; si es ancho, se ensancha */
+.pat-firma img.pl{box-sizing:border-box;width:56px;height:56px;padding:5px;border-radius:14px;}
+.pat-firma img.pl.pl-ok{width:calc(56px * min(var(--pl-r,1), 1.9));background:var(--pl-bg,#fff);}
+.pat-firma img.pl.pl-ok.pl-cuad{padding:3px;}
+.pat-firma:has(img.pl-ancho) .pat-firma-t b{display:none;}   /* el logo ancho ya dice el nombre */
+@media (min-width:700px){
+  .pat-firma img.pl{width:68px;height:68px;}
+  .pat-firma img.pl.pl-ok{width:calc(68px * min(var(--pl-r,1), 1.9));}
+}
+
+/* Mini logos (barra, avisos, nutrición, muro, festejo): color del logo y un poco de aire */
+.pat-mini.lg{display:inline-grid;padding:0;border:0;}   /* .lg de estilos.css le ponía borde punteado y relleno */
+.pat-mini.pl-ok img.pl{box-sizing:border-box;width:100%;height:100%;padding:12%;}
+.pat-mini.pl-ok.pl-cuad img.pl{padding:6%;}
+.pat-mini.lg.pl-ok{width:calc(56px * min(var(--pl-r,1), 2.2));}
+.pat-mini.xl.pl-ok{width:calc(84px * min(var(--pl-r,1), 2.2));}
+.pat-mini.lg.pl-ok img.pl{padding:7px 9px;}
+.pat-mini.xl.pl-ok img.pl{padding:10px 14px;}
+
+/* Panel del director: lista "Publicados" sin amontonar */
+.pat-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 0;}
+.pat-row-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;}
+.pat-row .pat-lg.solo{box-sizing:border-box;width:84px;height:56px;padding:7px 9px;justify-content:center;border-radius:14px;background:#F3F5F6;overflow:hidden;}
+.pat-row .pat-lg.solo.pl-ok{background:var(--pl-bg,#fff);}
+.pat-row .pat-lg.solo img.pl{height:calc(50px * var(--pl-q,.62));max-height:40px;width:auto;max-width:100%;}
+.pat-row .pat-lg.solo:has(img) b{display:none;}
+.pat-row .av-row-t b{font-size:16px;line-height:1.2;}
+.pat-row .av-row-t span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.pat-row .tr-tag{align-self:start;white-space:nowrap;}
+.pat-row-lug{border-radius:14px;background:var(--in-bg2,rgba(127,127,127,.06));}
+.pat-row-lug summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;cursor:pointer;list-style:none;font-size:13px;color:var(--mu);line-height:1.35;}
+.pat-row-lug summary::-webkit-details-marker{display:none;}
+.pat-row-lug summary>span{flex:1;min-width:0;}
+.pat-row-lug summary b{color:var(--tx);font-weight:600;}
+.pat-row-lug summary em{flex:none;font-style:normal;font-weight:700;color:var(--tx);text-decoration:underline;text-underline-offset:3px;}
+.pat-row-lug[open] summary em{text-decoration:none;opacity:.7;}
+.pat-row-lug[open] summary em::after{content:" ▴";}
+.pat-row-lug .pat-lug{margin:0;padding:2px 12px 12px;}
+.pat-row .pat-acc{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:8px;}
+html[data-theme] .pat-row .pat-acc .tb-btn{grid-column:auto;justify-self:stretch;justify-content:center;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--tx) 16%,transparent);background:transparent;box-shadow:none;font:600 14px/1 var(--fb);color:var(--tx);}
+@media (max-width:520px){
+  .pat-row-h{grid-template-columns:auto minmax(0,1fr);}
+  .pat-row-h .tr-tag{grid-column:2;justify-self:start;}
+  .pat-row .pat-lg.solo{width:72px;height:52px;}
+  .pat-row .pat-acc{grid-template-columns:1fr 1fr;justify-content:stretch;}
+}
+
+/* ═══ Banner al tocar un patrocinador (patVer, js/60) ═══
+   Si la imagen es un logo (fondo liso o transparente), el marco toma su color y el logo va centrado con aire;
+   la foto difuminada de fondo se queda solo para carteles y fotos. Abajo, la promoción como cupón. */
+.pat-vis-i.pl-ok:not(.pl-foto){display:flex;align-items:center;justify-content:center;min-height:0;aspect-ratio:16/10;max-height:42vh;padding:7% 9%;background:var(--pl-bg);}
+.pat-vis-i.pl-ok:not(.pl-foto) .pat-big-bg{display:none;}
+.pat-vis-i.pl-ok:not(.pl-foto) .pat-vis-img{width:auto;height:auto;max-width:100%;max-height:100%;}
+.pat-vis-i.pl-ok.pl-cuad:not(.pl-foto){padding:5% 9%;}
+.pat-vis-i.pl-ok.pl-cla:not(.pl-foto){box-shadow:inset 0 0 0 1px rgba(23,35,31,.1);border-radius:24px;}
+.pat-prem-img.pl-ok:not(.pl-foto){background:var(--pl-bg);padding:18px 24px;}
+.pat-prem-img.pl-ok:not(.pl-foto) .pat-big-bg{display:none;}
+.pat-prem-img.pl-ok:not(.pl-foto) img.pl{max-height:150px;width:auto;max-width:100%;}
+
+.pat-info{margin-top:14px;display:grid;gap:12px;}
+.pat-info-h{display:flex;align-items:center;gap:10px;min-width:0;}
+.pat-info-h .pat-mini{width:40px;height:40px;border-radius:12px;}
+.pat-info-h>span:last-child{display:grid;gap:1px;min-width:0;}
+.pat-info-h small{font:700 11px/1.2 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--mu);}
+.pat-info-h b{font:700 16px/1.2 var(--fb);color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pat-cupon{position:relative;display:grid;gap:8px;padding:16px 16px 14px 20px;border-radius:18px;background:var(--in-bg2,rgba(127,127,127,.07));border:1.5px dashed color-mix(in srgb,var(--cine-acc) 55%,transparent);}
+.pat-cupon::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--cine-acc);}
+.pat-cupon-k{font:700 11px/1.2 var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--cine-acc);}
+.pat-cupon h2{margin:0;font-family:var(--fd);font-weight:800;font-size:26px;line-height:1.08;color:var(--tx);text-wrap:balance;}
+.pat-cupon p{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:14.5px;line-height:1.35;color:var(--tx);}
+.pat-cupon p .ico{flex:none;width:16px;height:16px;margin-top:2px;color:var(--cine-acc);}
+.pat-cupon .pat-cupon-f{font-size:13px;color:var(--mu);}
+.pat-cupon .pat-cupon-f .ico{color:var(--mu);}
+.pat-info .av-go{margin-top:2px;}
+/* Logo con fondo en degradado o viñeta: llena el marco, sin orilla interior */
+.pat-vis-i.pl-ok.pl-deg{padding:0;}
+.pat-vis-i.pl-ok.pl-deg .pat-vis-img{width:100%;height:100%;object-fit:contain;}   /* nunca se corta el logo */
+
+/* ═══ MASCOTA ANIMADA (js/83-mascota-animada.js) ═══ El lienzo va encima de la imagen fija, que se oculta al primer cuadro */
+.masc-viva{position:absolute;pointer-events:none;max-width:none;}
+img.masc-fija{visibility:hidden!important;}
+.ms-stage:has(.masc-viva) .ms-sh,.fn-stage:has(.masc-viva) .fn-sh{display:none;}
+.ms-bubble{width:max-content;max-width:min(200px,calc(50vw - 36px));}   /* frases largas: que no se salgan de la pantalla */
+/* Animada levanta pesas y vuela: su globo va arriba, para no taparla */
+.ms-stage:has(.masc-viva) .ms-bubble{left:auto;right:12px;top:58px;max-width:calc(100% - 16px);transform:translateY(6px);border-radius:18px 18px 4px 18px;}
+.ms-stage:has(.masc-viva) .ms-bubble.on{transform:none;}

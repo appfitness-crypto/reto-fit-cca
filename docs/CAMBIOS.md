@@ -1,3 +1,18 @@
+# Cambios — Lobo, gorila, rinoceronte y ajolote animados
+- **Mascota animada (js/83-mascota-animada.js):** además del Colibrí, ya se mueven el Lobo (cuerdas), el Gorila (mancuerna) y el Rinoceronte (balón) en Cría, y el Ajolote (salta la cuerda) en Joven, desde 300 puntos.
+- Cada una descarga solo sus poses (`js/mascotas/<id>.js`, ~300 KB). Las demás mascotas y etapas siguen con su imagen fija.
+- Service worker: `retofit-cca-v136`.
+
+---
+
+# Cambios — Colibrí Cría animado (a prueba)
+- **Mascota animada (js/83-mascota-animada.js):** quien tenga al Colibrí en Cría lo ve moverse en Inicio, "Mi compañero", la credencial del Perfil y el fin de sesión. Respira, parpadea, saluda, vuela, festeja y se duerme si lleva 5 días o más sin entrenar. En "Mi compañero" cada toque hace algo distinto.
+- Las demás mascotas y etapas siguen con su imagen fija. También se queda fija si falla la carga o si el celular pide menos movimiento.
+- Las poses (`js/mascotas/colibri.js`, ~280 KB) se descargan solo a quien las necesita.
+- Service worker: `retofit-cca-v135`.
+
+---
+
 # Cambios — Al entrar, el staff define primero su filosofía
 - **Bienvenida (js/79-alta-staff.js):** al entrar, el entrenador ve "Filosofía de entrenamiento" (con ella salen las rutinas de los socios que entran con su código) y el nutriólogo ve "Filosofía de nutrición" (con ella salen los planes de alimentación de los socios que dirección le asigna). Quien hace las dos cosas ve las dos, en orden. Al guardar una, vuelve la lista con la palomita y la que falta; al terminar las dos se cierra.
 - Puede tocar "Hacerlo después"; vuelve a salir en cada entrada hasta que estén listas.

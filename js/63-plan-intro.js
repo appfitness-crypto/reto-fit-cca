@@ -20,12 +20,13 @@ function retoCalHTML(s,strip,b,semA){
   const faseHoy=e&&e.fase;
   const fasesHTML=fases.length?`<div class="rc-fases">${fases.map(f=>`<span class="${faseHoy&&faseHoy.nombre===f.nombre?'on':''}" style="flex:${(f.hasta-f.desde+1)||1}">${esc(f.nombre)}</span>`).join('')}</div>`:'';
   const evSem=e&&e.estado==='en curso'&&e.evalSem;
+  // Menos texto: título, cuántas llevas y los días. Fases, rango y bloque viven al abrir las 12 semanas.
+  const sub=evSem?'Semana de evaluación':faseHoy&&e.estado==='en curso'?faseHoy.nombre:'';
   return `<section class="rcal${rcAbierto?' abierto':''}${evSem?' eval':''}" aria-label="Calendario del reto">
-    <div class="rc-h"><div><h2 class="rc-t">${esc(tit)}</h2><p class="rc-s">${rcRango()}${evSem?' · <b class="rc-ev">semana de evaluación</b>':''}</p></div>${bloque}</div>
-    ${fasesHTML}
+    <div class="rc-h"><div><h2 class="rc-t">${esc(tit)}</h2>${sub?`<p class="rc-s">${evSem?`<b class="rc-ev">${esc(sub)}</b>`:esc(sub)}</p>`:''}</div><span class="rc-cuenta"><b class="num">${ev.estaSemana} de ${meta}</b> hechas</span></div>
     <div class="en-strip rc-strip" role="group" aria-label="Días de esta semana">${strip}</div>
-    ${e?`<div class="rc-doce" id="rc-doce"${rcAbierto?'':' hidden'}>${rcDoceHTML(s,e)}</div>`:''}
-    <div class="rc-f"><span><b>${ev.estaSemana} de ${meta}</b> sesiones · racha ${ev.racha} ${ev.racha===1?'semana':'semanas'}</span>${e?`<button type="button" aria-expanded="${rcAbierto}" aria-controls="rc-doce" onclick="rcAlternar(this)">${rcAbierto?'Ver solo esta semana':'Ver las 12 semanas'}${ico('chev')}</button>`:''}</div>
+    ${e?`<div class="rc-doce" id="rc-doce"${rcAbierto?'':' hidden'}><p class="rc-s">${rcRango()}${ev.racha?' · racha '+ev.racha+' '+(ev.racha===1?'semana':'semanas'):''}</p>${fasesHTML}${rcDoceHTML(s,e)}</div>`:''}
+    ${e||bloque?`<div class="rc-f">${bloque}${e?`<button type="button" aria-expanded="${rcAbierto}" aria-controls="rc-doce" onclick="rcAlternar(this)">${rcAbierto?'Ver solo esta semana':'Ver las 12 semanas'}${ico('chev')}</button>`:''}</div>`:''}
   </section>`;
 }
 function rcDoceHTML(s,e){
@@ -87,21 +88,23 @@ function introConsejo(s,d){
 // Preparación agrupada: lubricación → frecuencia cardíaca → movilidad → calentamiento del entrenador, + aproximación de carga
 const INTRO_BLOQUES=[['lub','Lubricación articular','Suelta cada articulación sin cansarte'],['aer','Sube tu frecuencia cardíaca','Aeróbico suave para entrar en calor'],
   ['mov','Movilidad articular','Toca la foto para ver cómo se hace'],['libre','Calentamiento','']];
-function introPrepHTML(cal){
+function introPrepHTML(cal,ejs){
   const item=p=>`<label class="${p.img?'si-cal-img':''}">${p.img?`<span class="si-cal-th" onclick="event.preventDefault();abrirFicha({nm:${esc(JSON.stringify(p.t))},ms:'Movilidad',tip:${esc(JSON.stringify(p.det||''))}})">${pic(['ejercicios/mini-'+p.img,'ejercicios/'+p.img],'dumbbell','thumb')}</span>`:''}<input type="checkbox"><span>${esc(p.t)}${p.det?`<em>${esc(p.det)}</em>`:''}</span><small>${esc(p.v||'')}</small></label>`;
   const grupos=INTRO_BLOQUES.map(([b,tit,sub],n)=>{
     const l=cal.pasos.filter(p=>(p.bloque||'libre')===b); if(!l.length) return '';
     const t=b==='libre'&&cal.prep?'Además':tit;
     return `<div class="si-blq"><div class="si-blq-h"><b>${esc(t)}</b>${sub?`<small>${esc(sub)}</small>`:''}</div><div class="si-cal">${l.map(item).join('')}</div></div>`;
   }).join('');
-  const A=cal.aprox, pc=A&&A.on?aproxPcts(A):null;
-  const apx=pc?`<div class="si-apx">${ico('up')}<p><b>Aproximación de carga</b>Antes de la primera serie de ${A.a==='comp'?'cada ejercicio multiarticular':'cada ejercicio de fuerza'} haces ${pc.length} series ligeras: ${pc.map(p=>APROX_REPS[p]+' reps al '+p+'%').join(', ')} de tu peso de trabajo. En la sesión te decimos cuánto cargar.</p></div>`:'';
+  // Aproximación: el primer ejercicio de fuerza + los pesados que eligió el entrenador
+  const A=cal.aprox, iA=A&&A.on?aproxIndices(ejs,A):[], pc=iA.length?aproxPcts(A):null;
+  const nms=iA.map(i=>esc(ejs[i].nm)), donde=nms.length===1?nms[0]:nms.slice(0,-1).join(', ')+' y '+nms[nms.length-1];
+  const apx=pc?`<div class="si-apx">${ico('up')}<p><b>Aproximación de carga</b>Antes de ${donde} haces ${pc.length} series ligeras: ${pc.map(p=>APROX_REPS[p]+' reps al '+p+'%').join(', ')} de tu peso de trabajo, para que el cuerpo se acostumbre al peso antes de cargar fuerte. En la sesión te decimos cuánto cargar.</p></div>`:'';
   return grupos+apx;
 }
 function introHTML(s,k){
   const d=s.rutina[k], ejs=d.ejercicios, e=typeof retoEstado==='function'?retoEstado():null;
   const series=ejs.reduce((a,x)=>a+(parseInt(x.series)||0),0);
-  const grupos=[...new Set(ejs.map(x=>{ const g=slugImg(String(x.ms||'').split(/[·,]/)[0]), g1=g.split('-')[0]; return [g,g1,GRUPO_ALIAS[g],GRUPO_ALIAS[g1]].find(z=>z&&GRUPOS_IMG.has(z)); }).filter(Boolean))].slice(0,3);
+  const grupos=[...new Set(ejs.map(x=>{ const g=slugImg(String(x.ms||'').split(/[·,]/)[0]), g1=g.split('-')[0]; return [g,g1,GRUPO_ALIAS[g],GRUPO_ALIAS[g1]].find(z=>z&&GRUPOS_IMG.has(z)); }).filter(Boolean).map(z=>z==='recto'?'abdomen':z))].slice(0,3);   // recto y abdomen se llaman igual: uno solo
   const zonas=[...new Set(ejs.map(x=>{ const kb=typeof kbBuscar==='function'&&kbBuscar(x.nm); return kb&&DD_ZONA[kb.z]; }).filter(Boolean))];
   const cal=calPasosDia(s,d), calNom=cal.ent&&cal.fuente!=='sistema'?tc(cal.ent.nombre).split(' ')[0]:'', c=introConsejo(s,d);
   const chip=e?(e.estado==='en curso'?`Semana ${e.semana}${e.fase?' · '+esc(e.fase.nombre):''}`:e.estado==='antes'?`El reto arranca en ${e.faltan} días`:''):'';
@@ -119,7 +122,7 @@ function introHTML(s,k){
       ${zonas.length?`<div class="si-sec"><h2>Necesitas</h2></div><div class="si-eq">${zonas.map(z=>`<span>${esc(z)}</span>`).join('')}</div>`:''}
       <div class="si-sec"><h2>Prepárate</h2><small>${calMinutos(cal.pasos)} min</small></div>
       ${calNom?`<p class="si-cal-by">Así empieza ${esc(calNom)} sus sesiones</p>`:''}
-      ${introPrepHTML(cal)}
+      ${introPrepHTML(cal,ejs)}
       <div class="si-sec"><h2>Antes de empezar</h2></div>
       <ul class="si-tips">${INTRO_TIPS.filter(t=>!(cal.aprox&&cal.aprox.on&&/m[aá]s ligera/i.test(t))).map(t=>`<li>${ico('check')}<span>${esc(t)}</span></li>`).join('')}</ul>
       <div class="si-sec"><h2>Tu orden</h2><small>toca para ver la técnica</small></div>

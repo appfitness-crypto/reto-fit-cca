@@ -26,10 +26,10 @@ const GYM = {
   // ── Firebase de ESTE gimnasio (Configuración del proyecto → Tus apps → Configuración) ──
   firebase: {
     apiKey: "AIzaSyBxzcbK37hWFzXHuotDz_oRU9BxVfE_QMQ",
-    authDomain: "app-fitness-7cf1c.firebaseapp.com",
-    databaseURL: "https://app-fitness-7cf1c-default-rtdb.firebaseio.com",
-    projectId: "app-fitness-7cf1c",
-    storageBucket: "app-fitness-7cf1c.firebasestorage.app",
+    authDomain: "reto-fit-cca.firebaseapp.com",
+    databaseURL: "https://reto-fit-cca-default-rtdb.firebaseio.com",
+    projectId: "reto-fit-cca",
+    storageBucket: "reto-fit-cca.firebasestorage.app",
     messagingSenderId: "192344736973",
     appId: "1:192344736973:web:cc74dc6de40d634576d584"
   },

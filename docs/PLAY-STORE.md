@@ -1,7 +1,7 @@
 # Publicar en Play Store
 
 La app de Play Store es una "Trusted Web Activity": un envoltorio de Android que abre la web
-publicada en **https://app-fitness-7cf1c.web.app** a pantalla completa. Cuando cambias la web,
+publicada en **https://reto-fit-cca.web.app** a pantalla completa. Cuando cambias la web,
 la app se actualiza sola; solo vuelves a subir a Play Store si cambias el nombre, el ícono o el paquete.
 
 Todo se puede hacer desde el celular o la tablet.
@@ -16,7 +16,7 @@ Todo se puede hacer desde el celular o la tablet.
 3. **Guardarla en GitHub:** repositorio → **Settings → Secrets and variables → Actions → New repository secret**.
    - Name: `FIREBASE_SERVICE_ACCOUNT`
    - Secret: abre el `.json` con un editor de texto, copia **todo** el contenido y pégalo.
-4. **Publicar:** une el pull request a `main`. GitHub Actions publica en https://app-fitness-7cf1c.web.app
+4. **Publicar:** une el pull request a `main`. GitHub Actions publica en https://reto-fit-cca.web.app
    (pestaña **Actions** del repositorio para ver el avance). En cada pull request aparece además un enlace
    de vista previa para probar antes de unir.
 5. Si la publicación falla por permisos: Google Cloud Console → **IAM** → cuenta `firebase-adminsdk-…` → Editar →
@@ -27,7 +27,7 @@ Todo se puede hacer desde el celular o la tablet.
 
 ## Parte B · Crear el paquete de Android (PWABuilder)
 
-1. Abre **https://www.pwabuilder.com**, escribe `https://app-fitness-7cf1c.web.app` y toca **Start**.
+1. Abre **https://www.pwabuilder.com**, escribe `https://reto-fit-cca.web.app` y toca **Start**.
 2. **Package for stores → Android → Google Play → Generate package**. En las opciones:
    - **Package ID:** por ejemplo `com.tunombre.fitness`. **No se puede cambiar nunca** después de publicar.
    - **App name / Short name:** el nombre definitivo (se puede cambiar después en Play Console).
@@ -53,8 +53,8 @@ Todo se puede hacer desde el celular o la tablet.
 4. **Ficha de la tienda:** nombre, descripción corta y larga, ícono 512×512 (`icons/icon-maskable-512.png`),
    gráfico destacado 1024×500 y al menos 2 capturas de pantalla del celular.
 5. **Contenido de la app** (Política de la app):
-   - **Política de privacidad:** `https://app-fitness-7cf1c.web.app/privacidad.html`
-   - **Eliminación de datos / cuenta:** `https://app-fitness-7cf1c.web.app/eliminar-cuenta.html`
+   - **Política de privacidad:** `https://reto-fit-cca.web.app/privacidad.html`
+   - **Eliminación de datos / cuenta:** `https://reto-fit-cca.web.app/eliminar-cuenta.html`
    - **Acceso a la app:** da a Google una cuenta de prueba (correo y contraseña de un cliente con plan).
    - **Anuncios:** No.
    - **Clasificación del contenido:** cuestionario (categoría Salud y bienestar / Utilidad).

@@ -276,7 +276,7 @@ function menuPorcion(f,q){
   const a=MENU_ALIM[f], v=q*(a.por||1);
   if(a.u==='libre') return a.s;
   if(a.u==='g') return Math.round(v)+' g '+a.s;
-  if(a.u==='n') return Math.round(v)+' '+(Math.round(v)===1?a.s:a.pl);
+  if(a.u==='n'){ const r=Math.round(v*4)/4; return Number.isInteger(r)?r+' '+(r===1?a.s:a.pl):menuFrac(r)+' '+(r>1?a.pl:a.s); }   // ½ chile poblano
   if(a.u==='taza') return menuFrac(v)+' '+(v>1?'tazas ':'taza ')+a.s;
   if(a.u==='cdita') return menuFrac(v)+' '+(v>1?'cditas ':'cdita ')+a.s;
   return v<1 ? (v===0.5?'½ ':menuFrac(v)+' de ')+a.s : menuFrac(v)+' '+(v>1?a.pl:a.s);
@@ -314,9 +314,10 @@ function menuEscalar(p,T,esPre){
   for(const esc of [1,(1+f)/2,f]){
     let act=medir(comps.map(cp=>ajustar(cp,cp.q0*esc)));
     for(let it=0; act && it<80; it++){
+    // cada paso se ajusta a múltiplos del paso del ingrediente: pasos finos (5 g) no acumulan redondeo
       let sig=null;
       comps.forEach((cp,i)=>{ for(const d of [-cp.st,cp.st]){
-        const v=Math.round((act.q[i]+d)*100)/100; if(v<cp.min-1e-9||v>cp.max+1e-9) continue;
+        const v=Math.round(Math.round((act.q[i]+d)/cp.st)*cp.st*10000)/10000; if(v<cp.min-1e-9||v>cp.max+1e-9) continue;
         const q=act.q.slice(); q[i]=v; const r=medir(q); if(r && r.err<(sig?sig.err:act.err)) sig=r;
       }});
       if(!sig) break; act=sig;

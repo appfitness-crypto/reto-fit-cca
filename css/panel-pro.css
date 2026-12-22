@@ -171,6 +171,11 @@ html[data-theme="dark"] #s-panel,html[data-theme="dark"] .pn-box,html[data-theme
 /* ── Tarjetas: sólidas, borde fino, radio 12 ── */
 #staff-content :is(.fx-panel,.ev-card,.rt-day,.rt-ed,.pn-card,.nu-card,.tr-card){border-radius:12px!important;background:var(--sp-card)!important;box-shadow:var(--sp-sh)!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;}
 #staff-content .fx-sec h3{font-size:15px!important;font-weight:650!important;}
+/* El editor de ejercicio en celular/tableta es una hoja que flota sobre la lista: necesita fondo opaco
+   (con --sp-card, casi transparente, se leía lo de atrás a través de la hoja). */
+@media(max-width:1199.98px){
+  #staff-content .rt-ed{background:var(--dk2)!important;border-radius:22px 22px 0 0!important;border-top:1px solid var(--b2)!important;box-shadow:0 -18px 40px -20px rgba(0,0,0,.6)!important;}
+}
 #staff-content .fx-grid{padding:12px 20px 0!important;gap:16px!important;}
 @media(max-width:900px){ #staff-content .fx-grid{padding:12px 14px 0!important;} }
 #sdp-evolucion .fx-stats{display:none!important;}
@@ -489,3 +494,16 @@ html[data-theme="dark"] .sm-box .sm-tema button[aria-pressed="true"]{background:
 /* "Tu código" usa la misma hoja: botones con el mismo formato */
 .sm-box .qr-wa{min-height:46px!important;border-radius:10px!important;background:var(--sp-ac-g)!important;color:#fff!important;box-shadow:0 1px 2px rgba(20,86,120,.25)!important;font:600 15px/1 var(--sp-font)!important;}
 .sm-box .qr-acts .tb-btn{min-height:40px!important;border-radius:10px!important;border:0!important;background:var(--sp-btn)!important;box-shadow:var(--sp-btn-sh)!important;color:var(--sp-tx)!important;font:500 14px/1 var(--sp-font)!important;}
+
+/* Herramientas del nutriólogo: la ventana no cambia de tamaño al cambiar de pestaña */
+#modal-nr .pn-box{height:min(92vh,860px);height:min(92dvh,860px);}
+.pn-box .pn-sub button{flex:1 1 auto;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 3px;letter-spacing:-.1px;}
+
+/* Pasos del plan en teléfono: los pasos son círculos y solo el actual muestra su nombre */
+@media (max-width:600px){
+  .pn-box .pn-pasos{display:flex;}
+  .pn-box .pn-pasos button{flex:0 0 40px;flex-direction:row;gap:6px;padding:4px;font-size:13px;}
+  .pn-box .pn-pasos button span{display:none;}
+  .pn-box .pn-pasos button.on{flex:1 1 auto;padding:4px 10px;}
+  .pn-box .pn-pasos button.on span{display:inline;}
+}

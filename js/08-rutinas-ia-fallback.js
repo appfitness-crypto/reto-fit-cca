@@ -36,8 +36,8 @@ function detalleFilosofiaAvanzada(ph,objetivo){
   if(se.pliometria) L.push('Pliometría: '+{no:'no la usa',deportistas:'solo con deportistas',intermedio:'desde nivel intermedio',todos:'con todos en baja intensidad'}[se.pliometria]+'.');
   if(se.nunca) L.push('NUNCA programar: '+se.nunca);
   const ss=ph.sesion||{};
-  const txt={calentamiento:{movilidad:'movilidad general + activación',aproximacion:'series de aproximación del primer ejercicio',especifico:'activación específica del músculo del día'},
-    orden:{compuesto:'compuesto pesado primero y aislamiento al final',preagot:'a veces pre-agotamiento antes del compuesto',prioridad:'primero lo que el socio más necesita'},
+  // El calentamiento ya no va aquí: lo define el bloque "Cómo inicias tu sesión" (js/78-calentamiento-coach.js)
+  const txt={orden:{compuesto:'compuesto pesado primero y aislamiento al final',preagot:'a veces pre-agotamiento antes del compuesto',prioridad:'primero lo que el socio más necesita'},
     tempo:{controlado:'bajada lenta y controlada siempre',explosivo:'bajada controlada y subida explosiva',fase:'según la fase'},
     core:{diario:'algo de core en cada sesión',semanal:'2-3 bloques de core por semana',integrado:'core integrado en los compuestos'},
     cardio:{dias:'días propios de cardio',final:'bloque corto de zona 2 al final',intervalos:'intervalos y circuitos metabólicos',objetivo:'según el objetivo del socio'}};
@@ -1329,7 +1329,10 @@ function imgErr(el){
   if(r.length){ el.dataset.c=r.slice(1).join('|'); el.src=imgSrc(r[0]); } else { el.remove(); }
 }
 function iconoTipo(t){ t=slugImg(t); if(/cardio|hiit|resist/.test(t)) return 'heart'; if(/movil|yoga|flex|estir|core/.test(t)) return 'stretch'; if(/descanso|recuper/.test(t)) return 'moon'; return 'dumbbell'; }
-function basesSesion(tipo){ const t=slugImg(tipo), p=t.split('-')[0]; return ['sesiones/'+t,'sesiones/'+p,'sesiones/general']; }
+// "Hombros", "Glúteos"…: el plural usa la foto del singular (hombro.webp)
+// Tipos de día sin portada propia que usan la de otro (Core → el atleta de abdomen de Descanso/Torso)
+const SESION_ALIAS={core:'descanso',abdomen:'descanso',abs:'descanso'};
+function basesSesion(tipo){ const t=slugImg(tipo), p=t.split('-')[0], s=p.replace(/s$/,''), a=SESION_ALIAS[p]||SESION_ALIAS[s]; return [...new Set(['sesiones/'+t,'sesiones/'+p,'sesiones/'+s,...(a?['sesiones/'+a]:[]),'sesiones/general'])]; }
 // Nombres de ejercicio que usan la foto (y la ficha) de otro: en "X o Y" y "X / Y" va la del
 // primero, y una nota entre paréntesis no cambia el ejercicio.
 const EJ_ALIAS={
@@ -1345,7 +1348,6 @@ const EJ_ALIAS={
   'rotacion-externa-con-banda-codo-fijo':'rotacion-externa-con-banda',
   'movilidad-de-columna-gato-camello':'gato-camello',
   // Movilidad y estiramiento: rutinas completas y sus movimientos usan la imagen de su postura principal
-  'movilidad-articular-dinamica':'sentadilla-profunda',
   'sentadilla-profunda-con-pausa':'sentadilla-profunda',
   'movilidad-de-cadera-y-hombro':'estocada-con-rotacion-toracica',
   'zancada-baja-con-rotacion-de-torso':'estocada-con-rotacion-toracica',
@@ -1368,7 +1370,12 @@ const EJ_ALIAS={
   'aperturas-en-cable':'cruce-de-poleas',
   'curl-femoral-tumbado':'curl-femoral-acostado',
   'hip-thrust-con-barra':'hip-thrust',
-  'elevacion-de-talones':'elevacion-de-talones-de-pie'
+  'elevacion-de-talones':'elevacion-de-talones-de-pie',
+  // Potencia y acondicionamiento: variantes que se ven igual que su movimiento base
+  'saltos-de-bajo-impacto-aterrizaje-suave':'saltos-suaves-en-el-sitio',
+  'swing-con-balon-medicinal':'rotacion-explosiva-con-balon',
+  'intervalos-hiit-sprint-descanso':'sprints',
+  'lubricacion-articular':'movilidad-articular-dinamica'   // paso fijo de la preparación (js/78)
 };
 function slugEj(nm){ const n=slugImg(nm); return EJ_ALIAS[n]||n; }
 // Fotos que hay en img/grupos (si subes una nueva con otro nombre, agrégala aquí; mientras, se intenta por su nombre)

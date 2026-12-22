@@ -8,7 +8,7 @@
    → Los datos de Firebase NUNCA pasan por aquí (van directo).
    → Al desplegar cambios, sube CACHE_VERSION.
    ════════════════════════════════════════════════════════ */
-const CACHE_VERSION = 'retofit-cca-v118';
+const CACHE_VERSION = 'retofit-cca-v137';
 const PRECACHE_LOCAL = [
   './',
   './index.html',
@@ -24,6 +24,8 @@ const PRECACHE_LOCAL = [
   './css/transicion.css',
   './css/panel-pro.css',
   './css/preparacion.css',
+  './css/fuentes/barlow.css',
+  './css/plan-energia.css',
   './js/config.js',
   './js/00-conocimiento.js',
   './js/01-datos-firebase.js',
@@ -88,6 +90,7 @@ const PRECACHE_LOCAL = [
   './js/68-nutriologo.js',
   './js/69-ficha-orden.js',
   './js/70-plan-nutriologo.js',
+  './js/71-suplementos.js',
   './js/71-permisos-staff.js',
   './js/72-clases-recuestionario.js',
   './js/73-actividad-medida.js',
@@ -98,6 +101,8 @@ const PRECACHE_LOCAL = [
   './js/79-alta-staff.js',
   './js/80-panel-pro.js',
   './js/81-pdf-comida.js',
+  './js/82-patrocinadores-logos.js',
+  './js/83-mascota-animada.js',
   './img/qr/app.png',
   './js/22-resumen-coordinacion.js',
   './js/23-conocimiento-staff.js',

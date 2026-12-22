@@ -209,7 +209,7 @@ function abrirEntrenadores(){
   const tarjeta=(t,esCoord)=>{
     const socios=esCoord?[]:sociosDeEntrenador(t.id);
     const activos=socios.filter(s=>s.status==='activo').length, pend=socios.filter(s=>s.status==='pendiente').length;
-    const tieneFilo=t.filosofia && t.filosofia.tagline;
+    const tieneFilo=filoLlena(t), frase=t.filosofia&&t.filosofia.tagline&&String(t.filosofia.tagline).trim();
     return `<div style="border:1px solid var(--b);border-radius:12px;padding:16px;background:var(--gl);display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px">
       <div style="flex:0 0 auto">${t.foto||!tieneFilo?(typeof entAvatarHTML==='function'?entAvatarHTML(t,'ent-av ent-av-l'):''):svgRadarFilosofia(t.filosofia,54)}</div>
       <div style="flex:1;min-width:220px">
@@ -217,7 +217,7 @@ function abrirEntrenadores(){
           <div style="font-family:var(--fd);font-size:var(--fs-xl)">${esc(t.nombre)}</div>
           <span style="font-size:var(--fs-2xs);letter-spacing:.02em;color:var(--mu);font-family:var(--fb);border:1px solid var(--b);border-radius:10px;padding:2px 7px">${esc(entTipoLabel(t)).toUpperCase()}</span>
         </div>
-        <div style="font-size:var(--fs-xs);margin:5px 0;${tieneFilo?'color:var(--v);font-style:italic':'color:var(--mu)'}">${tieneFilo?'"'+esc(t.filosofia.tagline)+'"':'Sin filosofía definida todavía'}</div>
+        <div style="font-size:var(--fs-xs);margin:5px 0;${tieneFilo?'color:var(--v);font-style:italic':'color:var(--mu)'}">${frase?'"'+esc(frase)+'"':tieneFilo?'Filosofía guardada · falta su frase (paso 1)':'Sin filosofía definida todavía'}</div>
         <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">${(t.especialidades||[]).map(s=>`<span style="font-size:var(--fs-2xs);text-transform:uppercase;letter-spacing:.03em;background:var(--in-bg2);border:1px solid var(--b);color:var(--mu);padding:2px 7px;border-radius:20px">${esc(s)}</span>`).join('')||'<span style="font-size:var(--fs-2xs);color:var(--mu)">Sin especialidades registradas</span>'}</div>
         ${esCoord?'':`<div style="font-size:var(--fs-2xs);color:var(--mu);font-family:var(--fb)">${socios.length} socio${socios.length===1?'':'s'} asignado${socios.length===1?'':'s'} · ${activos} activos · ${pend} pendientes</div>`}
         ${esCoord?'':entAccesoHTML(t)}
