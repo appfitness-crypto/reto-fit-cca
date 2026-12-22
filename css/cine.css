@@ -2126,7 +2126,8 @@ img.masc-fija{visibility:hidden!important;}
 /* Sin franja: el puro logo en blanco sobre la foto (solo los que se les pudo quitar el fondo; foto o degradado se quedan) */
 .pat-cm.est-sola{background:none;box-shadow:none;padding:6px 0;}
 .pat-cm.est-sola .pat-cm-i img.pl{filter:drop-shadow(0 2px 8px rgba(0,0,0,.55));}
-.pat-cm.est-sola .pat-cm-i.pl-key img.pl{filter:brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0,0,0,.6));opacity:.95;}
+.pat-cm.est-sola.col-blanco .pat-cm-i.pl-key img.pl{filter:brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0,0,0,.6));opacity:.95;}
+.pat-cm.est-sola.col-original .pat-cm-i.pl-kclaro img.pl{filter:drop-shadow(0 2px 8px rgba(0,0,0,.55));opacity:1;}   /* logo blanco: sobre la foto se queda blanco */
 .pat-cm.est-sola .pat-cm-i i{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);}
 .pat-cm.est-sola .pat-cm-i:focus-visible{outline-color:#fff;}
 
@@ -2171,3 +2172,11 @@ img.masc-fija{visibility:hidden!important;}
 @media (max-width:1024px) and (max-height:740px){
   #s-registro .lg-ov{background:linear-gradient(180deg,rgba(17,26,23,.45) 0%,rgba(17,26,23,.78) 22%,rgba(17,26,23,.92) 44%,var(--cine-night,#111A17) 62%);}
 }
+
+/* Portada con tema Oscuro: la barra de arriba es oscura, así que el logo va en blanco (o en su color, si así lo eligió el director) */
+html[data-theme="dark"] .pat-firma.col-blanco img.pl-key{filter:brightness(0) invert(1);opacity:.95;}
+html[data-theme="dark"] .pat-firma:not(.est-clasico) img.pl-kclaro{filter:none;opacity:1;}
+html[data-theme="dark"] .pat-firma.col-blanco i{color:#fff;}
+.pm-col{margin-top:14px;padding-top:12px;border-top:1px solid var(--b);}
+.pm-col>b{font-size:14px;}
+.pm-col .tr-mu{margin:4px 0 8px;}
