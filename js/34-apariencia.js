@@ -31,7 +31,7 @@ const APAR_IMGS = {
 };
 const APAR_TEXTOS = {
   nombre:  {nm:'Nombre del gimnasio', max:60, def:()=>GYM.nombre},
-  titular: {nm:'Titular de la portada', max:60, def:()=>'Tu reto de 12 semanas\nempieza aquí.', lineas:true},
+  titular: {nm:'Titular de la portada', max:60, def:()=>'Tu reto\nempieza aquí.', lineas:true},
   sub:     {nm:'Frase de la portada', max:120, def:()=>'Tu rutina, tus pesos y la técnica de cada ejercicio, con tu entrenador.'},
   panel:   {nm:'Frase del panel del socio', max:60, def:()=>'Disciplina hoy,\nresultados mañana.', lineas:true}
 };

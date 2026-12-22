@@ -23,15 +23,16 @@ function rfDibujo(img){
   const [px,py] = (cs.objectPosition||'50% 50%').split(' ').map(v=>/%$/.test(v)?parseFloat(v)/100:0.5);
   return {x:r.left+(r.width-w)*px, y:r.top+(r.height-h)*py, w, h};
 }
-// Las tres piezas compartidas de una pantalla: foto, persona recortada y número
+// Las piezas compartidas de una pantalla: foto, persona recortada, número y "SEMANAS"
 function rfPiezas(raiz){
   if(!raiz) return null;
   const vis = el => el && el.getClientRects().length && getComputedStyle(el).display!=='none' ? el : null;
   const foto = vis(raiz.querySelector('.wc-pic img, .lg-ph:not(.lg-cut), .ci-bg'));
   const cut = vis(raiz.querySelector('.wc-cut, .lg-cut, .ci-cut'));
   const num = vis(raiz.querySelector('.wc-num, .lg-num, .rf-num'));
+  const sem = vis(raiz.querySelector('.wc-sem, .lg-sem'));
   const d = el => { if(!el) return null; const s = el.tagName==='IMG' ? rfDibujo(el) : (()=>{ const sp=el.querySelector('span'); const r=(sp||el).getBoundingClientRect(); return r.height?{x:r.left,y:r.top,w:r.width,h:r.height}:null; })(); return s?{el, r:s}:null; };
-  return {foto:d(foto), cut:d(cut), num:d(num), src:foto?foto.currentSrc||foto.src:''};
+  return {foto:d(foto), cut:d(cut), num:d(num), sem:d(sem), src:foto?foto.currentSrc||foto.src:''};
 }
 // La pieza nueva arranca donde estaba la vieja y se acomoda
 function rfDesde(nuevo, viejo){
@@ -81,7 +82,7 @@ function rfDesde(nuevo, viejo){
         const nueva = document.getElementById(id);
         [nueva, ...(nueva?nueva.querySelectorAll('.dash-section.on'):[])].forEach(el=>{ if(el&&el.getAnimations) el.getAnimations().forEach(a=>{ if(a.animationName==='fi') a.finish(); }); });
         const raiz = document.documentElement; raiz.classList.add('rf-moviendo');
-        rfDesde(ahora.foto, antes.foto); rfDesde(ahora.cut, antes.cut); rfDesde(ahora.num, antes.num);
+        rfDesde(ahora.foto, antes.foto); rfDesde(ahora.cut, antes.cut); rfDesde(ahora.num, antes.num); rfDesde(ahora.sem, antes.sem);
         setTimeout(()=>raiz.classList.remove('rf-moviendo'), RF_DUR+50);
       }
     }catch(e){ console.warn('rf transición',e); }
@@ -114,7 +115,7 @@ function rfIntro(){
       s.style.setProperty('--dy', (tr.top + tr.height*0.5 - (r.top + r.height/2)).toFixed(1)+'px');
     });
     sc.classList.remove('rf-doce'); sc.classList.add('rf-forma');
-    setTimeout(()=>{ n.remove(); sc.classList.remove('rf-forma'); if(sec) sec.classList.remove('rf-llega'); }, 2600);
+    setTimeout(()=>{ n.remove(); sc.classList.remove('rf-forma','cine-play'); if(sec) sec.classList.remove('rf-llega'); }, 2600);
   };
   setTimeout(forma, 900);
 }

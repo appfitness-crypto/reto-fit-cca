@@ -1,5 +1,5 @@
 {
-  "fuente": "Copia de img/hero/inicio.webp (remo con mancuerna en el gimnasio del club).",
-  "uso": "La portada y las pantallas de acceso usan la misma foto que la tarjeta de Inicio, para que la transición de js/76-transicion-portada.js se vea como una sola foto que cambia de lugar. La foto anterior (chava con mancuerna) está en docs/fotos-anteriores/.",
-  "createdAt": "2026-11-27"
+  "fuente": "Copia exacta de img/hero/inicio.webp.",
+  "uso": "Portada y pantallas de acceso: la misma foto que Inicio para que js/76-transicion-portada.js la mueva de una pantalla a otra. La anterior (remo) está en docs/fotos-anteriores/portada-remo.webp.",
+  "createdAt": "2026-12-22"
 }

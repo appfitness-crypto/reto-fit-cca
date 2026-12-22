@@ -1,6 +1,6 @@
 {
-  "fuente": "img/hero/inicio.webp (foto del club con remo con mancuerna)",
-  "proceso": "Persona recortada con rembg (modelo u2net_human_seg, alpha matting fg 240, bg 10, erode 8); la mancuerna se tomó del recorte con el modelo u2net y se unió a la máscara. Mismo tamaño y posición que la foto original para encimarla exacta.",
-  "uso": "Capa del socio encima del título gigante del entrenamiento de hoy en Inicio (css/cine.css). Solo se usa mientras la foto del panel sea la original.",
-  "createdAt": "2026-11-27"
+  "fuente": "img/hero/inicio.webp",
+  "proceso": "Persona recortada con rembg (u2net_human_seg). Mismo tamaño y posición que la foto para encimarla exacta.",
+  "uso": "Capa de la persona delante del 12. Solo se usa mientras la foto sea la original.",
+  "createdAt": "2026-12-22"
 }
