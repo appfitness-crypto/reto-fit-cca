@@ -1,3 +1,21 @@
+# Cambios — El gimnasio del club en portada, acceso, Inicio y sesiones
+- **Portada, acceso, registro e Inicio:** extensión de cuádriceps en la máquina Panatta del club, con vista amplia de los aparatos y los ventanales. El gimnasio es la foto real; la modelo se generó con IA.
+- **"12 SEMANAS" es una sola pieza:** el número va en contorno detrás de la modelo y "SEMANAS" delante. El número sigue saliendo de `GYM.reto.semanas`. El título de la portada queda en "Tu reto empieza aquí." (si dirección ya guardó otro en Apariencia, se respeta).
+- **Zoom:** la foto abre amplia en la portada y se acerca al llegar a Inicio (`js/76-transicion-portada.js`). Los encuadres de cada pantalla están en `css/transicion.css`.
+- En teléfonos bajitos el registro muestra solo la foto: el formulario ocupa el lugar del número.
+- **Sesiones:** Pecho (máquina de pecho), Pierna (cuádriceps) y Espalda (remo con mancuerna), en el gimnasio del club. Las personas se generaron con IA.
+- Las fotos anteriores están en `docs/fotos-anteriores/` (`portada-remo*`, `sesion-*`).
+- Service worker: `retofit-cca-v144`.
+
+---
+
+# Cambios — Foto real del club en Fuerza general y Accesorios
+- **Portadas de sesión:** `img/sesiones/general.webp` y `accesorios.webp` son ahora el salón de pesas del club, en lugar de los tenis sobre fondo verde (guardados en `docs/fotos-anteriores/sesiones-tenis.webp`).
+- `general` también es la foto de cualquier sesión sin portada propia (por ejemplo, Fortalecimiento seguro). Movilidad, cardio y las de cada músculo no cambian.
+- Service worker: `retofit-cca-v144`.
+
+---
+
 # Cambios — El Xolo corre a galope
 - **Mascota animada (js/83-mascota-animada.js):** el Xolo estira y recoge las cuatro patas en cada zancada. Cada pata gira completa desde la manga o la cadera, sin doblarse; también mueve orejas y cola y levanta polvo.
 - Service worker: `retofit-cca-v141`.
