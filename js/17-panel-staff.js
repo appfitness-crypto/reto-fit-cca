@@ -70,11 +70,11 @@ function staffMenu(){
   // Reto: mosaico de 2 columnas (el tablero ocupa todo el ancho)
   const reto=vis(['btn-tablero','btn-avisos','btn-reparto','btn-reglas','btn-patro']);
   if(reto.length) html+=`<div class="sm-g">Reto</div><div class="sm-tiles">${reto.map((b,i)=>`<button type="button" class="sm-tile${i===0&&b.id==='btn-tablero'?' ancho':''}" ${ir(b)}><span class="sm-ic">${icn(b)}</span><span class="sm-t">${esc(lb(b))}</span></button>`).join('')}</div>`;
-  html+=lista('Personas',['btn-ver-ent','btn-nuevo-ent','btn-claves-staff','btn-mi-codigo','btn-mi-filosofia','btn-nutri','btn-conocimiento']);
+  html+=lista('Personas',['btn-ver-ent','btn-nuevo-ent','btn-claves-staff','btn-consent','btn-mi-codigo','btn-mi-filosofia','btn-nutri','btn-conocimiento']);
   // Tema dentro de "Datos y sistema", como una fila más
   const tA=typeof temaActual==='function'?temaActual():'';
   const tema=`<div class="sm-li sm-tema-li"><span class="sm-ic">${ico(tA==='dark'?'moon':'sun')}</span><span class="sm-t">Tema</span><div class="sm-tema" role="group" aria-label="Tema de color">${[['light','sun','Claro'],['light2','spark','Salvia'],['dark','moon','Oscuro']].map(([t,i,n])=>`<button type="button" aria-pressed="${tA===t}" onclick="setTema('${t}');staffMenu()" aria-label="${n}">${ico(i)}<span>${n}</span></button>`).join('')}</div></div>`;
-  html+=lista('Datos y sistema',['btn-resumen','btn-apariencia','btn-lugares','btn-respaldo','btn-firebase','btn-reset'],tema);
+  html+=lista('Datos y sistema',['btn-resumen','btn-apariencia','btn-lugares','btn-respaldo','btn-firebase','btn-mi-aviso','btn-reset'],tema);
   let herr='';
   if(typeof verPerfilActivo==='function'){
     const on=verPerfilActivo();

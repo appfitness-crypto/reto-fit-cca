@@ -49,6 +49,7 @@ function abrirRegistro(tipo){
     : 'Crea tu cuenta, responde tu evaluación y la app arma tu plan.';
   document.getElementById('reg-btn-t').textContent = ent ? 'Crear mi cuenta del staff' : 'Crear cuenta y empezar';
   const rs=document.getElementById('reg-staff'); if(rs) rs.hidden=!ent;
+  const rp=document.getElementById('reg-priv'); if(rp) rp.checked=false;
   cuentaErr('reg-err','');
   go('s-registro');
 }
@@ -60,6 +61,7 @@ async function crearCuenta(){
   if(!nombre || nombre.length<2){ cuentaErr('reg-err','Escribe tu nombre.'); return; }
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)){ cuentaErr('reg-err','Revisa el correo: no parece válido.'); return; }
   if(pass.length<6){ cuentaErr('reg-err','La contraseña debe tener al menos 6 caracteres.'); return; }
+  if(!regPrivOk()) return;   // js/84-consentimientos.js
   if(cuentaSinFirebase('reg-err')) return;
   if(cuentaTipo==='entrenador') return altaStaffCrear(nombre, correo, pass);   // js/79-alta-staff.js
   cuentaErr('reg-err','');
@@ -77,6 +79,7 @@ async function crearCuenta(){
     }
     try{ await user.updateProfile({displayName:nombre}); }catch(e){}
     fbUid=user.uid;
+    consentRegistrar(user,'registro','cliente',nombre);   // sin esperar: si falla la red, se reintenta al volver a entrar
     document.getElementById('reg-pass').value='';
     if(cuentaTipo==='entrenador'){
       const ent=await entRegistrarPerfil(user.uid, nombre);
@@ -192,6 +195,7 @@ async function entrarConCuenta(user){
 function empezarPlanCliente(nombre){
   if(nombre){ qAnswers.nombre=nombre; const i=document.getElementById('qi-nom'); if(i){ i.value=nombre; i.dispatchEvent(new Event('input')); } }
   startQuiz();
+  consentRevisar();
 }
 // Abre el plan del cliente (lo que antes hacía el código de 4 dígitos)
 function abrirPlanSocio(socio){
@@ -206,6 +210,7 @@ function abrirPlanSocio(socio){
   refreshDash();
   dashTab('inicio');
   go('s-dash');
+  consentRevisar();
 }
 
 async function recuperarPass(){
@@ -320,7 +325,10 @@ async function cuentaBorrar(pw){
       await fbDB.ref(p).remove();
     }
     guardarLocal();
+    // Su registro del aviso de privacidad también se borra (sin las reglas nuevas publicadas no hay nada que borrar)
+    await fbDB.ref('/consentimientos/'+uid).remove().catch(e=>{ if(!String(e&&(e.code||e.message)||'').toLowerCase().includes('permission')) throw e; });
     await u.delete();
+    consLocalGuardar(uid,null);
   }catch(e){
     console.warn('cuentaBorrar',e);
     showToast('No se pudo terminar de eliminar tu cuenta: '+cuentaMsgError(e)+' Inténtalo de nuevo.');

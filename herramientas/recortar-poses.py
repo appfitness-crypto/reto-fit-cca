@@ -17,13 +17,31 @@ HOJAS={
  'rinoceronte':{'frente':(214,464),'ojos':(599,464),'boca':(983,464),'saluda':(1365,467),
             'pesa':(213,976),'festeja':(600,930),'pulgar':(985,976),'duerme':(1370,973)},
  'colibri':{'frente':(222,472),'ojos':(606,472),'boca':(989,472),'saluda':(1374,472),
-            'vuela':(205,945),'festeja':(592,945),'pulgar':(990,973),'duerme':(1377,973)}}
+            'vuela':(205,945),'festeja':(592,945),'pulgar':(990,973),'duerme':(1377,973)},
+ # Segunda tanda de Crías: hojas con la fila de abajo empezando en y=474 (ver CORTE)
+ 'ajolote1':{'frente':(237,438),'ojos':(621,438),'boca':(1005,438),'saluda':(1372,434),
+            'cuerda':(222,927),'festeja':(597,921),'pulgar':(998,928),'duerme':(1388,931)},
+ 'panda':  {'frente':(215,446),'ojos':(595,446),'boca':(966,446),'saluda':(1344,445),
+            'pesa':(210,980),'festeja':(600,943),'pulgar':(971,980),'duerme':(1365,980)},
+ 'jaguar': {'frente':(230,457),'ojos':(608,457),'boca':(985,457),'saluda':(1354,457),
+            'salta':(228,955),'festeja':(600,919),'pulgar':(978,958),'duerme':(1361,958)},
+ 'buho':   {'frente':(238,459),'ojos':(621,459),'boca':(1007,459),'saluda':(1371,457),
+            'medita':(204,970),'festeja':(595,935),'pulgar':(995,971),'duerme':(1356,974)},
+ 'xolo':   {'frente':(242,464),'ojos':(615,464),'boca':(983,464),'saluda':(1344,463),
+            'corre':(210,943),'festeja':(605,955),'pulgar':(977,967),'duerme':(1358,965)},
+ 'leon':   {'frente':(257,446),'ojos':(620,446),'boca':(988,446),'saluda':(1334,446),
+            'box':(205,952),'festeja':(600,915),'pulgar':(985,952),'duerme':(1383,952)},
+ 'venado': {'frente':(242,458),'ojos':(620,458),'boca':(1004,458),'saluda':(1361,458),
+            'pesa':(228,976),'festeja':(575,933),'pulgar':(976,978),'duerme':(1346,977)},
+ 'aguila': {'frente':(231,451),'ojos':(615,451),'boca':(999,451),'saluda':(1369,451),
+            'pesa':(232,970),'festeja':(597,909),'pulgar':(995,970),'duerme':(1366,970)}}
+CORTE=474 if sys.argv[1] in ('ajolote1','panda','jaguar','buho','xolo','leon','venado','aguila') else None
 MID=sys.argv[1]; ANCLAS=HOJAS[MID]
 im=np.asarray(Image.open(sys.argv[2]).convert('RGB')).astype(np.float32)
 hh,ww,_=im.shape; ch,cw=hh//2,ww//4
 def suave(x,a,b): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 def recorta(k,nm):
-    r,c=divmod(k,4); X0=max(0,c*cw-60); X1=min(ww,(c+1)*cw+60); a=im[r*ch:(r+1)*ch,X0:X1]
+    r,c=divmod(k,4); X0=max(0,c*cw-60); X1=min(ww,(c+1)*cw+60); Y0=(CORTE or ch)*r; fin=hh if r else (CORTE or ch); a=im[Y0:fin,X0:X1]
     borde=np.concatenate([a[:3].reshape(-1,3),a[:,:3].reshape(-1,3),a[:,-3:].reshape(-1,3)]); bg=np.median(borde,0)
     d=np.sqrt(((a-bg)**2).sum(2))
     lab,_=ndi.label(d<15); o=set(np.unique(np.r_[lab[0],lab[-1],lab[:,0],lab[:,-1]]))-{0}
@@ -38,11 +56,11 @@ def recorta(k,nm):
     idx=ndi.distance_transform_edt(~dentro,return_distances=False,return_indices=True)
     F=a[idx[0],idx[1]]; v=F-bg; al=((a-bg)*v).sum(2)/np.maximum((v*v).sum(2),1)
     al=np.where(dentro,1,np.clip(al,0,1)*ndi.binary_dilation(fig,iterations=1)); rgb=np.where(dentro[...,None],a,F)
-    if nm=='cuerda':   # la cuerda se borra: la dibuja el motor, girando
+    if nm=='cuerda' and MID=='ajolote':   # la cuerda se borra: la dibuja el motor, girando
         yy,xx=np.mgrid[0:ch,0:X1-X0]; ex=((xx+X0-224)/140)**2+((yy+r*ch-765)/210)**2
         al[(yy+r*ch>773)&(ex>.81)]=0
-    out=np.zeros((H,W,4),np.float32); ax,ay=ANCLAS[nm]; ox,oy=CX-(ax-X0),PY-(ay-r*ch)
-    y0,y1=max(0,oy),min(H,oy+ch); x0,x1=max(0,ox),min(W,ox+X1-X0)
+    out=np.zeros((H,W,4),np.float32); ax,ay=ANCLAS[nm]; ox,oy=CX-(ax-X0),PY-(ay-Y0)
+    y0,y1=max(0,oy),min(H,oy+fin-Y0); x0,x1=max(0,ox),min(W,ox+X1-X0)
     out[y0:y1,x0:x1]=np.dstack([rgb,al*255])[y0-oy:y1-oy,x0-ox:x1-ox]
     return out
 P={n:recorta(i,n) for i,n in enumerate(ANCLAS)}
@@ -114,7 +132,7 @@ if MID=='lobo':   # las cuerdas de batalla se borran: las dibuja el motor, ondea
 # Pies del colibrí al pedalear y brazos del lobo con las cuerdas: piezas aparte, para que se muevan sin estirarse.
 def cercano(img,ok):
     j=ndi.distance_transform_edt(~ok,return_distances=False,return_indices=True); return img[...,:3][j[0],j[1]]
-def pieza(pose,nombre,contorno,debajo,oculto=None):
+def pieza(pose,nombre,contorno,debajo,oculto=None,evita=None,sola=False):
     """Saca una pieza de la pose · debajo: polígono del cuerpo que tapaba (se rellena) · oculto: tramo que queda bajo otra pieza"""
     q=P[pose]; m=contorno; c=q.copy(); c[...,3]*=m
     if oculto is not None:
@@ -122,9 +140,12 @@ def pieza(pose,nombre,contorno,debajo,oculto=None):
         borde=ndi.binary_dilation(oculto>.02,iterations=3); ok=ndi.binary_erosion(c[...,3]>250,iterations=1)&~borde
         t=(oculto>0)|(borde&(c[...,3]>0)); col=ndi.gaussian_filter(cercano(c,ok),(1,1,0)); c[t,:3]=col[t]
         c[...,3]=np.maximum(c[...,3],oculto*255); une=ndi.binary_closing(c[...,3]>128,iterations=2)&borde; c[une,:3]=col[une]; c[une,3]=255
+    if sola:   # solo la figura más grande, sin rebabas
+        l,k=ndi.label(c[...,3]>60); c[~ndi.binary_dilation(l==1+np.argmax(ndi.sum(l>0,l,np.arange(1,k+1))),iterations=1),3]=0
     P[nombre]=c
     # junto a la pieza el cuerpo se conserva hasta el filo (si no, queda una rayita de fondo), pero con color del cuerpo
     aro=(ndi.grey_dilation(m,size=(7,7))>.02); limpio=ndi.binary_erosion(q[...,3]>250,iterations=1)&~aro
+    if evita is not None: limpio&=evita<.01
     a=q[...,3]*(1-m); yb,xb=np.mgrid[-3:4,-3:4]
     firme=ndi.binary_dilation(ndi.binary_opening((a>128)|(debajo>.5),structure=xb*xb+yb*yb<=9),iterations=1)
     a[aro&~firme]=0; a=np.maximum(a,255*debajo)
@@ -194,13 +215,64 @@ if MID=='rinoceronte':
     brazo(de_zoom([(170,368),(195,352),(215,338),(228,330),(285,290),(298,280),(303,250),(300,200),(312,172),(340,165),(380,190),(440,140),(490,150),(560,200),(570,310),(480,420),(400,470),(330,500),(250,545),(170,592)],0,240,200),285,derecho=True)
 if MID=='colibri':
     brazo(de_zoom([(188,300),(220,295),(262,285),(275,260),(300,225),(297,180),(310,163),(335,160),(352,190),(400,190),(450,175),(520,260),(515,370),(420,400),(330,420),(232,478),(205,430),(180,380),(175,340)],0,240,200),290,derecho=True,manga=de_zoom([(197,304),(182,342),(188,380),(212,430),(236,466),(205,462),(165,420),(142,375),(145,335),(165,306)],0,240,200))
+# ── Segunda tanda de Crías: todo se mide en la hoja original (los contornos pueden pasarse sobre el fondo) ──
+CARAS2={ # zona fija para alinear (x0,y0,x1,y1) · ojos (cx,cy,rx,ry) · boca · ¿la boca cambia la silueta?
+ 'ajolote1':((170,92,280,125),(234,167,98,42),(246,219,64,30),False),
+ 'panda':((130,36,280,108),(214,157,92,40),(222,216,62,32),False),
+ 'jaguar':((140,60,280,108),(236,150,96,44),(250,213,60,32),False),
+ 'buho':((100,75,230,112),(236,162,106,56),(250,203,46,44),False),
+ 'xolo':((180,80,300,150),(250,196,82,42),(270,253,68,36),False),
+ 'leon':((170,60,280,108),(262,142,84,48),(288,199,66,37),True),
+ 'venado':((170,110,270,150),(238,184,86,38),(264,228,58,34),True),
+ 'aguila':((120,45,260,82),(230,126,96,48),(252,176,64,46),False)}
+BRAZOS={ # brazo que saluda, por detrás de la manga: contorno, tramo oculto bajo la manga, y lo que tapaba de la cara
+ 'ajolote1':([(1428,251),(1426,254),(1425,257),(1427,266),(1430,278),(1433,287),(1436,292),(1441,292),(1480,275),(1530,268),(1530,205),(1490,208),(1467,211),(1464,232),(1445,243)],[(1427,256),(1416,262),(1424,289),(1436,291)],None),
+ 'panda':([(1430,231),(1429,236),(1431,247),(1435,258),(1440,269),(1444,276),(1450,274),(1480,262),(1522,245),(1520,178),(1485,178),(1470,182),(1462,195),(1456,203),(1449,207),(1446,214),(1445,221),(1437,227)],[(1429,237),(1421,245),(1431,272),(1443,275)],None),
+ 'jaguar':([(1426,239),(1425,241),(1428,246),(1431,254),(1433,264),(1433,274),(1432,283),(1435,287),(1470,272),(1528,270),(1528,208),(1480,196),(1461,198),(1461,215),(1456,226),(1445,229)],[(1426,243),(1418,249),(1422,280),(1432,282)],None),
+ 'buho':([(1429,255),(1426,261),(1425,267),(1427,277),(1431,290),(1436,300),(1440,306),(1447,306),(1480,282),(1530,262),(1525,190),(1485,195),(1475,210),(1465,218),(1465,212),(1462,205),(1457,202),(1452,203),(1449,208),(1449,218),(1447,227),(1444,235),(1443,241),(1435,250)],[(1428,258),(1421,263),(1428,296),(1439,304)],[(1446,197),(1459,197),(1458,211),(1453,226),(1446,239),(1441,243),(1443,232),(1446,215)]),
+ 'xolo':([(1423,276),(1422,279),(1424,285),(1427,296),(1429,308),(1429,318),(1432,323),(1470,305),(1512,295),(1510,234),(1475,234),(1460,240),(1453,256),(1440,265)],[(1423,281),(1415,285),(1421,318),(1429,319)],None),
+ 'leon':([(1366,240),(1372,245),(1378,253),(1383,264),(1386,275),(1389,290),(1430,266),(1450,255),(1515,245),(1515,165),(1470,160),(1445,165),(1433,185),(1432,198),(1424,204),(1414,213),(1404,220),(1388,228),(1382,232)],[(1367,243),(1373,247),(1379,255),(1384,266),(1387,277),(1388,288),(1372,280),(1364,250)],None),
+ 'venado':([(1408,252),(1407,254),(1411,259),(1416,268),(1419,278),(1420,288),(1423,292),(1465,262),(1508,256),(1508,203),(1465,197),(1444,197),(1444,212),(1441,230),(1425,243)],[(1408,257),(1401,262),(1411,290),(1420,288)],None),
+ 'aguila':([(1408,203),(1407,206),(1409,222),(1414,240),(1418,253),(1420,259),(1425,262),(1450,250),(1470,232),(1528,215),(1528,155),(1470,138),(1446,138),(1446,155),(1436,170),(1432,185),(1420,191)],[(1407,209),(1400,214),(1409,252),(1419,256)],None)}
+def hj(pose,pts,centro=0):
+    ax,ay=ANCLAS[pose]; g=Image.new('L',(W*4,H*4))
+    if pts: ImageDraw.Draw(g).polygon([((x-ax+CX)*4,(y-ay+PY)*4) for x,y in pts],fill=255)
+    return np.asarray(g.resize((W,H),Image.BOX)).astype(np.float32)/255
+if MID in CARAS2:
+    z,oj,bo,sil=CARAS2[MID]; ax,ay=ANCLAS['frente']; o,b=P.pop('ojos'),P.pop('boca'); M=lambda c:(c[0]-ax+CX,c[1]-ay+PY,c[2],c[3])
+    z=(z[0]-ax+CX,z[1]-ay+PY,z[2]-ax+CX,z[3]-ay+PY)
+    P['parpadeo']=parche(f,o,M(oj),mover=alinea(f,o,z,8)); P['habla']=parche(f,b,M(bo),mover=alinea(f,b,z,8),silueta=sil)
+    c,oc,tapa=BRAZOS[MID]; pieza('saluda','brazo',hj('saluda',c),hj('saluda',tapa),oculto=hj('saluda',oc),sola=True)
+if MID=='jaguar':   # brazos y piernas sueltos, por detrás de mangas y short, para los saltos de tijera
+    for n,c,oc in [
+     ('brazo1',[(151,708),(152,715),(152,728),(149,740),(144,749),(138,750),(90,745),(35,740),(35,655),(100,655),(108,680),(112,690),(130,700),(146,706)],[(152,712),(160,716),(158,742),(146,748)]),
+     ('brazo2',[(301,710),(304,718),(308,732),(309,745),(308,752),(312,755),(350,742),(400,745),(400,668),(344,668),(340,690),(337,700),(325,703)],[(302,714),(295,718),(300,750),(308,750)]),
+     ('pierna1',[(135,846),(140,844),(149,850),(160,859),(170,870),(180,883),(176,889),(152,907),(145,915),(150,965),(50,965),(50,880),(95,868)],[(141,845),(155,840),(186,868),(180,883)]),
+     ('pierna2',[(315,843),(310,844),(300,851),(290,861),(280,872),(270,883),(273,889),(296,903),(304,914),(300,965),(400,965),(400,875),(345,868)],[(309,845),(297,840),(264,868),(270,882)])]:
+        pieza('salta',n,hj('salta',c),hj('salta',None),oculto=hj('salta',oc),sola=True)
+if MID=='leon':
+    pieza('box','golpe',hj('box',[(269,703),(266,710),(258,717),(250,721),(253,733),(257,748),(259,760),(260,768),(266,760),(290,753),(320,745),(345,747),(405,755),(405,672),(360,673),(335,678),(312,684),(300,693)]),hj('box',None),oculto=hj('box',[(267,706),(260,717),(252,722),(255,733),(259,748),(261,760),(260,766),(243,762),(236,726)]))
+if MID=='xolo':
+    g=lambda p:hj('corre',p); puno=g([(198,855),(200,848),(207,840),(218,833),(232,830),(246,833),(256,841),(260,850),(260,856),(257,850),(250,843),(238,840),(225,842),(214,849),(206,858),(204,866),(206,871),(200,864)])
+    P['manga1']=P['corre'].copy(); P['manga1'][...,3]*=puno
+    # la playera casi se confunde con el fondo: su orilla de arriba se rehace lisa
+    lomo=g([(176,771),(184,773),(193,776),(203,779.5),(212,781.5),(222,780),(228,790),(176,790)]); zona=g([(180,764),(195,764),(199,770),(205,776),(212,780),(221,783),(221,788),(180,788)])>.5; q=P['corre']
+    firme=ndi.binary_erosion(q[...,3]>250,iterations=3); col=cercano(q,firme); t=zona&(q[...,3]<255)|zona&(lomo<1); q[t,:3]=col[t]; q[zona,3]=255*lomo[zona]
+    # cada pata gira sobre un disco escondido bajo la manga o el cuerpo: así puede abrir y cerrar mucho sin dejar huecos
+    disco=lambda x,y,r:g([(x+r*np.cos(a),y+r*np.sin(a)) for a in np.linspace(0,2*np.pi,40)])
+    def pata(n,c,d,debajo=None,**k): m=g(c); pieza('corre',n,m,g(debajo),oculto=disco(*d)*(1-m),sola=True,**k)
+    c1=[(257,850),(250,843),(238,840),(225,842),(214,849),(206,858),(204,866),(206,871),(216,887),(240,915),(248,950),(315,950),(315,905),(292,899),(285,893),(270,869),(260,855)]
+    pata('pata1',c1,(232,866,29),[(204,866),(214,849),(238,840),(257,850),(270,869),(245,880),(216,887),(206,872)],evita=ndi.binary_dilation(puno>0,iterations=4)|ndi.binary_dilation(g(c1)>0,iterations=3))
+    pata('pata2',[(326,830),(321,827),(311,831),(303,842),(296,855),(291,866),(290,872),(293,875),(330,887),(345,900),(395,900),(395,845),(360,840)],(306,850,25))
+    pata('pata3',[(134,866),(148,870),(170,878),(197,885),(192,897),(165,902),(152,937),(100,945),(103,895),(122,868)],(166,872,22))
+    pata('pata4',[(87,824),(82,832),(72,844),(71,849),(77,860),(84,867),(75,890),(55,900),(25,885),(25,865),(58,815),(74,812),(82,817)],(89,843,14))
 res={}
 for n,a in P.items():
     b=io.BytesIO(); Image.fromarray(a.clip(0,255).astype(np.uint8),'RGBA').save(b,'WEBP',quality=92,method=6)
     res[n]='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode(); 
 open(sys.argv[3],'w').write('// Generado con herramientas/recortar-poses.py\n(window.POSES=window.POSES||{}).'+MID+'='+json.dumps(res,indent=1)+';\n')
 if len(sys.argv)>4:
-    S=Image.new('RGB',(W*5,H*2),'#A6E241')
+    S=Image.new('RGB',(W*5,H*3),'#A6E241')
     for i,(n,a) in enumerate(P.items()):
         g=Image.fromarray(a.clip(0,255).astype(np.uint8),'RGBA'); S.paste(g,((i%5)*W,(i//5)*H),g)
     S.save(sys.argv[4])

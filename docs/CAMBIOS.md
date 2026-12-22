@@ -1,3 +1,28 @@
+# Cambios — El Xolo corre a galope
+- **Mascota animada (js/83-mascota-animada.js):** el Xolo estira y recoge las cuatro patas en cada zancada. Cada pata gira completa desde la manga o la cadera, sin doblarse; también mueve orejas y cola y levanta polvo.
+- Service worker: `retofit-cca-v141`.
+
+---
+
+# Cambios — Las 12 Crías ya están animadas
+- **Mascota animada (js/83-mascota-animada.js):** se suman Ajolote (cuerda), Xolo (corre), Panda (pesa rusa), Jaguar (saltos de tijera), Búho (medita), Águila (mancuernas), Venado (pelota) y León (box) en Cría. Con esto, todas las mascotas empiezan animadas.
+- Cada una descarga solo sus poses (`js/mascotas/<id>.js`, ~300 KB; la Cría del Ajolote es `ajolote1.js`). De Joven en adelante siguen con su imagen fija, salvo el Ajolote Joven.
+- Service worker: `retofit-cca-v140`.
+
+---
+
+# Cambios — Aviso de privacidad al registrarse, copia en Perfil y registro del director
+- **Al crear la cuenta** (cliente o staff) hay que marcar la casilla del Aviso de Privacidad. Antes el cliente lo aceptaba al final de la evaluación, cuando ya había dado sus datos de salud; esa casilla se quitó.
+- **Perfil → Aviso de privacidad:** el texto completo con la fecha y hora en que lo aceptó. El staff tiene su copia en Menú → Aviso de privacidad.
+- **Director → Menú → Avisos de privacidad aceptados (js/84-consentimientos.js):** nombre, correo, fecha, hora, versión y medio de cada persona; buscador, filtro de pendientes y descarga para Excel. Los socios anteriores salen con la fecha que ya tenía su expediente.
+- **Quien no ha aceptado la versión vigente** ve el aviso al entrar. Para volver a pedirlo a todos, sube `privacidad.version` en `js/config.js`.
+- **Responsable:** Reto Fit CCA, del Club Campestre de Aguascalientes. El aviso sube a la versión 1.1, así que los socios actuales lo aceptan una vez más al entrar.
+- **Datos:** `/consentimientos/<uid>/<llave>` con la hora del servidor. Las reglas solo dejan agregar: nadie puede cambiar una aceptación. Se borra únicamente cuando la persona elimina su cuenta, como promete el aviso.
+- **Necesita las reglas nuevas** (`firebase-rules.json`); se publican solas al unir a `main`.
+- Service worker: `retofit-cca-v139`.
+
+---
+
 # Cambios — Lobo, gorila, rinoceronte y ajolote animados
 - **Mascota animada (js/83-mascota-animada.js):** además del Colibrí, ya se mueven el Lobo (cuerdas), el Gorila (mancuerna) y el Rinoceronte (balón) en Cría, y el Ajolote (salta la cuerda) en Joven, desde 300 puntos.
 - Cada una descarga solo sus poses (`js/mascotas/<id>.js`, ~300 KB). Las demás mascotas y etapas siguen con su imagen fija.
