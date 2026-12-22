@@ -1,0 +1,93 @@
+/* ═══ Reto Fit CCA · Pantalla "Mi compañero" ═══
+   Mismo lenguaje que Inicio: arriba una escena oscura con esquinas redondeadas abajo (como la portada),
+   el nombre gigante en el color de acento del tema detrás de la mascota, y abajo tarjetas de vidrio
+   como "Esta semana". El marcado lo arma mascotaAbrir() en js/59-cine.js; las animaciones de entrada
+   siguen en css/cine.css (.cine-play). Se carga después de css/cine.css. */
+
+#s-mascota .ms-w{padding-top:0;}
+#s-mascota .ms-hero{position:relative;overflow:hidden;padding-top:env(safe-area-inset-top,0px);border-radius:0 0 30px 30px;color:var(--cine-on);
+  background:radial-gradient(120% 70% at 50% 78%,color-mix(in srgb,var(--cine-acc) 22%,transparent),transparent 60%),linear-gradient(180deg,var(--cine-deep2),var(--cine-night) 78%);}
+#s-mascota .ms-top{position:absolute;}
+#s-mascota .ms-back{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px var(--cine-line);color:var(--cine-on);}
+#s-mascota .ms-tt{color:var(--cine-on);}
+#s-mascota .ms-pts{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px var(--cine-line);color:var(--cine-on2);}
+#s-mascota .ms-pts b{color:var(--cine-on);}
+#s-mascota .ms-stage{height:400px;}
+#s-mascota .ms-name{top:74px;color:var(--cine-acc);opacity:.95;}
+#s-mascota .ms-pet{top:112px;}
+#s-mascota .ms-pet img{filter:drop-shadow(0 18px 18px rgba(0,0,0,.45));}
+#s-mascota .ms-pet.cansada img{filter:grayscale(.4) drop-shadow(0 18px 18px rgba(0,0,0,.45));}
+#s-mascota .ms-light{top:300px;width:360px;height:150px;margin-left:-180px;background:radial-gradient(closest-side,color-mix(in srgb,var(--cine-acc) 45%,transparent),color-mix(in srgb,var(--cine-acc) 12%,transparent) 60%,transparent);}
+#s-mascota .ms-sh{top:368px;width:190px;height:26px;margin-left:-95px;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);}
+#s-mascota .ms-hf{position:relative;padding:0 20px 24px;}
+.ms-hf-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+#s-mascota .ms-hf h1{margin:0;font:italic 800 40px/1 var(--fd);text-transform:uppercase;color:var(--cine-on);}
+.ms-chip{display:inline-flex;align-items:center;min-height:28px;padding:0 11px;border-radius:99px;background:var(--cine-acc);color:var(--cine-deep);font:700 12.5px/1 var(--fb);}
+#s-mascota .ms-hf .ms-meta{margin:8px 0 0;font-size:14.5px;line-height:1.4;color:var(--cine-on2);}
+#s-mascota .ms-hf .ms-meta b{color:var(--cine-on);}
+
+/* Cuerpo: tarjetas de vidrio */
+#s-mascota .ms-body{padding:14px 16px 0;}
+.ms-card{margin-top:12px;padding:16px;border-radius:26px;background:var(--q-glass,var(--gl));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--q-edge,var(--b)),var(--q-sh,var(--shadow));}
+.ms-k{display:block;font:700 12.5px/1.2 var(--fb);color:var(--mu);}
+#s-mascota .ms-msg{display:flex;align-items:flex-start;gap:10px;margin:0;padding:12px 14px;border-radius:20px;background:var(--q-glass2,var(--gl2));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--q-edge,var(--b));font-size:14px;line-height:1.4;color:var(--tx);}
+#s-mascota .ms-msg .ico{flex:none;width:20px;height:20px;margin-top:1px;color:var(--mu);}
+#s-mascota .ms-msg.alerta{background:color-mix(in srgb,var(--cine-acc) 14%,var(--q-glass2,var(--gl2)));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cine-acc) 40%,transparent);}
+#s-mascota .ms-msg.alerta .ico{color:var(--cine-acc);}
+#s-mascota .ms-msg+.ms-card{margin-top:12px;}
+#s-mascota .ms-body>.ms-card:first-child{margin-top:0;}
+#s-mascota .ms-prog{margin-top:12px;}
+#s-mascota .ms-row{margin-top:6px;}
+#s-mascota .ms-row b{display:flex;align-items:baseline;gap:6px;font:italic 800 46px/.9 var(--fd);color:var(--q-ink,var(--tx));}
+#s-mascota .ms-row b small{font:600 15px/1 var(--fb);font-style:normal;color:var(--mu);}
+#s-mascota .ms-bar{height:10px;margin-top:14px;background:var(--q-trk,var(--fill-track));}
+.ms-foot{margin:10px 0 0;font-size:13.5px;color:var(--mu);}
+.ms-foot b{color:var(--tx);}
+
+/* Etapas: línea de tiempo con la parte recorrida en acento */
+#s-mascota .ms-evo{position:relative;gap:0;margin-top:14px;padding-top:0;border-top:0;}
+#s-mascota .ms-evo::before,#s-mascota .ms-evo::after{content:'';position:absolute;top:26px;left:10%;height:3px;border-radius:3px;pointer-events:none;}
+#s-mascota .ms-evo::before{right:10%;background:var(--q-trk,var(--fill-track));}
+#s-mascota .ms-evo::after{width:calc(80% * var(--p));background:var(--cine-acc);}
+#s-mascota .ms-evo button{z-index:1;gap:6px;padding:0;border-radius:14px;}
+.ms-av{position:relative;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--q-glass2,var(--gl2));box-shadow:inset 0 0 0 1px var(--q-edge,var(--b));}
+#s-mascota .ms-evo img{width:44px;height:44px;}
+#s-mascota .ms-evo .now img{width:50px;height:50px;margin-top:-6px;}
+#s-mascota .ms-evo .now .ms-av{box-shadow:0 0 0 3px var(--cine-acc);}
+#s-mascota .ms-evo .ok:not(.now) .ms-av{box-shadow:inset 0 0 0 2px var(--cine-acc);}
+#s-mascota .ms-evo .lk>.ico{display:none;}
+#s-mascota .ms-evo .lk .ms-av>.ico{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;padding:4px;border-radius:50%;background:var(--q-glass2,var(--gl2));box-shadow:inset 0 0 0 1px var(--q-edge,var(--b));color:var(--mu);}
+.ms-en{font:700 12.5px/1 var(--fd);}
+#s-mascota .ms-evo .lk .ms-en{color:var(--mu);}
+#s-mascota .ms-evo small{font-size:11.5px;color:var(--mu);}
+#s-mascota .ms-evo button:focus-visible{outline:2px solid var(--cine-acc);outline-offset:2px;}
+#s-mascota .ms-tip{margin-top:12px;}
+
+/* Cómo gana puntos: mosaico de 2 x 2 */
+#s-mascota .ms-earn{margin-top:12px;padding-top:16px;border-top:0;}
+#s-mascota .ms-earn ul{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
+#s-mascota .ms-earn li{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;row-gap:6px;align-items:center;padding:12px;border:0;border-radius:18px;background:var(--q-glass2,var(--gl2));box-shadow:inset 0 0 0 1px var(--q-edge,var(--b));font-size:13px;line-height:1.3;}
+.ms-ei{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--cine-acc) 16%,transparent);color:var(--cine-acc);}
+html[data-theme="light2"] .ms-ei,html:not([data-theme]) .ms-ei{color:#B8571A;}
+.ms-ei .ico{width:17px;height:17px;}
+#s-mascota .ms-earn li b{font:italic 800 24px/1 var(--fd);color:var(--q-ink,var(--tx));}
+#s-mascota .ms-earn li>span:last-child{grid-column:1/-1;color:var(--mu);}
+#s-mascota .ms-nota{margin:12px 2px 0;}
+
+/* Acciones */
+#s-mascota .ms-cambiar{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:16px;border:0;border-radius:99px;background:var(--q-glass,var(--gl));box-shadow:inset 0 0 0 1px var(--q-edge,var(--b));color:var(--tx);font:700 15px/1 var(--fb);text-decoration:none;cursor:pointer;}
+#s-mascota .ms-cambiar .ico{width:18px;height:18px;}
+#s-mascota .ms-cambiar-s{display:block;margin:6px auto 0;min-height:44px;padding:0 12px;border:0;background:none;color:var(--mu);font:500 13.5px/1 var(--fb);cursor:pointer;}
+#s-mascota .ms-cambiar:active{transform:scale(.98);}
+#s-mascota .ms-cambiar:focus-visible,#s-mascota .ms-cambiar-s:focus-visible{outline:2px solid var(--cine-acc);outline-offset:2px;}
+
+/* Entrada: las tarjetas suben una tras otra (nada si el teléfono pide menos movimiento) */
+.ms-w.cine-play .ms-body{animation:none;}
+.ms-w.cine-play .ms-msg{animation:cine-up 800ms var(--cine-expo) 1050ms both;}
+.ms-w.cine-play .ms-card{animation:cine-up 800ms var(--cine-expo) both;}
+.ms-w.cine-play .ms-card:nth-of-type(1){animation-delay:1100ms;}
+.ms-w.cine-play .ms-card:nth-of-type(2){animation-delay:1200ms;}
+.ms-w.cine-play .ms-card:nth-of-type(3){animation-delay:1300ms;}
+.ms-w.cine-play .ms-evo::after{animation:ms-linea 1100ms var(--cine-expo) 1500ms both;transform-origin:left;}
+@keyframes ms-linea{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+@media (prefers-reduced-motion:reduce){ .ms-w.cine-play .ms-card,.ms-w.cine-play .ms-evo::after{animation:none!important;} }
