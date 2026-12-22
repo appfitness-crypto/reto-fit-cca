@@ -66,7 +66,28 @@ function plMedir(im){
     o.getContext('2d').drawImage(im,x0/s,y0/s,cw,ch,0,0,o.width,o.height);
     try{ src=o.toDataURL(modo==='trans'?'image/png':'image/webp',0.92); }catch(e){ src=''; }
   }
-  return {src, fondo, oscuro, r, modo, deg:modo==='liso'&&plano<0.8};
+  // Versión sin fondo (franja de Aliados y "Presentado por"): el color liso de la orilla se vuelve transparente,
+  // quitando también el halo de las orillas suavizadas. Logos con foto o degradado se quedan como están.
+  let key=null;
+  try{
+    if(modo==='trans'){ key={src:src||'', claro:lumN?lumS/lumN>0.72:false}; }
+    else if(modo==='liso' && plano>=0.8){
+      const k=Math.min(1,480/Math.max(cw,ch)), o=document.createElement('canvas');
+      o.width=Math.max(1,Math.round(cw*k)); o.height=Math.max(1,Math.round(ch*k));
+      const ox=o.getContext('2d',{willReadFrequently:true}); ox.drawImage(im,x0/s,y0/s,cw,ch,0,0,o.width,o.height);
+      const id=ox.getImageData(0,0,o.width,o.height), q=id.data; let L=0,N=0;
+      for(let i=0;i<q.length;i+=4){
+        const dist=Math.abs(q[i]-bg[0])+Math.abs(q[i+1]-bg[1])+Math.abs(q[i+2]-bg[2]);
+        const a=Math.max(0,Math.min(1,(dist-36)/(110-36)));
+        if(a<=0){ q[i+3]=0; continue; }
+        if(a<1){ for(let c=0;c<3;c++) q[i+c]=Math.max(0,Math.min(255,(q[i+c]-bg[c]*(1-a))/a)); }
+        q[i+3]=Math.round(q[i+3]*a); L+=plLum(q[i],q[i+1],q[i+2])*a; N+=a;
+      }
+      ox.putImageData(id,0,0);
+      key={src:o.toDataURL('image/png'), claro:N?L/N>0.72:false};
+    }
+  }catch(e){ key=null; }
+  return {src, fondo, oscuro, r, modo, deg:modo==='liso'&&plano<0.8, key};
 }
 
 function plAnalizar(src){
@@ -88,7 +109,9 @@ function plAplicar(img){
   const t=img.closest('.pl-t')||img;
   plAnalizar(src).then(a=>{
     if(!a||!img.isConnected) return;
-    if(a.src) img.src=a.src;
+    const sinFondo=img.closest('.pat-cm-i,.pat-firma') && !img.closest('.est-clasico');
+    if(sinFondo && a.key){ if(a.key.src) img.src=a.key.src; t.classList.add('pl-key', a.key.claro?'pl-kclaro':'pl-kosc'); }
+    else if(a.src) img.src=a.src;
     const r=Math.max(0.4,Math.min(6,a.r));
     t.style.setProperty('--pl-bg',a.fondo);
     t.style.setProperty('--pl-r',r.toFixed(3));

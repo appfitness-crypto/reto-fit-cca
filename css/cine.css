@@ -2100,6 +2100,48 @@ img.masc-fija{visibility:hidden!important;}
 .ms-stage:has(.masc-viva) .ms-bubble{left:auto;right:12px;top:58px;max-width:calc(100% - 16px);transform:translateY(6px);border-radius:18px 18px 4px 18px;}
 .ms-stage:has(.masc-viva) .ms-bubble.on{transform:none;}
 
+/* ═══ Patrocinadores limpios: sin "Aliados del reto" ni "Presentado por", sin tarjetas ═══
+   Franja clara de lado a lado (como la cabecera de un cartel) y los logos encima, sin su recuadro:
+   js/82 vuelve transparente el fondo liso del logo. Un logo blanco se pinta oscuro para que se lea.
+   Los logos que son foto o degradado conservan su imagen, con esquinas suaves. */
+.pat-cm:not(.est-clasico){gap:0;padding:9px 0;background:#E7EDEA;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 10px 24px -14px rgba(0,0,0,.55);color:#17231F;}
+.pat-cm:not(.est-clasico) .pat-cm-v{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);}
+.pat-cm:not(.est-clasico) .pat-cm-f{gap:26px;padding:0 22px;align-items:center;}
+.pat-cm:not(.est-clasico) :is(.pat-cm-i,.pat-cm-i.pl-ok,.pat-cm-i.pl-ok.pl-cla,.pat-cm-i.pl-ok.pl-osc){min-width:0;max-width:none;height:44px;padding:0;border-radius:0;background:none;box-shadow:none;}
+.pat-cm:not(.est-clasico) .pat-cm-i img.pl{height:calc(44px * var(--pl-q,.62));max-height:36px;max-width:132px;}
+.pat-cm:not(.est-clasico) .pat-cm-i:not(.pl-key) img.pl.pl-ok,.pat-cm:not(.est-clasico) .pat-cm-i.pl-foto img{border-radius:8px;}
+.pat-cm:not(.est-clasico) .pat-cm-i.pl-kclaro img{filter:brightness(0);opacity:.86;}
+.pat-cm:not(.est-clasico) .pat-cm-i i{font:italic 800 19px/1 var(--fd);color:#17231F;white-space:nowrap;text-transform:uppercase;}
+.pat-cm:not(.est-clasico) .pat-cm-i:active{transform:scale(.96);}
+.pat-cm:not(.est-clasico) .pat-cm-i:focus-visible{outline:2px solid #17231F;outline-offset:4px;border-radius:6px;}
+@media (min-width:700px){ .pat-cm:not(.est-clasico){padding:12px 0;} .pat-cm:not(.est-clasico) :is(.pat-cm-i,.pat-cm-i.pl-ok){height:54px;} .pat-cm:not(.est-clasico) .pat-cm-i img.pl{height:calc(54px * var(--pl-q,.62));max-height:44px;max-width:160px;} .pat-cm:not(.est-clasico) .pat-cm-f{gap:36px;} }
+
+/* Presentado por (portada): solo el logo, directo sobre la franja clara de arriba, sin placa */
+.pat-firma:not(.est-clasico){min-height:56px;max-width:210px;padding:4px 2px;gap:0;border-radius:12px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;}
+.pat-firma:not(.est-clasico) :is(img.pl,img.pl.pl-ok){width:auto;height:calc(64px * var(--pl-q,.62));max-height:50px;max-width:200px;padding:0;border-radius:0;background:none;box-shadow:none;}
+.pat-firma:not(.est-clasico) img.pl:not(.pl-key).pl-ok{border-radius:8px;}
+.pat-firma:not(.est-clasico) img.pl-kclaro{filter:brightness(0);opacity:.86;}
+.pat-firma:not(.est-clasico) i{width:auto;height:auto;background:none;font:italic 800 17px/1 var(--fd);text-transform:uppercase;color:#17231F;white-space:nowrap;}
+
+/* Sin franja: el puro logo en blanco sobre la foto (solo los que se les pudo quitar el fondo; foto o degradado se quedan) */
+.pat-cm.est-sola{background:none;box-shadow:none;padding:6px 0;}
+.pat-cm.est-sola .pat-cm-i img.pl{filter:drop-shadow(0 2px 8px rgba(0,0,0,.55));}
+.pat-cm.est-sola .pat-cm-i.pl-key img.pl{filter:brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0,0,0,.6));opacity:.95;}
+.pat-cm.est-sola .pat-cm-i i{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);}
+.pat-cm.est-sola .pat-cm-i:focus-visible{outline-color:#fff;}
+
+/* Panel: selector de estilo con mini vista de cada uno */
+.pm-est{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;}
+.pm-est-o{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;border:0;border-radius:16px;background:var(--gl);box-shadow:inset 0 0 0 1px var(--b2);color:var(--tx);font:inherit;text-align:left;cursor:pointer;}
+.pm-est-o.on{box-shadow:inset 0 0 0 2px var(--cine-acc,var(--lime));}
+.pm-est-o b{font-size:14px;}
+.pm-est-o small{font-size:12px;line-height:1.35;color:var(--mu);}
+.pm-est-v{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:46px;margin-bottom:4px;border-radius:10px;background:linear-gradient(160deg,#3A4A44,#121815);}
+.pm-est-v i{display:block;width:22%;height:8px;border-radius:3px;background:#17231F;}
+.pm-est-v.franja{background:linear-gradient(#121815 0 28%,#E7EDEA 28% 72%,#121815 72%);}
+.pm-est-v.sola i{background:#fff;}
+.pm-est-v.clasico i{height:18px;border-radius:5px;background:#fff;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 9px #17231F;}
+@media (max-width:420px){ .pm-est{grid-template-columns:minmax(0,1fr);} .pm-est-o{flex-direction:row;flex-wrap:wrap;align-items:center;} .pm-est-v{width:84px;margin:0 6px 0 0;} .pm-est-o small{flex-basis:100%;} }
 /* ═══ AVISO DE PRIVACIDAD · casilla del registro, copia del socio y registro del director (js/84) ═══ */
 .reg-priv{display:flex;gap:12px;align-items:flex-start;margin:4px 2px 12px;cursor:pointer;color:rgba(226,236,232,.88);font:500 13.5px/1.45 var(--fb);}
 .reg-priv input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--cine-acc);cursor:pointer;}
