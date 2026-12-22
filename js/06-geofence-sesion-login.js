@@ -157,6 +157,7 @@ function restaurarSesion(){
     dashTab((typeof navVistaGuardada==='function' && navVistaGuardada().tab) || 'inicio');   // la pestaña en la que estaba antes de recargar
     go('s-dash');
     verificarCuentaSocio(ses.code);
+    consentRevisar();
   } else if(ses.tipo==='cuenta'){
     restaurarCuenta(ses.uid);
   } else if(ses.tipo==='staff'){

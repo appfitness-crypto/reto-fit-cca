@@ -131,7 +131,7 @@ function membRender(){
     <div class="mb-sum"><span class="sl-st ${membBadgeCls(e)}" style="display:inline-block">${membBadgeTxt(e)}</span><br><b>${esc(membTxt(s))}</b>
       ${e.estado==='tolerancia'?'<br>Al terminar la tolerancia pasa solo a inactivo y ya no podrá entrar a su plan.':''}
       ${e.sinFecha&&e.estado==='activo'?'<br>Sin fecha de renovación no se le bloquea el acceso nunca.':''}</div>
-    <div style="font-size:12px;color:var(--mu);margin:0 0 10px;line-height:1.5">🔒 ${s.consentimiento&&s.consentimiento.fecha?'Aviso de privacidad aceptado el '+esc(fmtFC(String(s.consentimiento.fecha).slice(0,10)))+' (v'+esc(s.consentimiento.aviso||'')+')':'Aún no ha aceptado el aviso de privacidad (lo hará al entrar)'}</div>
+    <div style="font-size:12px;color:var(--mu);margin:0 0 10px;line-height:1.5">🔒 ${s.consentimiento&&s.consentimiento.fecha?'Aviso de privacidad aceptado el '+esc(consFechaHora(Date.parse(s.consentimiento.fecha)))+' (v'+esc(s.consentimiento.aviso||'')+')':'Aún no ha aceptado el aviso de privacidad (lo hará al entrar)'}</div>
     <button type="button" class="mb-opt" onclick="MB.vista='pago';membRender()"><span class="em">💳</span><span>Registrar pago<small>Renueva su mensualidad y lo deja activo</small></span></button>
     <button type="button" class="mb-opt" onclick="MB.vista='fecha';membRender()"><span class="em">📅</span><span>Fecha de renovación<small>${m.vence?'Actual: '+esc(fmtFC(m.vence))+' · tolerancia de '+MEMB_TOL+' días':'Configúrala para empezar a cobrar mes a mes'}</small></span></button>
     <div class="mb-h">Estado</div>
