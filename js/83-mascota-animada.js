@@ -31,6 +31,7 @@ const MASCOTA_ANIM=(()=>{
   const cria=(A,f,pi,sa,ej,fe,pu,du)=>({
     frente:enHoja(...A[0],f), piensa:enHoja(...A[0],{...f,im:'frente',dur:5.6,...pi}), saluda:enHoja(...A[1],{dur:2.6,manga:1,...sa}),
     [ej.pose]:enHoja(...A[2],ej), festeja:enHoja(...A[3],{dur:3.4,...fe}), pulgar:enHoja(...A[4],{dur:2.6,...pu}), duerme:enHoja(...A[5],{dur:1e9,...du}) });
+  const galope=q=>(1-Math.cos(q*12))/2;   // carrera del xolo: 0 patas estiradas, 1 recogidas
   const abre=q=>(1-Math.cos(q*8))/2;   // saltos de tijera: 0 cerrado, 1 abierto
   const LOBO={cu:[220,285],orejas:[[118,95,36],[262,90,32]],cola:[[104,400,98,55,285,315,440,.13,3.4]]}, RINO={cu:[215,275],orejas:[[88,110,30],[241,72,12]]};
   const COLI={cu:[215,278],pelo:88,alas:[[150,322,.137,1,.92,.15,3]],cola:[[100,425,96,35,365,385,460,.08,2.2]]};
@@ -92,9 +93,9 @@ const MASCOTA_ANIM=(()=>{
     def:cria([[242,464],[1344,463],[210,943],[605,955],[977,967],[1358,965]],
       {cu:[240,294],orejas:[[108,110,42],[270,90,36]],cola:[[135,385,140,108,275,292,402,.13,4]]}, {lado:.1,ojos:[[213,203,18],[295,187,14]]},
       {cu:[1355,293],orejas:[[1220,112,42],[1375,88,36]],ho:[1398,1410,268,280],br:[1420,300,.2,-.05],cola:[[1255,385,1260,1228,270,288,402,.15,7]]},
-      {pose:'corre',cu:[270,796],ho:[200,180,695,710],orejas:[[140,615,42]],cola:[[125,775,128,92,692,706,800,.2,13],[95,835,96,66,790,815,1000,.2,13]],dur:5.6,
-        detras:[['pata2',304,848,q=>[0,0,.06+Math.sin(q*13)*.2]],['pata3',165,882,q=>[0,0,Math.sin(q*13+2.6)*.3]]],
-        delante:[['pata1',232,858,q=>[0,0,Math.sin(q*13+.7)*-.3]],['manga1',232,858,()=>[0,0,0]]]},
+      {pose:'corre',cu:[270,796],ho:[226,212,758,770],orejas:[[140,615,42]],cola:[[125,775,128,92,692,706,800,.22,12],[165,640,196,150,-90,-80,640,.1,12],[272,622,262,285,-90,-80,625,.08,12]],dur:5.6,
+        detras:[['pata2',307,850,q=>[0,0,-.1+galope(q)*.85]],['pata3',166,872,q=>[0,0,.12-galope(q-.05)*.85]],['pata4',88,843,q=>[0,0,.08-galope(q)*.66]]],
+        delante:[['pata1',232,866,q=>[0,0,-.22+galope(q-.05)*.85]],['manga1',232,858,()=>[0,0,0]]]},
       {cu:[610,726],orejas:[[482,580,42],[620,560,36]],cola:[[550,850,555,510,778,792,868,.2,12]]},
       {cu:[960,792],orejas:[[840,615,42],[1000,590,36]],cola:[[875,885,880,850,775,790,905,.15,7]],mano:[1080,800,32,58]}, {cu:[1345,792]}) },
   'panda-1':{ archivo:'panda', ejercicio:'pesa', encaje:[.00211,-.029,-.352], frases:['¡Arriba esa pesa! Yo te sigo.','¡Una más!'],
@@ -198,7 +199,7 @@ function MascotaMotor(cv, conf, alCambiar){
     if(pose==='festeja') ang=Math.sin(q*9)*.06;
     if(dor) ang=-.02+Math.sin(q*1.5)*.035;
     if(pose==='pesa') ang=0; if(pose==='sogas') ang=Math.sin(q*13)*.03; if(pose==='vuela') ang=Math.sin(q*3)*.05;
-    if(pose==='medita') ang=Math.sin(q*1.4)*.03; if(pose==='salta') ang=Math.sin(q*7)*.03; if(pose==='corre') ang=Math.sin(q*13+1)*.045; if(pose==='box') ang=0;
+    if(pose==='medita') ang=Math.sin(q*1.4)*.03; if(pose==='salta') ang=Math.sin(q*7)*.03; if(pose==='corre') ang=-Math.sin(q*12)*.06; if(pose==='box') ang=0;
     const sube=pose==='pesa'&&cuadro==='pesa', temb=sube?Math.sin(t*46)*.9:0;
     if(habla>0) ang+=Math.sin(t*6)*.02;
     const aire=['cuerda','festeja','salta','corre'].includes(pose), amp=aire?7:dor?2:3.6, vel=aire?9:2.1, res=Math.sin(t*(dor?1.5:2.4));
@@ -227,7 +228,9 @@ function MascotaMotor(cv, conf, alCambiar){
   // piezas con movimiento propio: [capa, pivoteX, pivoteY, q=>[dx,dy,giro]]
   function sueltas(l,q,fijo){ for(const [n,x,y,f] of l||[]){ const [dx,dy,a]=fijo?[0,0,0]:f(q); cx.save(); cx.translate(x-230+dx,y-500+dy); cx.rotate(a); cx.drawImage(tex[n].im,-x,-y); cx.restore(); } }
   // líneas de velocidad de la carrera
-  function viento(q){ cx.lineCap='round'; cx.strokeStyle='#fff'; for(let i=0;i<4;i++){ const u=(q*1.9+i*.27)%1, y=[372,440,500,556][i], x=150-u*190; cx.globalAlpha=Math.sin(u*Math.PI)*.85; cx.lineWidth=6; cx.beginPath(); cx.moveTo(x,y); cx.lineTo(x+46,y); cx.stroke(); } cx.globalAlpha=1; }
+  function viento(q){ cx.lineCap='round'; cx.strokeStyle='#fff'; for(let i=0;i<4;i++){ const u=(q*1.9+i*.27)%1, y=[372,440,500,556][i], x=150-u*190; cx.globalAlpha=Math.sin(u*Math.PI)*.85; cx.lineWidth=6; cx.beginPath(); cx.moveTo(x,y); cx.lineTo(x+46,y); cx.stroke(); }
+    // polvo: sale de las patas en cada zancada
+    cx.fillStyle='#fff'; for(let i=0;i<4;i++){ const u=(q*1.91+.1)%1, n=i/4; cx.globalAlpha=(1-u)*.4*Math.min(1,u*8); cx.beginPath(); cx.arc(205-n*58-u*100,593-u*(8+(i%2)*22),4+u*(8+n*10),0,7); cx.fill(); } cx.globalAlpha=1; }
   function cuerda(fase,alto,frente){
     if((Math.sin(fase)>0)!==frente) return;
     const c=Math.cos(fase), L=c>0?212:262, [hm,an]=conf.cuerda||[178,140], y=PISO-hm-alto;
@@ -267,7 +270,7 @@ function MascotaMotor(cv, conf, alCambiar){
     // saltos de tijera: brinca al abrir y al cerrar; con las piernas juntas los pies quedan más abajo
     if(pose==='salta'){ const e=(1-Math.cos(q*8))/2; alto=fijo?16:Math.abs(Math.sin(q*8))*26+(1-e)*DEF.salta.baja; }
     if(pose==='medita'){ const e=paso(.2,1.6,q)*(1-paso(DEF.medita.dur-1,DEF.medita.dur,q)); alto=fijo?30:e*(46+Math.sin(q*1.6)*12); }
-    if(pose==='corre'){ alto=fijo?14:12+Math.abs(Math.sin(q*6.5))*24; giro=fijo?0:Math.sin(q*13)*.07; }
+    if(pose==='corre'){ const e=(1-Math.cos(q*12))/2; alto=fijo?14:20+(1-e)*34; giro=fijo?0:Math.sin(q*12)*.085; if(!fijo) sy*=.95+e*.09; }
     if(pose==='box'&&!fijo){ const g=mascGolpe(q); lado=g*14-4; giro=g*.035; sy*=1-.02*(1+Math.cos(q*9)); }
     if(pose==='sogas'&&!fijo) sy*=1-.022*(1+Math.cos(q*26));
     if(pose==='festeja'){ const u=(q%.62)/.62; alto=fijo?30:4*u*(1-u)*86; if(!fijo) sy*=1+.05*Math.cos(u*Math.PI*2)*-1; }

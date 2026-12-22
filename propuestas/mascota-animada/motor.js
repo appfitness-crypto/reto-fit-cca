@@ -39,7 +39,7 @@ function Mascota(cv, conf, alCambiar){
     if(pose==='festeja') ang=Math.sin(q*9)*.06;
     if(dor) ang=-.02+Math.sin(q*1.5)*.035;
     if(pose==='pesa') ang=0; if(pose==='sogas') ang=Math.sin(q*13)*.03; if(pose==='vuela') ang=Math.sin(q*3)*.05;
-    if(pose==='medita') ang=Math.sin(q*1.4)*.03; if(pose==='salta') ang=Math.sin(q*7)*.03; if(pose==='corre') ang=Math.sin(q*13+1)*.045; if(pose==='box') ang=0;
+    if(pose==='medita') ang=Math.sin(q*1.4)*.03; if(pose==='salta') ang=Math.sin(q*7)*.03; if(pose==='corre') ang=-Math.sin(q*12)*.06; if(pose==='box') ang=0;
     const sube=pose==='pesa'&&cuadro==='pesa', temb=sube?Math.sin(t*46)*.9:0;
     if(habla>0) ang+=Math.sin(t*6)*.02;
     const aire=['cuerda','festeja','salta','corre'].includes(pose), amp=aire?7:dor?2:3.6, vel=aire?9:2.1, res=Math.sin(t*(dor?1.5:2.4));
@@ -68,7 +68,9 @@ function Mascota(cv, conf, alCambiar){
   // piezas con movimiento propio: [capa, pivoteX, pivoteY, q=>[dx,dy,giro]]
   function sueltas(l,q,fijo){ for(const [n,x,y,f] of l||[]){ const [dx,dy,a]=fijo?[0,0,0]:f(q); cx.save(); cx.translate(x-230+dx,y-500+dy); cx.rotate(a); cx.drawImage(tex[n].im,-x,-y); cx.restore(); } }
   // líneas de velocidad de la carrera
-  function viento(q){ cx.lineCap='round'; cx.strokeStyle='#fff'; for(let i=0;i<4;i++){ const u=(q*1.9+i*.27)%1, y=[372,440,500,556][i], x=150-u*190; cx.globalAlpha=Math.sin(u*Math.PI)*.85; cx.lineWidth=6; cx.beginPath(); cx.moveTo(x,y); cx.lineTo(x+46,y); cx.stroke(); } cx.globalAlpha=1; }
+  function viento(q){ cx.lineCap='round'; cx.strokeStyle='#fff'; for(let i=0;i<4;i++){ const u=(q*1.9+i*.27)%1, y=[372,440,500,556][i], x=150-u*190; cx.globalAlpha=Math.sin(u*Math.PI)*.85; cx.lineWidth=6; cx.beginPath(); cx.moveTo(x,y); cx.lineTo(x+46,y); cx.stroke(); }
+    // polvo: sale de las patas en cada zancada
+    cx.fillStyle='#fff'; for(let i=0;i<4;i++){ const u=(q*1.91+.1)%1, n=i/4; cx.globalAlpha=(1-u)*.4*Math.min(1,u*8); cx.beginPath(); cx.arc(205-n*58-u*100,593-u*(8+(i%2)*22),4+u*(8+n*10),0,7); cx.fill(); } cx.globalAlpha=1; }
   function cuerda(fase,alto,frente){
     if((Math.sin(fase)>0)!==frente) return;
     const c=Math.cos(fase), L=c>0?212:262, [hm,an]=conf.cuerda||[178,140], y=PISO-hm-alto;
@@ -104,7 +106,7 @@ function Mascota(cv, conf, alCambiar){
     // saltos de tijera: brinca al abrir y al cerrar; con las piernas juntas los pies quedan más abajo
     if(pose==='salta'){ const e=(1-Math.cos(q*8))/2; alto=fijo?16:Math.abs(Math.sin(q*8))*26+(1-e)*DEF.salta.baja; }
     if(pose==='medita'){ const e=paso(.2,1.6,q)*(1-paso(DEF.medita.dur-1,DEF.medita.dur,q)); alto=fijo?30:e*(46+Math.sin(q*1.6)*12); }
-    if(pose==='corre'){ alto=fijo?14:12+Math.abs(Math.sin(q*6.5))*24; giro=fijo?0:Math.sin(q*13)*.07; }
+    if(pose==='corre'){ const e=(1-Math.cos(q*12))/2; alto=fijo?14:20+(1-e)*34; giro=fijo?0:Math.sin(q*12)*.085; if(!fijo) sy*=.95+e*.09; }
     if(pose==='box'&&!fijo){ const g=golpe(q); lado=g*14-4; giro=g*.035; sy*=1-.02*(1+Math.cos(q*9)); }
     if(pose==='sogas'&&!fijo) sy*=1-.022*(1+Math.cos(q*26));
     if(pose==='festeja'){ const u=(q%.62)/.62; alto=fijo?30:4*u*(1-u)*86; if(!fijo) sy*=1+.05*Math.cos(u*Math.PI*2)*-1; }
