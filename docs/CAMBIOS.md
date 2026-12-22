@@ -1,3 +1,9 @@
+# Cambios — El Xolo corre a galope
+- **Mascota animada (js/83-mascota-animada.js):** el Xolo estira y recoge las cuatro patas en cada zancada. Cada pata gira completa desde la manga o la cadera, sin doblarse; también mueve orejas y cola y levanta polvo.
+- Service worker: `retofit-cca-v141`.
+
+---
+
 # Cambios — Las 12 Crías ya están animadas
 - **Mascota animada (js/83-mascota-animada.js):** se suman Ajolote (cuerda), Xolo (corre), Panda (pesa rusa), Jaguar (saltos de tijera), Búho (medita), Águila (mancuernas), Venado (pelota) y León (box) en Cría. Con esto, todas las mascotas empiezan animadas.
 - Cada una descarga solo sus poses (`js/mascotas/<id>.js`, ~300 KB; la Cría del Ajolote es `ajolote1.js`). De Joven en adelante siguen con su imagen fija, salvo el Ajolote Joven.
