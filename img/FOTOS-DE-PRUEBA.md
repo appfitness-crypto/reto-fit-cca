@@ -16,7 +16,7 @@ Son las 9 fotos que enviaste, recortadas en 3:2. Para cambiar una foto de lugar,
 | sesiones/torso | img/sesiones/torso.webp | jalón en polea del club (persona con IA) |
 | sesiones/torso-a | img/sesiones/torso-a.webp | máquina de pecho del club (persona con IA) |
 | sesiones/descanso | img/sesiones/descanso.webp | pasillo de máquinas del club |
-| sesiones/movilidad | img/sesiones/movilidad.webp | foto 1 (piernas y pesa rusa, verde) |
+| sesiones/movilidad | img/sesiones/movilidad.webp | zancada con giro frente al ventanal del club (persona con IA) |
 | sesiones/accesorios | img/sesiones/accesorios.webp | foto real del club: salón de pesas |
 | sesiones/general | img/sesiones/general.webp | foto real del club: salón de pesas |
 

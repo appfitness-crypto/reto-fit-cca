@@ -1,3 +1,10 @@
+# Cambios — Movilidad con foto del club
+- **Movilidad:** `img/sesiones/movilidad.webp` es ahora una chica haciendo una zancada con giro frente al ventanal del club. El gimnasio es la foto real; la persona y el tapete se generaron con IA.
+- La foto anterior está en `docs/fotos-anteriores/sesion-movilidad.webp`.
+- Service worker: `retofit-cca-v162`.
+
+---
+
 # Cambios — Cardio con foto del club
 - **Cardio y Cardiovascular:** `img/sesiones/cardio.webp` y `cardiovascular.webp` son ahora un hombre en una elíptica del área de cardio del club. El lugar es la foto real; la persona, su elíptica y parte de las máquinas de atrás se generaron con IA a partir de las del club.
 - Las fotos anteriores están en `docs/fotos-anteriores/` (`sesion-cardio.webp` y `sesion-cardiovascular.webp`).
