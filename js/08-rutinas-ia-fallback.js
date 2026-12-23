@@ -362,6 +362,7 @@ function procesarRutina(data){
       diversificarSemana(data.semana, ctxP, entP&&entP.filosofia, semillaP);
       data.metodo=aplicarMetodologia(data.semana, entP, ctxP, perfilP);
     } else data.metodo=metLineas(entP&&entP.filosofia, entP, perfilP, ctxP);
+    ctxP.diasClaseCardio=new Set((qAnswers.clasesGrupales||[]).filter(c=>c&&['cardio','mixto'].includes((clInfo(c.clase)||{}).tipo)).flatMap(c=>c.dias||[])).size;
     cardioPorObjetivo(data.semana, ctxP, entP&&entP.filosofia);
     data.sustLesion=filtrarLesiones(data.semana, ctxP);   // seguridad: al final, después de plantilla, variedad, filosofía e IA
     quitarRepetidos(data.semana, ctxP);
@@ -378,6 +379,7 @@ function procesarRutina(data){
     data.recorteVol=limitarVolumen(data.semana, ctxP);   // al final: tope de series por músculo (sesión y semana)
     data.recorteEj=limitarEjercicios(data.semana, ctxP); // ejercicios por sesión según la duración del entrenador
     data.minimos=completarVolumen(data.semana, ctxP);    // ningún músculo en cero y series según nivel o entrenador
+    ajustarRecomposicion(data.semana, ctxP, entP&&entP.filosofia);   // principales pesados, accesorios con más reps y menos descanso
     ajustarDuracion(data.semana, ctxP, {edad:qAnswers.edad, objetivo:qAnswers.objetivo, nivel:qAnswers.nivel, limitaciones:qAnswers.limitaciones, entrenadorId:qAnswers.entrenadorId, logs:{}});
     data.ajusteFemoral=equilibrarFemoral(data.semana, ctxP); // femoral ≥ 60 % de las series de cuádriceps (salvo lesión)
     igualarParejas(data.semana, ctxP);

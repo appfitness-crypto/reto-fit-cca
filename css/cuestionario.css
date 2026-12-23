@@ -76,6 +76,8 @@ html[data-theme] #s-quiz .slider-wrap input[type=range]{height:56px;border-radiu
 html[data-theme] #s-quiz .slider-wrap input[type=range]::-webkit-slider-thumb{width:8px;height:56px;border-radius:6px;background:var(--cine-acc);border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--cine-acc) 25%,transparent);}
 html[data-theme] #s-quiz .slider-wrap input[type=range]::-moz-range-thumb{width:8px;height:56px;border-radius:6px;background:var(--cine-acc);border:0;}
 html[data-theme] #s-quiz .s-labels{font:700 12.5px/1 var(--fb);color:var(--mu);margin-top:8px;}
+/* Días por semana: una raya larga en cada número (3 a 7) y la marca visible también en los extremos */
+html[data-theme] #s-quiz .slider-wrap #qr-dias{-webkit-mask:none;mask:none;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--q-ink) 55%,transparent) 0 2px,transparent 2px calc((100% - 2px)/4)) 3px 50%/calc(100% - 6px) 100% no-repeat;}
 
 /* ── Botones de abajo ── */
 html[data-theme] #s-quiz .nav-row{margin-top:24px;gap:10px;align-items:center;}
