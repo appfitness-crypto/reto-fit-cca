@@ -12,7 +12,7 @@ Son las 9 fotos que enviaste, recortadas en 3:2. Para cambiar una foto de lugar,
 | sesiones/hombro | img/sesiones/hombro.webp | foto 9 (morada con barra) |
 | sesiones/cardio | img/sesiones/cardio.webp | foto 4 (pesa rusa, de espaldas) |
 | sesiones/cardiovascular | img/sesiones/cardiovascular.webp | foto 4 (pesa rusa, de espaldas) |
-| sesiones/full | img/sesiones/full.webp | foto 6 (mancuernas, gimnasio) |
+| sesiones/full | img/sesiones/full.webp | salón de pesas del club (persona con IA) |
 | sesiones/torso | img/sesiones/torso.webp | jalón en polea del club (persona con IA) |
 | sesiones/torso-a | img/sesiones/torso-a.webp | máquina de pecho del club (persona con IA) |
 | sesiones/descanso | img/sesiones/descanso.webp | pasillo de máquinas del club |
