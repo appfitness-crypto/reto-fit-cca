@@ -13,8 +13,9 @@ Son las 9 fotos que enviaste, recortadas en 3:2. Para cambiar una foto de lugar,
 | sesiones/cardio | img/sesiones/cardio.webp | foto 4 (pesa rusa, de espaldas) |
 | sesiones/cardiovascular | img/sesiones/cardiovascular.webp | foto 4 (pesa rusa, de espaldas) |
 | sesiones/full | img/sesiones/full.webp | foto 6 (mancuernas, gimnasio) |
-| sesiones/torso | img/sesiones/torso.webp | foto 3 (torso, fondo negro) |
-| sesiones/descanso | img/sesiones/descanso.webp | foto 3 (torso, fondo negro) |
+| sesiones/torso | img/sesiones/torso.webp | jalón en polea del club (persona con IA) |
+| sesiones/torso-a | img/sesiones/torso-a.webp | máquina de pecho del club (persona con IA) |
+| sesiones/descanso | img/sesiones/descanso.webp | pasillo de máquinas del club |
 | sesiones/movilidad | img/sesiones/movilidad.webp | foto 1 (piernas y pesa rusa, verde) |
 | sesiones/accesorios | img/sesiones/accesorios.webp | foto real del club: salón de pesas |
 | sesiones/general | img/sesiones/general.webp | foto real del club: salón de pesas |
