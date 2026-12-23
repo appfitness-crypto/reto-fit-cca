@@ -1,3 +1,9 @@
+# Cambios — Vista previa al compartir el link
+- Al mandar el link por WhatsApp se ve una tarjeta con foto del gimnasio, "12 semanas" y la fecha de arranque (`img/compartir.jpg` y etiquetas `og:` en `index.html`).
+- Service worker: `retofit-cca-v164`.
+
+---
+
 # Cambios — La mascota se sienta en el botón de Inicio
 - **Inicio:** la mascota (o la medalla de nivel, si está oculta) va a la izquierda, sentada en el borde de arriba del botón del día y junto a su nombre y su avance. Antes quedaba abajo, a la altura de "Hoy no puedo, moverla".
 - El botón ocupa todo el ancho y en tableta la mascota es más grande. Sin mascota elegida, el texto ya no deja un hueco a la izquierda.
