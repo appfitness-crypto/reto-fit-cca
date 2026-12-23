@@ -1,3 +1,10 @@
+# Cambios — Full Body con foto del club
+- **Full Body (A, B y C):** `img/sesiones/full.webp` es ahora una chica levantando dos mancuernas en el salón de pesas del club. El gimnasio es la foto real; la persona y las mancuernas se generaron con IA.
+- La foto anterior está en `docs/fotos-anteriores/sesion-full.webp`.
+- Service worker: `retofit-cca-v159`.
+
+---
+
 # Cambios — Recomposición con rutina propia y barra de días
 - **Recomposición (`ajustarRecomposicion`, `js/14`):** los ejercicios principales van de 6 a 10 reps con más peso; los accesorios, de 10 a 12 (compuestos) o 12 a 15 (aislamiento) con 45 a 60 s de descanso.
 - **Cuidado:** principiantes, menores de 18, mayores de 60 y personas con lesión no reciben los principales pesados.
