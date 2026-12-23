@@ -27,7 +27,7 @@ Vertical 4:5, 1080x1350, full body visible, centered, even margins. Equipment ma
 
 | Ejercicio | Archivo | Movimiento | Músculos |
 |---|---|---|---|
-| Bajada lenta desde el escalón | `bajada-lenta-desde-el-escalon` | slow eccentric step-down: standing on a low black step on one bent leg, other heel about to touch the floor in front | quadriceps |
+| Bajada lenta desde el escalón | `bajada-lenta-desde-el-escalon` | slow eccentric step-down, side view: one foot flat on top of a low black step with that knee clearly bent, the other leg reaching forward and down off the step, its heel just above the floor, hands on hips, torso upright. The black step must be clearly visible; not walking, not on tiptoes | quadriceps |
 | Rodillas altas en el lugar | `rodillas-altas-en-el-lugar` | running in place with high knees, one knee above hip height, opposite arm forward | hip flexors, quadriceps and calves |
 | Talones al glúteo en el lugar | `talones-al-gluteo-en-el-lugar` | butt kicks running in place, one heel touching the glute | hamstrings and calves |
 | Saltos de patinador | `saltos-de-patinador` | skater jump: landing sideways on one bent leg, other leg crossed behind, opposite arm forward | glutes and quadriceps |
