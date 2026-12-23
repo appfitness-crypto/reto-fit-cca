@@ -22,6 +22,7 @@ const KB_PRINCIPIOS = [
   'Ningún método de alta fatiga (drop set, rest-pause, series gigantes) sobre la zona lesionada ni en ejercicios de alta demanda técnica en principiantes.',
   'Cada ejercicio tiene al menos una opción en OTRA zona del gimnasio que trabaje el mismo enfoque, para no detener la sesión en hora pico.',
   'El cardio es trabajo cardiovascular con propósito, no castigo al final.',
+  'Equilibrio de pierna: en la semana, el femoral lleva al menos 60% de las series de cuádriceps, con un ejercicio de cadera (rumano) y uno de rodilla (curl), salvo lesión.',
   'Ante estancamiento: técnica y estímulo (tempo, ángulo, método) antes que subir carga.',
 ];
 

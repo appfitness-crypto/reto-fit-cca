@@ -376,6 +376,7 @@ function procesarRutina(data){
     etiquetarCargaSemana(data.semana, {edad:qAnswers.edad, objetivo:qAnswers.objetivo, nivel:qAnswers.nivel});   // etiqueta del día según su carga real
     data.recorteVol=limitarVolumen(data.semana, ctxP);   // al final: tope de series por músculo (sesión y semana)
     data.recorteEj=limitarEjercicios(data.semana, ctxP); // ejercicios por sesión según la duración del entrenador
+    data.ajusteFemoral=equilibrarFemoral(data.semana, ctxP); // femoral ≥ 60 % de las series de cuádriceps (salvo lesión)
   }
   catch(e){ console.warn('No se pudo enriquecer la rutina',e); }
   return data;
@@ -666,14 +667,18 @@ function buildFallback(){
         add('Isométrico de Cuádriceps',3,'30 seg — isométrico','Sin carga','Cuádriceps','Extiende y sostén sintiendo el muslo activo sin mover la rodilla.');
         add('Step-up Bajo',3,'12 reps — resistencia','Corporal','Cuádriceps · Glúteo','Cajón bajo; empuja con el talón sintiendo glúteo y muslo del lado que sube.'); }
       else { const op=elegir([
-          [['Sentadilla Libre','Desciende a 90° con tensión repartida en muslo y glúteo; empuja el suelo al subir.'],['Prensa de Piernas','Sin bloquear rodillas; siente el muslo durante todo el recorrido.'],['Zancadas','Tronco erguido; siente el glúteo de la pierna delantera al subir.']],
+          [['Sentadilla Libre','Desciende a 90° con tensión repartida en muslo y glúteo; empuja el suelo al subir.'],['Prensa de Piernas','Sin bloquear rodillas; siente el muslo durante todo el recorrido.']],
           [['Sentadilla Búlgara','Peso en el talón de la pierna de adelante; siente el cuádriceps y glúteo trabajar juntos.'],['Peso Muerto Sumo','Rodillas hacia afuera; siente el interior del muslo y el glúteo al subir.'],['Step-up con Mancuernas','Empuja con el talón del pie de arriba; siente el glúteo cerrar el movimiento.']],
-        ],variante); op.forEach(([nm,tip])=>add(nm,4,repsBase,'Moderado — 55-65% 1RM','Cuádriceps · Glúteo',tip)); }
-      { const op=elegir([
-          ['Curl Femoral','Sube en 3 segundos sintiendo la parte trasera del muslo contraerse.'],
+        ],variante); op.forEach(([nm,tip],i)=>add(nm,i<2&&!/Sumo/.test(nm)?4:3,repsBase,'Moderado — 55-65% 1RM',/Sumo/.test(nm)?'Glúteo · Femorales · Aductores':'Cuádriceps · Glúteo',tip)); }
+      // Femoral: uno de cadera (bisagra) y uno de rodilla (curl) en cada día de pierna; ninguno sustituye al otro (con lesión de cadera, solo el curl)
+      if(!lesiones.includes('Cadera')){ const op=elegir([
           ['Peso Muerto Rumano','Siente el estiramiento del femoral al bajar con espalda neutra; sube con la cadera.'],
           ['Buenos Días con Barra','Cadera atrás con rodilla suave; siente el femoral estirarse antes de volver.'],
-        ],variante); add(op[0],3,'12 reps — hipertrofia','Moderado — 55% 1RM','Femorales',op[1]); }
+        ],variante); add(op[0],3,'12 reps — hipertrofia','Moderado — 55% 1RM','Femorales · Glúteo',op[1]); }
+      { const op=elegir([
+          ['Curl femoral acostado','Sube y baja en 3 segundos sintiendo la parte trasera del muslo; la cadera no se despega del banco.'],
+          ['Curl femoral sentado','Muslos fijos bajo el seguro; lleva los talones hacia atrás y regresa en 3 segundos sintiendo el femoral.'],
+        ],variante); add(op[0],3,'12 reps — hipertrofia','Moderado — 50% 1RM','Femorales',op[1]); }
       { const op=elegir([
           ['Hip Thrust','Aprieta glúteo 2 seg arriba; la fuerza nace de la cadera.'],
           ['Puente de Glúteo a una Pierna','Aprieta glúteo arriba, una pierna a la vez; evita que la cadera rote.'],

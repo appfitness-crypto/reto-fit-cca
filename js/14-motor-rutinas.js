@@ -629,6 +629,47 @@ function limitarEjercicios(semana,ctx){
   });
   return quitados;
 }
+// EQUILIBRIO CUÁDRICEPS / FEMORAL — en la semana, el femoral lleva al menos FEM_MIN de las series de cuádriceps.
+// Va después de los topes. Primero ajusta series de accesorios (sube femoral hasta 4, baja cuádriceps hasta 2) y, si no
+// alcanza, cambia un accesorio de cuádriceps por uno de femoral (curl si el día ya tiene bisagra, y al revés).
+// No toca principales, potencia ni patrones del entrenador; con lesión de rodilla, espalda baja o cadera no actúa.
+const FEM_MIN=0.6;
+function equilibrarFemoral(semana,ctx){
+  if(!ctx || ctx.sinMetodos || ctx.soloSuaves || ctx.les.some(l=>['rodilla','lumbar','cadera'].includes(l))) return 0;
+  const T=topesVolumen(ctx), dias=(semana||[]).filter(d=>d&&Array.isArray(d.ejercicios)&&d.ejercicios.length);
+  const n=e=>parseInt(e.series)||0, de=(d,g)=>d.ejercicios.filter(e=>grupoVol(e)===g), suma=(d,g)=>de(d,g).reduce((a,e)=>a+n(e),0);
+  const total=g=>dias.reduce((a,d)=>a+suma(d,g),0), falta=()=>total('femoral')<FEM_MIN*total('cuádriceps');
+  const fijo=e=>{ const M=e.metodo&&KB_METODOS[e.metodo.id]; return !!(M&&M.series); };
+  const accesorios=()=>dias.flatMap(d=>{ const pr=principalesDia(d,ctx); return d.ejercicios.map((e,i)=>({d,e,i})).filter(x=>!pr.has(x.i)&&!x.e._patron&&grupoVol(x.e)==='cuádriceps'); });
+  let cambios=0;
+  const subir=()=>{
+    if(total('femoral')>=T.sem) return false;
+    const x=dias.filter(d=>!/Ligero/.test(d.tipo||'')&&suma(d,'femoral')<T.ses).flatMap(d=>de(d,'femoral')).filter(e=>!fijo(e)&&n(e)<4).sort((a,b)=>n(a)-n(b))[0];
+    if(!x) return false; x.series=n(x)+1; return true;
+  };
+  const bajar=()=>{ const x=accesorios().filter(x=>!fijo(x.e)&&n(x.e)>2).sort((a,b)=>n(b.e)-n(a.e)||b.i-a.i)[0]; if(!x) return false; x.e.series=n(x.e)-1; return true; };
+  const cambiar=()=>{
+    const l=accesorios().filter(x=>!x.d.tema&&de(x.d,'cuádriceps').length>1).sort((a,b)=>suma(a.d,'femoral')-suma(b.d,'femoral')||b.i-a.i);
+    for(const {d,e} of l){
+      if(suma(d,'femoral')+n(e)>T.ses) continue;
+      const tipos=de(d,'femoral').map(y=>datosEj(y).tipo), quiero=tipos.includes('c')?'a':'c';
+      const usados=new Set(d.ejercicios.map(y=>(kbBuscar(y.nm||y.nombre)||{}).id));
+      const x=KB_EJERCICIOS.filter(c=>c.enf==='femoral'&&!c.iso&&!c.rondas&&!usados.has(c.id)&&(c.nv||1)<=ctx.nivel&&!ejLigero(c)&&!ejContraindicado(c,ctx)&&!(ctx.evitaNm||[]).some(k=>kbNorm(c.nm).includes(k)))
+        .sort((a,b)=>(b.t===quiero)-(a.t===quiero)||(b.z==='maquina')-(a.z==='maquina'))[0];
+      if(!x) continue;
+      const keep={reps:/fuerza/i.test(e.reps||'')||e.metodo?'10-12 reps — hipertrofia':e.reps, series:fijo(e)?3:n(e)};
+      aplicarEjCatalogo(e,x); Object.assign(e,keep);
+      e.alternativas=alternativasPara(e,ctx,datosEj(e)); limpiarParejas(d,ctx);
+      return true;
+    }
+    return false;
+  };
+  for(let v=0;v<40&&falta();v++){
+    const ok=total('femoral')<10 ? (subir()||bajar()||cambiar()) : (bajar()||subir()||cambiar());
+    if(!ok) break; cambios++;
+  }
+  return cambios;
+}
 // Días "Ligero" que pone la regla de recuperación (full body el día siguiente a otra sesión): menos series y rango de resistencia
 function aligerarDias(semana){
   (semana||[]).forEach(d=>{

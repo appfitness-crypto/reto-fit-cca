@@ -1,3 +1,12 @@
+# Cambios — Equilibrio de cuádriceps y femoral en la rutina
+- **Días de pierna (plantilla, `js/08`):** dos ejercicios de femoral en cada día, uno de cadera (rumano o buenos días) y uno de rodilla (curl): 12 series por semana en 4 días (antes 6). El cuádriceps baja en la misma medida para no alargar la sesión. Con lesión de cadera va solo el curl.
+- **Regla nueva (`equilibrarFemoral`, `js/14`):** al final del proceso, el femoral lleva al menos 60 % de las series semanales de cuádriceps, también en las rutinas de la IA y en las del método del entrenador. Respeta los topes de volumen, los ejercicios principales y los patrones obligatorios. No actúa con lesión de rodilla, espalda baja o cadera.
+- **Peso muerto sumo:** se cuenta como "Glúteo · Femorales · Aductores" y ya no como cuádriceps.
+- Aplica a planes nuevos o rehechos; los planes guardados no cambian. La rutina en casa usa otro motor y no cambió.
+- Service worker: `retofit-cca-v155`.
+
+---
+
 # Cambios — El día de hoy ya hecho se marca también en modo oscuro
 - **Mi plan, modo oscuro:** si ya entrenaste hoy, el día sale en azul (antes se quedaba en blanco, como pendiente).
 - **Calendario de 12 semanas, modo oscuro:** los días entrenados se pintan en azul y el de hoy en verde (el fondo oscuro de la celda los tapaba).
