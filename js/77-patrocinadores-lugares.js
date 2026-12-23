@@ -14,7 +14,7 @@ const PAT_MAPA=[
   {z:'Inicio', k:'inicio', nm:'Aliados del reto', tipo:'co', d:'Tarjetas al final de Inicio con su promoción.'},
   {z:'Inicio', k:'semana', nm:'Semana cumplida', tipo:'sem', d:'Festejo al completar las sesiones de la semana, con su promoción. Una marca por semana.'},
   {z:'Inicio', k:'aviso', nm:'Aviso del mes', tipo:'ex', d:'Una tarjeta con su promoción en Inicio; el socio la puede ocultar y vuelve el mes siguiente.'},
-  {z:'Inicio', k:'eval', nm:'Evaluaciones', tipo:'ex', d:'“Presentada por…” en el aviso de evaluación (semanas 0, 6 y 12).'},
+  {z:'Inicio', k:'eval', nm:'Evaluaciones', tipo:'ex', d:'“Presentada por…” en el aviso de evaluación (al inicio y al final).'},
   {z:'Entrenamiento', k:'descanso', nm:'Descanso entre series', tipo:'ex', d:'Una línea bajo el cronómetro: “Hidrátate · marca”. Nunca mientras registra series.'},
   {z:'Entrenamiento', k:'fin', nm:'Premio al terminar la sesión', tipo:'co', d:'Código del día al terminar una sesión que cuenta. Rota entre los activados.'},
   {z:'Nutrición', k:'hidratacion', nm:'Hidratación oficial', tipo:'ex', d:'Junto al agua del día: “Tu agua de hoy, con marca”.'},

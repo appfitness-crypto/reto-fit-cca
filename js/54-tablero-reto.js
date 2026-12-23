@@ -287,7 +287,7 @@ function abrirTableroReto(obj){
 
     ${typeof ofiDe==='function'?(()=>{ const tot=T.filas.length, n=k=>T.filas.filter(r=>(ofiDe(r.s.code).med||{})[k]).length, falt=T.filas.filter(r=>!(ofiDe(r.s.code).med||{}).ini);
       return `<div class="tr-card"><h3 class="tr-h3">Mediciones oficiales (nutrición)</h3>
-        <div class="tr-grid tr-g4">${kpi('Inicial',n('ini')+'<small>/'+tot+'</small>','')}${kpi('Intermedia',n('mid')+'<small>/'+tot+'</small>','')}${kpi('Final',n('fin')+'<small>/'+tot+'</small>','')}${kpi('Sin medir',falt.length,'faltan la inicial',falt.length?'tr-bad':'')}</div>
+        <div class="tr-grid tr-g4">${kpi('Inicial',n('ini')+'<small>/'+tot+'</small>','')}${kpi('Final',n('fin')+'<small>/'+tot+'</small>','')}${kpi('Sin medir',falt.length,'faltan la inicial',falt.length?'tr-bad':'')}</div>
         ${falt.length?`<p class="tr-mu" style="margin-top:10px">Faltan: ${falt.slice(0,30).map(r=>`<button type="button" class="tr-lnk" onclick="ofiAbrir('${esc(r.s.code)}')">${esc(tc(r.s.nombre))}</button>`).join(', ')}${falt.length>30?' y '+(falt.length-30)+' más':''}</p>`:''}</div>`; })():''}
 
     <div class="tr-card">

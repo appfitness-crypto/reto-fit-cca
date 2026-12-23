@@ -200,14 +200,14 @@
   // ═════════ 7. Resumen: cifras clave y pendientes ═════════
   function spResumenHTML(s){
     const ev=calcEvolucion(s), an=analisisSocio(s), e=retoAntes();
-    const med=(typeof ofiDe==='function'&&(ofiDe(s.code)||{}).med)||{}, nMed=['ini','mid','fin'].filter(k=>med[k]).length;
+    const med=(typeof ofiDe==='function'&&(ofiDe(s.code)||{}).med)||{}, nMed=['ini','fin'].filter(k=>med[k]).length;
     const dias=parseInt(s.dias)||0, sem=ev.estaSemana||0, dp=ev.deltaPeso;
     const obj=String(s.objetivo||'');
     const pesoBueno=dp==null||dp===0?'':/grasa|peso|perder/i.test(obj)?(dp<0?'ok':'bad'):/m[uú]sculo|masa/i.test(obj)?(dp>0?'ok':''):'';
     const kpis=`<div class="sp-card sp-kpis">
       <div class="sp-kpi"><span>${ico('calendar')}Esta semana</span><b>${sem}<small>/ ${dias||'—'}</small></b><div class="sp-bar"><i style="width:${dias?Math.min(100,Math.round(sem/dias*100)):0}%"></i></div></div>
       <div class="sp-kpi"><span>${ico('chart')}Asistencia · 4 sem</span><b>${ev.total?esc(ev.adherencia)+'<small>%</small>':'—'}</b><em>${ev.total?ev.total+' sesiones en total':e?'Empieza a contar con el reto':'Empieza con su 1.ª sesión'}</em></div>
-      <div class="sp-kpi"><span>${ico('clipboard')}Mediciones oficiales</span><b>${nMed}<small>/ 3</small></b><div class="sp-bar"><i style="width:${Math.round(nMed/3*100)}%"></i></div></div>
+      <div class="sp-kpi"><span>${ico('clipboard')}Mediciones oficiales</span><b>${nMed}<small>/ 2</small></b><div class="sp-bar"><i style="width:${Math.round(nMed/2*100)}%"></i></div></div>
       <div class="sp-kpi"><span>${ico('scale')}Cambio de peso</span><b class="${pesoBueno}">${dp==null?'—':(dp>0?'+':dp<0?'−':'')+Math.abs(dp)+'<small>kg</small>'}</b><em>${esc(sc(s.objetivo)||'')}</em></div>
     </div>`;
     const T=[];

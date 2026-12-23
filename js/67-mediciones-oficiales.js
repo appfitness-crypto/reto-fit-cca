@@ -1,6 +1,6 @@
 /* ═══ Reto Fit CCA: mediciones oficiales (nutrición) y calificación de jueces ═══
    Módulo cargado por index.html en orden (script clásico: comparte el ámbito global). Estilos en css/cine.css.
-   · Firebase: /oficial/<socio> = { med:{ini,mid,fin}, jueces:{<staff>:{p,n,nm,ts}} }
+   · Firebase: /oficial/<socio> = { med:{ini,fin}, jueces:{<staff>:{p,n,nm,ts}} }
      Solo el staff escribe (reglas en firebase-rules.json); el socio solo lee las suyas. Así nadie se mide solo.
    · Cada toma: datos de la hoja InBody (peso, agua, MME, masa grasa, % de grasa, grasa visceral, puntuación,
      ratio cintura-cadera), 4 pliegues (tríceps, subescapular, supraespinal, abdominal), perímetros y somatotipo.
@@ -14,7 +14,7 @@
 
 let OFI={};                 // /oficial ya cargado
 let ofiRef=null, ofiClave='';
-const OFI_TOMAS={ini:'Inicial', mid:'Intermedia', fin:'Final'};
+const OFI_TOMAS={ini:'Inicial', fin:'Final'};   // solo se mide al inicio y al final del reto
 const OFI_SOMATO={endo:'Endomorfo', meso:'Mesomorfo', ecto:'Ectomorfo', endomeso:'Endo-mesomorfo', ectomeso:'Ecto-mesomorfo'};
 const OFI_CAMPOS=[
   ['InBody',[['peso','Peso','kg'],['act','Agua corporal total','L'],['mme','Masa muscular esquelética (MME)','kg'],['mg','Masa grasa','kg'],['pgc','% de grasa (PGC)','%'],['visc','Nivel de grasa visceral',''],['score','Puntuación InBody','/100'],['rcc','Ratio cintura-cadera','']]],
@@ -118,7 +118,7 @@ function ofiPts(s){ const r=ofiResultado(s), j=ofiJueces(s); return {res:r?r.pts
 let ofiCode=null, ofiToma='ini';
 function ofiAbrir(code){
   ofiCode=code;
-  const m=ofiDe(code).med||{}; ofiToma=m.fin?'fin':m.mid?'fin':m.ini?'mid':'ini';
+  const m=ofiDe(code).med||{}; ofiToma=m.ini?'fin':'ini';
   let ov=document.getElementById('ofi-ov'); if(ov) ov.remove();
   ov=document.createElement('div'); ov.id='ofi-ov'; ov.className='chat-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','Mediciones oficiales');
   ov.innerHTML=`<div class="chat-hoja ofi-hoja"><div id="ofi-body"></div></div>`;
@@ -157,7 +157,7 @@ function ofiPintar(){
         <h3>Resultado (40 pts)</h3>
         <p class="ofi-mu">Esperado en 12 semanas para su perfil${somIni?' ('+esc(OFI_SOMATO[somIni])+')':''}: <b>+${esp.musculo} kg</b> de masa muscular y <b>−${esp.grasa} %</b> de su masa grasa.</p>
         ${P.r?`<div class="ofi-kpis"><div><b>${P.r.dM!=null?(P.r.dM>0?'+':'')+P.r.dM+' kg':'—'}</b><small>masa muscular</small></div><div><b>${P.r.dG!=null?(P.r.dG>0?'−':'+')+Math.abs(P.r.dG)+' %':'—'}</b><small>de su grasa</small></div><div><b>${P.r.pct} %</b><small>de lo esperado</small></div><div class="on"><b>${P.r.pts}</b><small>de 40${P.r.final?'':' · provisional'}</small></div></div>`
-          :'<p class="ofi-mu">Se calcula cuando tenga la medición inicial y la intermedia o la final.</p>'}
+          :'<p class="ofi-mu">Se calcula cuando tenga la medición inicial y la final.</p>'}
       </section>
 
       <section class="ofi-res">
@@ -226,7 +226,6 @@ function ofiGuardar(){
   const o=OFI[ofiCode]=OFI[ofiCode]||{}; o.med=o.med||{}; o.med[ofiToma]=t;
   fbEncolar('/oficial/'+ofiCode+'/med/'+ofiToma,'set',t);
   showToast('✓ Medición '+OFI_TOMAS[ofiToma].toLowerCase()+' guardada');
-  if(ofiToma==='ini') ofiToma='mid';
   ofiPintar(); ofiFichaPintar();
 }
 function ofiJuezGuardar(){
@@ -278,12 +277,12 @@ function ofiSocioHTML(s){
 }
 
 // ═════════════ Ficha del socio (staff y director): resumen de sus mediciones oficiales ═════════════
-// Tabla Inicial / Intermedia / Final con el cambio, arriba del Resumen. Se repinta sola cuando llega /oficial.
+// Tabla Inicial / Final con el cambio, arriba del Resumen. Se repinta sola cuando llega /oficial.
 const OFI_FICHA=[['peso','Peso','kg',0],['mme','Masa muscular','kg',1],['mg','Masa grasa','kg',-1],['pgc','% de grasa','%',-1],['visc','Grasa visceral','',-1],['cint','Cintura','cm',-1],['cad','Cadera','cm',-1],['brazo','Brazo','cm',1]];
 function ofiFichaHTML(s){
   const m=(ofiDe(s.code).med)||{}, ks=Object.keys(OFI_TOMAS), n=ks.filter(k=>m[k]).length;
   const btn=`<button type="button" class="sd-b ofi-fx-b" onclick="ofiAbrir('${esc(s.code)}')">${n?'Ver o capturar':'Capturar la inicial'}</button>`;
-  if(!n) return `<section class="fx-sec fx-full ofi-fx"><h3>Mediciones oficiales <small>0 de 3</small></h3><div class="fx-panel ofi-vacio"><p class="ofi-mu">Todavía no tiene la medición inicial con InBody. Con ella se calcula su resultado en el reto (40 pts).</p>${btn}</div></section>`;
+  if(!n) return `<section class="fx-sec fx-full ofi-fx"><h3>Mediciones oficiales <small>0 de 2</small></h3><div class="fx-panel ofi-vacio"><p class="ofi-mu">Todavía no tiene la medición inicial con InBody. Con ella se calcula su resultado en el reto (40 pts).</p>${btn}</div></section>`;
   const ult=m.fin||m.mid, P=ofiPts(s);
   const filas=OFI_FICHA.filter(([k])=>ks.some(t=>m[t]&&m[t][k]!=null)).map(([k,nm,u,bueno])=>{
     const a=m.ini&&m.ini[k], b=ult&&ult[k];
@@ -291,7 +290,7 @@ function ofiFichaHTML(s){
     if(a!=null && b!=null){ const x=Math.round((b-a)*10)/10; d=(x>0?'+':'')+x+(u?' '+u:''); if(x&&bueno) cls=(x*bueno>0)?'ok':'bad'; }
     return `<tr><th>${nm}</th>${ks.map(t=>`<td>${m[t]&&m[t][k]!=null?esc(String(m[t][k]))+(u?' <small>'+u+'</small>':''):'—'}</td>`).join('')}<td class="${cls}">${d}</td></tr>`;
   }).join('');
-  return `<section class="fx-sec fx-full ofi-fx"><h3>Mediciones oficiales <small>${n} de 3${P.r?' · resultado '+P.r.pts+'/40':''}</small></h3><div class="fx-panel">
+  return `<section class="fx-sec fx-full ofi-fx"><h3>Mediciones oficiales <small>${n} de 2${P.r?' · resultado '+P.r.pts+'/40':''}</small></h3><div class="fx-panel">
     <div class="tr-scroll"><table class="ofi-fx-t"><tr><th></th>${ks.map(t=>`<th>${OFI_TOMAS[t]}<small>${m[t]&&m[t].fecha?esc(fmtFecha(m[t].fecha)):'pendiente'}</small></th>`).join('')}<th>Cambio</th></tr>${filas}</table></div>
     ${btn}</div></section>`;
 }
@@ -312,7 +311,7 @@ function ofiFichaPintar(s){
   env('staffRenderContent',s=>{
     const head=document.querySelector('#staff-content .fx-head'); if(!head||!s||head.querySelector('.fx-ofi')) return;
     const m=(ofiDe(s.code).med)||{}, n=Object.keys(m).length;
-    head.insertAdjacentHTML('beforeend',`<button type="button" class="fx-chat fx-ofi" onclick="ofiAbrir('${esc(s.code)}')">${ico('clipboard')}<span>Mediciones oficiales</span><i class="ofi-n">${n}/3</i></button>`);
+    head.insertAdjacentHTML('beforeend',`<button type="button" class="fx-chat fx-ofi" onclick="ofiAbrir('${esc(s.code)}')">${ico('clipboard')}<span>Mediciones oficiales</span><i class="ofi-n">${n}/2</i></button>`);
     ofiFichaPintar(s);
   });
   env('renderPerfilTab',()=>{

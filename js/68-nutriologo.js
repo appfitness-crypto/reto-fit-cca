@@ -168,7 +168,7 @@ async function rmFoto(inp){
     b.innerHTML=`<div class="rm-ini"><p class="ofi-mu">No se pudo leer la hoja${e&&e.message?' ('+esc(e.message)+')':''}. Revisa tu conexión la primera vez, o captura a mano.</p><button type="button" class="sd-pri" onclick="rmInicio()">Intentar de nuevo</button><button type="button" class="rm-alt" onclick="rmManual()">Capturar a mano</button></div>`;
   }
 }
-function rmTomaSig(code){ const m=(typeof ofiDe==='function'?ofiDe(code).med:null)||{}; return !m.ini?'ini':!m.mid?'mid':'fin'; }
+function rmTomaSig(code){ const m=(typeof ofiDe==='function'?ofiDe(code).med:null)||{}; return m.ini?'fin':'ini'; }
 function rmManual(){ rmEst={hoja:{campos:{},nombre:''}, cands:ocrCandidatos({}), code:'', toma:'ini', manual:true}; rmRevisar(); }
 function rmRevisar(){
   const b=document.getElementById('rm-body'); if(!b||!rmEst) return;

@@ -18,9 +18,9 @@ Run a 3-month fitness challenge in the club's gym and classes. Each socio gets a
 The routine comes from the socio's own club trainer (the trainer's philosophy shapes it, and the trainer edits it), and the reto is judged per objective, so a socio competes only with people chasing the same goal.
 
 ## Operating Context
-- Payment happens at the club's cashier; the socio receives a QR or a link (the trainer's link pre-fills their code) and self-registers with email.
+- Enrollment happens at the gym front desk, the nutrition office and the sports office; the socio receives a QR or a link (the trainer's link pre-fills their code) and self-registers with email.
 - Registration evaluation (11 steps) profiles the socio and asks for exactly one of three objectives: **Incremento de masa muscular**, **Bajar porcentaje de grasa**, **Recomposición corporal**.
-- Reto calendar: 12 weeks from Monday 2027-01-18 (initial measurements and routine setup the week of 2027-01-11), 3 phases (Inicio y adaptación 1–2, Desarrollo 3–10, Definición y cierre 11–12), evaluations at weeks 0, 6 and 12.
+- Reto calendar: 12 weeks from Monday 2027-01-18 (initial measurements and routine setup the week of 2027-01-11), 3 phases (Inicio y adaptación 1–2, Desarrollo 3–10, Definición y cierre 11–12), evaluations only at the start (week 0) and the end (week 12).
 - Data: Firebase project `reto-fit-cca`; offline queue for weak gym wifi.
 
 ## Capabilities and Constraints

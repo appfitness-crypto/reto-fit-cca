@@ -1,4 +1,5 @@
-# Cambios — Vista previa al compartir el link
+# Cambios — Vista previa al compartir el link y solo dos mediciones
+- **Mediciones:** solo al inicio y al final. Se quitó la intermedia (semana 6) del calendario del socio, de la captura de nutrición, de la ficha y del tablero.
 - Al mandar el link por WhatsApp se ve una tarjeta con foto del gimnasio, "12 semanas" y la fecha de arranque (`img/compartir.jpg` y etiquetas `og:` en `index.html`).
 - Service worker: `retofit-cca-v164`.
 

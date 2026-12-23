@@ -52,7 +52,7 @@ const GYM = {
       { desde:3,  hasta:10, nombre:'Desarrollo' },
       { desde:11, hasta:12, nombre:'Definición y cierre' }
     ],
-    evaluaciones: [0, 6, 12]  // semanas de evaluación (peso, % grasa, medidas, fotos)
+    evaluaciones: [0, 12]     // solo al inicio y al final: semanas de evaluación (peso, % grasa, medidas, fotos)
   },
 
   // ── IA de rutinas (Cloudflare Worker). Vacío = plantillas locales ──
