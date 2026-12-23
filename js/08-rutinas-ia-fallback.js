@@ -1820,11 +1820,13 @@ function refreshDash(){
       </div>
       ${typeof retoBarraHTML==='function'?retoBarraHTML('en-foto ih-reto'):''}
       <div id="ih-aviso" class="ih-aviso"></div>
-      ${compa&&compa.fig?`<button type="button" class="ih-compa${compa.med?' med':''}" onclick="${compa.on}" aria-label="${esc(compa.nm)}${compa.et?', '+esc(compa.et):''}. ${pts} puntos.">${compa.fig}</button>`:''}
       <div class="ih-meta">
+        <div class="ih-top">
+          ${compa&&compa.fig?`<button type="button" class="ih-compa${compa.med?' med':''}" onclick="${compa.on}" aria-label="${esc(compa.nm)}${compa.et?', '+esc(compa.et):''}. ${pts} puntos.">${compa.fig}</button>`:''}
         ${compa?`<button type="button" class="ih-lv" onclick="${compa.on}"><b>${esc(compa.nm)}</b><span>${compa.et?esc(compa.et)+' · ':''}${pts.toLocaleString('es-MX')} pts</span></button>${compa.pct!=null?`<span class="ih-lvbar"><i style="width:${Math.max(3,compa.pct)}%"></i></span>`:''}`:''}
         <small>Hoy · ${esc(hoyTxt.toLowerCase())}</small>
         <p>${detalle}</p>
+        </div>
         <div class="today-cta ih-cta">${compa?cta.replace('Iniciar entrenamiento','Iniciar'):cta}</div>
       </div>
     </section>

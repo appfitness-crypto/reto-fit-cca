@@ -1095,8 +1095,8 @@ html[data-theme="dark"] .en-dh-chip.ok{background:var(--cine-acc);color:#0A0E13;
 .ci-scene.ih .ci-ln:not(:first-child) .ci-plus,.ci-scene.ih .ci-letra{color:#fff;}
 .ci-scene.ih .rb12.ih-reto{position:absolute;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top,0px));z-index:5;margin:0;}
 .ih-meta{position:absolute;left:16px;right:16px;bottom:20px;z-index:4;}
-.ih-meta>small{display:block;font:700 13px/1 var(--fb);color:var(--cine-acc2,var(--cine-acc));}
-.ih-meta>p{margin:8px 0 14px;font-size:14px;color:rgba(226,236,232,.82);}
+.ih-top>small{display:block;font:700 13px/1 var(--fb);color:var(--cine-acc2,var(--cine-acc));}
+.ih-top>p{margin-block:8px 0;font-size:14px;color:rgba(226,236,232,.82);}
 .ih-cta{display:grid;gap:6px;}
 .ih-cta .btn-go{display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;height:64px;padding:0 22px 0 8px;border:0;border-radius:99px;background:var(--cine-acc);color:#fff;font:800 20px/1 var(--fd);box-shadow:0 16px 30px -14px color-mix(in srgb,var(--cine-acc) 80%,transparent);}
 html[data-theme="dark"] .ih-cta .btn-go{color:#0A0E13;}
@@ -1150,14 +1150,19 @@ html[data-theme] #dsec-inicio .ih-cta .btn-go.btn-mov{height:44px;background:non
 .ih-av-t b{font:700 15px/1.15 var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .ih-av-f>.ico{width:16px;height:16px;color:#56635E;}
 .ih-av-n{flex:none;min-width:28px;height:24px;padding:0 7px;border-radius:99px;background:#17231F;color:#fff;font:700 12px/24px var(--fb);text-align:center;}
-.ih-compa{position:absolute;left:4px;bottom:16px;z-index:6;width:112px;height:150px;padding:0;border:0;background:none;cursor:pointer;}
+/* La mascota va sentada en el borde de arriba del botón, sea cual sea el botón del día. Su figura deja 9.6% libre abajo:
+   ese sobrante baja al botón y se recorta para no taparlo ni robarle el toque. */
+.ih-top{position:relative;margin-bottom:14px;--mp:124px;--mt:114px;}
+.ih-compa{position:absolute;left:-14px;bottom:calc(-14px - var(--mp)*.096);z-index:1;width:var(--mp);height:var(--mp);padding:0;border:0;background:none;cursor:pointer;clip-path:inset(-80px -60px 9.4% -60px);}
+.ih-compa~*{margin-left:var(--mt);}
+@media (min-width:700px){.ih-top{--mp:168px;--mt:160px;}.ih-compa{left:-12px;}}
 .ih-compa img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 12px 12px rgba(0,0,0,.5));transform-origin:50% 100%;animation:mp-resp 4s ease-in-out infinite;}
-.ih-compa.med svg{width:96px;height:96px;margin-top:40px;}
-.ci-scene.ih-b.con-compa .ih-meta{padding-left:108px;}
-.ih-lv{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer;text-align:left;}
+.ih-compa.med>*{display:block;width:70%;height:70%;margin:18% auto 0;}
+.ih-lv+small{margin-top:10px;}
+.ih-lv{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:6px;padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer;text-align:left;}
 .ih-lv b{font:italic 800 18px/1 var(--fd);text-transform:uppercase;}
-.ih-lv span{font:600 12.5px/1 var(--fb);color:rgba(238,244,241,.82);}
-.ih-lvbar{display:block;height:6px;margin:0 0 12px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;}
+.ih-lv span{white-space:nowrap;font:600 12.5px/1 var(--fb);color:rgba(238,244,241,.82);}
+.ih-lvbar{display:block;height:6px;margin-bottom:12px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;}
 .ih-lvbar i{display:block;height:100%;border-radius:inherit;background:var(--cine-acc);}
 .ci-scene.ih-b.con-compa .ih-cta .btn-go{font-size:18px;height:58px;}
 .ci-scene.ih-b.con-compa .ih-cta .btn-go .ico{width:44px;height:44px;padding:13px 12px 13px 14px;}
