@@ -497,7 +497,7 @@ function ddHTML(s,k){
   const conFoto=[], sinFoto=[];
   musc.forEach(([m])=>{ const f=grupoImg(m);
     if(f&&!conFoto.some(x=>x.f===f)) conFoto.push({f,m}); else if(!f) sinFoto.push(m); });
-  const trabajas=conFoto.length?`<div class="pe-mus">${conFoto.slice(0,5).map(x=>`<span><img src="${imgSrc('grupos/'+x.f+'.webp')}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><b>${esc(x.m)}</b></span>`).join('')}</div>`
+  const trabajas=conFoto.length?`<div class="pe-mus" style="--n:${Math.min(5,conFoto.length)}">${conFoto.slice(0,5).map(x=>`<span><img src="${imgSrc('grupos/'+x.f+'.webp')}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><b>${esc(x.f==='cardiovascular'?'Cardio':x.m)}</b></span>`).join('')}</div>`
     : musc.length?`<div class="dd-mus">${musc.slice(0,4).map(x=>`<span class="p">${esc(x[0])}</span>`).join('')}</div>`:'';
   return `<div class="pe">${top}
   <section class="dd-hero pe-dh">${pic(basesSesion(d.tipo),iconoTipo(d.tipo),'fill')}

@@ -1,3 +1,10 @@
+# Cambios — "Trabajas" cabe en el celular y "Pierna A" en una línea
+- **Trabajas:** hasta 5 músculos en una sola fila que siempre cabe (probado de 320 a 820 px). Antes la fila era más ancha que el celular y estiraba toda la pantalla del día. "Cardiovascular" se muestra como "Cardio".
+- **Inicio:** en "Pierna A" o "Torso B" la letra va junto a la palabra (`cineLineas`, `js/08`). Antes salía gigante sobre la foto y los datos de hoy.
+- Service worker: `retofit-cca-v151`.
+
+---
+
 # Cambios — Torso y Descanso con fotos del club
 - **Torso** (y Torso B): jalón al pecho en la polea del club, `img/sesiones/torso.webp`. **Torso A:** la máquina de pecho, `torso-a.webp` (la misma foto que Pecho). Las personas se generaron con IA.
 - **Descanso:** el pasillo de máquinas con sol, sin personas. También la usan las sesiones de core y abdomen.

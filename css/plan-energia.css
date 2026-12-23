@@ -105,13 +105,13 @@ html[data-theme="dark"] #dsec-rutina.pe .en-dia.hoy b{background:#fff;color:var(
 .pe-strip b{display:block;font:700 32px/1 var(--pe-cd);}
 .pe-strip small{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:12px;font-weight:600;color:#AEB8C2;}
 .pe-strip small .ico{width:13px;height:13px;}
-#dd .pe .dd-body{padding-top:20px;}
+#dd .pe .dd-body{grid-template-columns:minmax(0,1fr);padding-top:20px;}
 #dd .pe .dd-h h2{font:700 23px/1 var(--pe-cd);text-transform:uppercase;font-style:normal;letter-spacing:0;}
-.pe-mus{display:flex;gap:14px;overflow-x:auto;margin:0 -20px;padding:2px 20px 4px;scrollbar-width:none;}
-.pe-mus::-webkit-scrollbar{display:none;}
-.pe-mus span{flex:none;width:68px;text-align:center;}
-.pe-mus img{display:block;width:64px;height:64px;margin:0 auto 6px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--dk2,#fff);}
-.pe-mus b{display:block;font-size:12px;font-weight:700;line-height:1.2;}
+/* Hasta 5 músculos en una sola fila que siempre cabe: en pantallas angostas se encogen el círculo y la letra */
+.pe-mus{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:clamp(4px,1.8vw,12px);max-width:calc(var(--n,5)*82px);padding:2px 0 4px;}
+.pe-mus span{min-width:0;text-align:center;}
+.pe-mus img{display:block;width:min(64px,100% - 4px);height:auto;aspect-ratio:1;margin:0 auto 6px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--dk2,#fff);}
+.pe-mus b{display:block;font-size:clamp(10.5px,3vw,12px);font-weight:700;line-height:1.2;letter-spacing:-.01em;}
 #dd .pe .dd-need{margin-top:-8px;}
 /* Ejercicios: tarjetas con foto, dosis grande en lima y descanso con reloj */
 #dd .pe .dd-ejs{display:grid;gap:8px;padding:0;background:none;box-shadow:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;}
