@@ -390,6 +390,7 @@ function aplicarMetodologia(semana,ent,ctx,p){
   // 7) Cardio
   let cardio=ss.cardio;
   if(cardio==='objetivo') cardio=obj==='R'?'intervalos':'final';
+  if(cardio==='intervalos' && ctx.les.includes('cardiaca')) cardio='final';   // condición cardíaca: sin intervalos
   if(cardio==='final' || cardio==='intervalos'){
     const tope=cardio==='intervalos'?(obj==='R'?3:2):(obj==='R'?dias.length:2);
     let n=0;

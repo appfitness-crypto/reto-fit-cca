@@ -1,3 +1,16 @@
+# Cambios — Seguridad, clases y volumen mínimo en el motor de rutinas
+- **Condición cardíaca:** sin burpees, saltos, sprints ni intervalos; el cardio va suave (50–65 % de la FC máxima) aunque el entrenador elija intervalos.
+- **Cambio de bloque:** los ejercicios nuevos respetan la lesión del perfil, el nivel y la lista "nunca" del entrenador; "enfocar una zona" ya no rebasa el tope semanal y un isométrico no se cambia por uno de repeticiones.
+- **Editar la lesión en la ficha:** si la rutina tiene ejercicios que no convienen, se ofrece cambiarlos; no se guarda hasta presionar Guardar cambios.
+- **Clase + entreno:** al menos 2 sesiones completas por semana; los demás días llevan fuerza corta con los músculos que la clase no trabajó.
+- **Volumen mínimo (`completarVolumen`, `js/14`):** ningún músculo queda en cero y cada nivel llega a sus series. En zona lesionada va ligero. Tope semanal de principiante: 10 series.
+- **Bajar grasa:** 12 min de cardio suave al final de cada sesión si el entrenador no indicó otra cosa.
+- **Inicio del bloque 1:** quien se registró antes del 18 de enero empieza su semana 1 con el reto.
+- Aplica a planes nuevos o rehechos; los guardados no cambian. La rutina en casa usa otro motor.
+- Service worker: `retofit-cca-v156`.
+
+---
+
 # Cambios — Equilibrio de cuádriceps y femoral en la rutina
 - **Días de pierna (plantilla, `js/08`):** dos ejercicios de femoral en cada día, uno de cadera (rumano o buenos días) y uno de rodilla (curl): 12 series por semana en 4 días (antes 6). El cuádriceps baja en la misma medida para no alargar la sesión. Con lesión de cadera va solo el curl.
 - **Regla nueva (`equilibrarFemoral`, `js/14`):** al final del proceso, el femoral lleva al menos 60 % de las series semanales de cuádriceps, también en las rutinas de la IA y en las del método del entrenador. Respeta los topes de volumen, los ejercicios principales y los patrones obligatorios. No actúa con lesión de rodilla, espalda baja o cadera.

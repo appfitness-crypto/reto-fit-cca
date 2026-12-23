@@ -36,7 +36,11 @@ function pqBloque(s){
   const primera=comoArray(s.logs&&s.logs.sesiones).map(x=>x&&x.fecha).filter(Boolean).sort()[0];
   const def=(typeof progSocio==='function'&&progSocio(s).semanas)||4;   // duración de bloque del entrenador
   const ad=(!(+b.n>1) && typeof adaptSocio==='function')?adaptSocio(s):0;   // el primer bloque de un principiante dura su fase de adaptación
-  return {n:+b.n||1, desde:b.desde||s.fechaRegistro||primera||fechaISO(new Date()), semanas:+b.semanas||ad||def};
+  // El primer bloque de quien se registró antes del reto empieza con el reto, no con su registro
+  const iniReto=!s.demo && typeof GYM!=='undefined' && GYM.reto && GYM.reto.inicio;
+  let desde=b.desde||s.fechaRegistro||primera||fechaISO(new Date());
+  if(iniReto && !b.desde && !(+b.n>1) && String(desde)<iniReto) desde=iniReto;
+  return {n:+b.n||1, desde, semanas:+b.semanas||ad||def};
 }
 function pqSemanaActual(s){ const d=diasDesde(pqBloque(s).desde)||0; return Math.floor(Math.max(0,d)/7)+1; }
 function pqEstado(s){ return (s.progresion&&s.progresion.estado)||''; }
@@ -66,8 +70,12 @@ function pqSubirReps(txt,suave){
   const inc=tiempo?(suave?5:10):(suave?1:2), tope=tiempo?90:30;
   return t.replace(/(\d+)(\s*-\s*(\d+))?/, (m,a,r,b)=>{ const na=Math.min(tope,+a+inc); return b ? na+'-'+Math.min(tope,+b+inc) : String(na); });
 }
-function pqAlternativa(e,de,molestias,usados,rnd,casa){
-  const ok=x=>x && x.nm && !usados.has(String(x.nm).toLowerCase()) && !molestias.some(m=>(x.ev||[]).includes(m)) && !(de.kb && x.id && x.id===de.kb.id) && x.nm!==e.nm;
+function pqCtx(s){ const ent=typeof entRutina==='function'?entRutina(s.entrenadorId):null;
+  return ctxDesdePerfil({nivel:s.nivel,objetivo:s.objetivo,limitaciones:s.limitaciones,edad:s.edad,peso:(typeof pesoActual==='function'&&pesoActual(s))||s.peso,estatura:s.estatura}, ent&&ent.filosofia); }
+// ctx: lesiones del perfil, nivel y "nunca" del entrenador; las molestias nuevas se suman
+function pqAlternativa(e,de,molestias,usados,rnd,casa,ctx){
+  molestias=[...new Set([...molestias,...((ctx&&ctx.les)||[])])];
+  const ok=x=>x && x.nm && (!ctx || (ejPermitido(x,ctx) && (casa || (!!x.iso===!!(de.kb&&de.kb.iso) && !!x.rondas===!!(de.kb&&de.kb.rondas))))) && !usados.has(String(x.nm).toLowerCase()) && !molestias.some(m=>(x.ev||[]).includes(m)) && !(de.kb && x.id && x.id===de.kb.id) && x.nm!==e.nm;
   const porId=id=>KB_EJERCICIOS.find(x=>x.id===id);
   if(casa){   // socio con rutina en casa: solo ejercicios de casa con el equipo que tiene (nunca del gimnasio)
     const pool=casaDisponibles(casa.equipo,molestias).filter(x=>ok(x) && !x.rondas && !x.cont && x.enf===de.enf && !!x.iso===!!(de.kb&&de.kb.iso));
@@ -141,7 +149,7 @@ function pqMotor(s,r,variante){
   if(r.tecnica==='correccion') res.push('Pidió corrección de técnica: los ejercicios compuestos mantienen el peso. Revisa su técnica en piso.');
   else if(r.tecnica==='dudas') res.push('Tiene dudas de técnica: progresión moderada en compuestos.');
   const zonaEnf = r.enfoque==='zona' && PQ_ZONAS[r.zona] ? PQ_ZONAS[r.zona].enf : [];
-  if(zonaEnf.length) res.push('Enfoque en '+PQ_ZONAS[r.zona].nm.toLowerCase()+': +1 serie en esos ejercicios.');
+  if(zonaEnf.length) res.push('Enfoque en '+PQ_ZONAS[r.zona].nm.toLowerCase()+': +1 serie en esos ejercicios, hasta el tope semanal de su nivel.');
   if(r.enfoque==='variedad') res.push('Pidió variedad: se cambia un accesorio por día.');
   if(suave) res.push(obj==='FLEXIBILIDAD'?'Flexibilidad: se progresa tiempo y repeticiones, no peso.':'Rehabilitación: solo sube repeticiones/tiempo. El avance de fase se decide en el protocolo.');
   if((r.avance==='igual'||r.avance==='atras') && paso>0) res.push('Siente poco avance: considera también cambiar el estímulo (método, tempo o ángulo).');
@@ -152,7 +160,13 @@ function pqMotor(s,r,variante){
   const rnd=prng(s.code+'|'+b.n+'|'+(r.enfoque||'')+'|'+variante);
   const quitar=comoArray(r.quitar);
   const rutina=JSON.parse(JSON.stringify(s.rutina||{}));
-  const cambios=[];
+  const cambios=[], ctxS=pqCtx(s), topS=topesVolumen(ctxS);
+  const sumaVol=(l,g)=>l.reduce((a,x)=>a+(grupoVol(x)===g?(parseInt(x.series)||0):0),0);
+  const semVol=g=>DIAS_ORDER.reduce((a,x)=>a+sumaVol(comoArray(rutina[x]&&rutina[x].ejercicios),g),0);
+  // ¿Cabe una serie más de ese músculo? Tope por sesión y semana, y el cuádriceps no se aleja del femoral
+  const cabeSerie=(d,e)=>{ const g=grupoVol(e); if(!g) return true;
+    if(sumaVol(d.ejercicios,g)>=topS.ses || semVol(g)>=topS.sem) return false;
+    return g!=='cuádriceps' || ctxS.les.some(l=>['rodilla','lumbar','cadera'].includes(l)) || semVol('femoral')>=FEM_MIN*(semVol(g)+1); };
   const estanc=new Set(); try{ analisisSocio(s).estancados.forEach(x=>estanc.add(x)); }catch(_){}
   DIAS_ORDER.forEach(k=>{
     const d=rutina[k]; if(!d || !Array.isArray(d.ejercicios)) return;
@@ -172,10 +186,11 @@ function pqMotor(s,r,variante){
       else if(r.enfoque==='variedad' && !compuesto && ei>0 && !variedadHecha && !esCardio) razon='más variedad';
       let cambiado=false;
       if(razon){
-        const alt=pqAlternativa(e,de,molestias,usados,rnd,(s.modo==='casa'&&s.casa)?s.casa:null);
+        const alt=pqAlternativa(e,de,molestias,usados,rnd,(s.modo==='casa'&&s.casa)?s.casa:null, ctxS);
         if(alt){
           usados.add(String(alt.nm).toLowerCase());
-          e.alternativas=[{nm:antes.nm, ms:e.ms||'', nota:'Ejercicio del bloque anterior'}].concat(comoArray(e.alternativas).filter(a=>a && a.nm!==alt.nm && a.nm!==antes.nm)).slice(0,4);
+          const segura=a=>a && a.nm!==alt.nm && a.nm!==antes.nm && !ejContraindicado(a,ctxS) && !molestias.some(m=>((kbBuscar(a.nm)||{}).ev||[]).includes(m));
+          e.alternativas=(razon==='más variedad'?[{nm:antes.nm, ms:e.ms||'', nota:'Ejercicio del bloque anterior'}]:[]).concat(comoArray(e.alternativas).filter(segura)).slice(0,4);
           e.nm=alt.nm; if(alt.ms) e.ms=alt.ms; if(alt.enf) e.enf=alt.enf;
           e.tip='Ejercicio nuevo: busca la misma sensación que tenías en '+antes.nm+'.';
           if(!suave && !esCardio && pqParseKg(antes.peso)) e.peso='Ajustar: deja 2-3 reps en reserva';
@@ -190,6 +205,7 @@ function pqMotor(s,r,variante){
         if(menosSerieTodo) dlt-=1; else if(menosSerieAcc && !compuesto) dlt-=1;
         if(zonaEnf.includes(de.enf)) dlt+=1;
         if(est==='volumen' && compuesto && !esCardio && !menosSerieTodo && !tocaMolestia && dlt<1){ dlt+=1; }
+        const lleno=dlt>0 && !cabeSerie(d,e); if(lleno) dlt=0;
         const ns=Math.max(2,Math.min(5,series+dlt));
         if(ns!==series){ e.series=ns; mot.push(ns>series?(est==='volumen'&&!zonaEnf.includes(de.enf)?'+1 serie (más volumen)':'+1 serie (zona de enfoque)'):'−1 serie'); }
       }

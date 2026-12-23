@@ -85,7 +85,7 @@ const KB_METODOS = {
 
 /* Métodos que NO se usan con ciertas lesiones/condiciones (sobre la zona afectada) */
 const KB_METODO_EVITAR = {
-  cardiaca: ['drop_set','rest_pause','cluster','escalera','serie_gigante','triserie','metodo21','contraste','drop_mec','emom'],
+  cardiaca: ['circuito','drop_set','rest_pause','cluster','escalera','serie_gigante','triserie','metodo21','contraste','drop_mec','emom'],
   _lesion_zona: ['drop_set','rest_pause','cluster','escalera','drop_mec','metodo21','contraste'],
 };
 
@@ -686,6 +686,9 @@ const KB_MOVILIDAD = [
 
 /* Utilidades de catálogo (sin dependencias) */
 function kbNorm(t){ return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\(.*?\)/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim(); }
+// Condición cardíaca: nada por rondas al máximo, saltos ni cardio de alta intensidad (queda caminata, bici o elíptica suave)
+const KB_CARDIACA_EVITA=['bici_aire','caminadora_trote','escaladora','ski_erg','sentadilla_salto','kb_swing'];
+KB_EJERCICIOS.forEach(e=>{ if((e.rondas||KB_CARDIACA_EVITA.includes(e.id)) && !(e.ev||[]).includes('cardiaca')) e.ev=[...(e.ev||[]),'cardiaca']; });
 const KB_IDX = {};
 KB_EJERCICIOS.forEach(e=>{ KB_IDX[e.id]=e; });
 function kbBuscar(nombre){

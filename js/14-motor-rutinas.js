@@ -195,7 +195,9 @@ function fcMaxSocio(sx){ const ed=parseInt(sx&&sx.edad)||35; return Math.round(2
 function zonaFc(e,sx,tipo){
   const k=claveObjFc(sx&&sx.objetivo), fcmax=fcMaxSocio(sx);
   let [a,b]=(tipo==='ronda'?FC_ZONA_RONDA:FC_ZONA_CONT)[k];
-  const m=String(e.peso||'').match(/(\d{2,3})\s*[–-]\s*(\d{2,3})\s*%/);   // el coordinador puede fijar su propio rango
+  const cardiaca=typeof lesionKeys==='function' && lesionKeys((sx&&sx.limitaciones)||[]).includes('cardiaca');
+  if(cardiaca){ a=50; b=65; }   // condición cardíaca: intensidad suave en cualquier objetivo
+  const m=!cardiaca && String(e.peso||'').match(/(\d{2,3})\s*[–-]\s*(\d{2,3})\s*%/);   // el coordinador puede fijar su propio rango
   if(m && /FC/i.test(e.peso) && +m[2]>+m[1] && +m[2]<=100){ a=+m[1]; b=+m[2]; }
   return {loPct:a,hiPct:b,lo:Math.round(fcmax*a/100),hi:Math.round(fcmax*b/100),fcmax};
 }
@@ -505,6 +507,11 @@ function ejContraindicado(e,ctx){
   if((perfilDelicado(ctx)||ctx.guiado) && ejTecnico(kb)) return true;
   return !!(ctx.les.length && ctx.les.some(l=>(kb.ev||[]).includes(l)));
 }
+// Regla única para todo ejercicio que el motor ofrece o cambia: lesión, perfil, nivel y lista "nunca" del entrenador
+function ejPermitido(x,ctx){
+  return !!x && !ejContraindicado({nm:x.nm},ctx) && !(x.ev||[]).some(l=>ctx.les.includes(l)) && (x.nv||1)<=ctx.nivel
+    && !(ctx.evitaNm||[]).some(n=>kbNorm(x.nm).includes(n));
+}
 function sustitutoSeguro(e,ctx,usados){
   const kb=kbBuscar(e.nm||e.nombre); const enf=(kb&&kb.enf)||e.enf; if(!enf) return null;
   const cands=KB_EJERCICIOS.filter(x=>x.enf===enf && !x.rondas && !usados.has(x.id) && (x.nv||1)<=ctx.nivel
@@ -556,7 +563,7 @@ function limpiarParejas(d,ctx){
 const GRUPO_VOL={cuadriceps:'cuádriceps',gluteo:'glúteo',femoral:'femoral',pecho:'pecho',pecho_sup:'pecho',dorsal:'espalda',espalda_media:'espalda',
   deltoide:'hombro',deltoide_lat:'hombro',deltoide_post:'hombro',biceps:'bíceps',braquial:'bíceps',triceps:'tríceps',pantorrilla:'pantorrilla'};
 function topesVolumen(ctx){
-  let ses={1:8,2:10,3:12}[ctx.nivel]||10, sem={1:12,2:16,3:20}[ctx.nivel]||16;
+  let ses={1:8,2:10,3:12}[ctx.nivel]||10, sem={1:10,2:16,3:20}[ctx.nivel]||16;
   const v=String((ctx.volT||{})[ctx.nivel]||'').match(/\d{1,2}/g);   // el entrenador define sus series semanales por nivel
   if(v){ sem=Math.max(6,Math.min(24,+v[v.length-1])); ses=Math.min(ses,sem); }
   if((ctx.edad||0)>=60 || (ctx.imc||0)>=35){ ses-=2; sem-=2; }
@@ -618,6 +625,7 @@ function limitarEjercicios(semana,ctx){
     let sobra=trabajo().length-ctx.maxEj;
     if(sobra<=0) return;
     const pr=principalesDia(d,ctx), prot=new Set([...pr].map(i=>d.ejercicios[i]));
+    for(let k=d.ejercicios.length-1;k>=0&&sobra>0;k--) if(d.ejercicios[k]._extra){ d.ejercicios.splice(k,1); sobra--; quitados++; }   // complementos del full body
     for(const tipo of ['a','c']) for(let k=d.ejercicios.length-1;k>=0&&sobra>0;k--){
       const e=d.ejercicios[k];
       if(prot.has(e) || e.potencia || coreFijo(e) || (e._patron && cubre(e._patron)<2) || e.fase || esEjMovilidad(e) || esEjCardio(e) || esEjRondas(e)) continue;
@@ -628,6 +636,107 @@ function limitarEjercicios(semana,ctx){
     limpiarParejas(d,ctx);
   });
   return quitados;
+}
+// Un mismo ejercicio dos veces en el día (por nombres distintos del mismo movimiento): el segundo se cambia o se quita
+function quitarRepetidos(semana,ctx){
+  if(!ctx || ctx.sinMetodos || ctx.soloSuaves) return 0;
+  let n=0;
+  (semana||[]).forEach(d=>{
+    if(!d || !Array.isArray(d.ejercicios) || d.tema) return;
+    const clave=e=>{ const k=kbBuscar(e.nm||e.nombre); return k?k.id:kbNorm(e.nm||e.nombre||''); };
+    const usados=new Set(d.ejercicios.map(clave)), vistos=new Set();
+    d.ejercicios=d.ejercicios.filter(e=>{
+      const c=clave(e); if(!vistos.has(c)){ vistos.add(c); return true; }
+      n++; if(!metEsFuerza(e)) return false;
+      const x=sustitutoSeguro(e,ctx,usados); if(!x || !!x.iso) return false;
+      aplicarEjCatalogo(e,x); usados.add(x.id); vistos.add(x.id); return true;
+    });
+    limpiarParejas(d,ctx);
+  });
+  return n;
+}
+// Bajar grasa: si el entrenador no contestó cómo programa el cardio, cada sesión cierra con 12 min suaves
+function cardioPorObjetivo(semana,ctx,filo){
+  if(!ctx || ctx.objetivo!=='PERDER PESO' || ctx.sinMetodos || ctx.soloSuaves || (filo&&filo.tagline&&filo.sesion&&filo.sesion.cardio)) return 0;
+  let n=0;
+  (semana||[]).forEach(d=>{
+    if(!metDiaFuerza(d) || d.ejercicios.some(e=>esEjCardio(e)||esEjRondas(e))) return;
+    const x=metElegir(n%2?['bici','caminadora_incl','eliptica']:['caminadora_incl','bici','eliptica'],ctx,ctx.evitaNm||[]); if(!x) return;
+    const i=d.ejercicios.findIndex(e=>e.fase==='cierre'), e=metNuevo(x,{series:1, reps:'12 min — zona 2', peso:'', tip:'Ritmo en el que puedas hablar con frases cortas; suma a tu meta de bajar grasa sin restarte fuerza.'});
+    if(i>=0) d.ejercicios.splice(i,0,e); else d.ejercicios.push(e);
+    n++;
+  });
+  return n;
+}
+// VOLUMEN MÍNIMO — ningún músculo grande o pequeño se queda en cero en la semana y cada nivel llega a sus series.
+// Mínimo del entrenador (el número menor de "12-16") o, si no contestó, VOL_MIN por nivel, menor con 2-3 días.
+// Primero sube series de lo que ya está (hasta 4) y luego agrega un ejercicio seguro donde quepa. Respeta los topes de
+// volumen y de ejercicios. En una zona lesionada solo evita el cero, con carga ligera.
+const VOL_MIN={1:{g:6,h:4,p:3},2:{g:10,h:9,p:6},3:{g:14,h:12,p:9}};   // g = grandes · h = hombro · p = brazo y pantorrilla
+const VOL_GRUPOS=['pecho','espalda','cuádriceps','femoral','glúteo','hombro','bíceps','tríceps','pantorrilla'];
+const VOL_ENF={pecho:['pecho','pecho_sup'],espalda:['espalda_media','dorsal'],'cuádriceps':['cuadriceps'],femoral:['femoral'],'glúteo':['gluteo'],
+  hombro:['deltoide_post','deltoide_lat','deltoide'],'bíceps':['biceps','braquial'],'tríceps':['triceps'],pantorrilla:['pantorrilla']};
+const VOL_LES={hombro:['pecho','hombro','tríceps'],lumbar:['espalda','femoral','glúteo'],rodilla:['cuádriceps'],cadera:['glúteo','femoral'],cuello:['hombro']};
+function completarVolumen(semana,ctx){
+  if(!ctx || ctx.sinMetodos || ctx.soloSuaves) return 0;
+  const todos=(semana||[]).filter(d=>d&&Array.isArray(d.ejercicios)&&d.ejercicios.length);
+  if(todos.some(d=>d.tema)) return 0;   // las plantillas de deporte traen su propio reparto
+  const dias=todos.filter(d=>metDiaFuerza(d)&&!/Ligero|accesorios/i.test(d.tipo||''));
+  if(!dias.length) return 0;
+  const T=topesVolumen(ctx), n=e=>parseInt(e.series)||0, delicado=(ctx.edad||0)>=60||(ctx.imc||0)>=35, nv=delicado?1:ctx.nivel;
+  const V=VOL_MIN[nv]||VOL_MIN[2], coach=String((ctx.volT||{})[ctx.nivel]||'').match(/\d{1,2}/g), esc=dias.length<=2?.6:dias.length===3?.8:1;
+  const zona=new Set(ctx.les.flatMap(l=>VOL_LES[l]||[]));
+  const de=(d,g)=>d.ejercicios.filter(e=>grupoVol(e)===g), sum=(d,g)=>de(d,g).reduce((a,e)=>a+n(e),0), total=g=>todos.reduce((a,d)=>a+sum(d,g),0);
+  const meta=g=>{
+    if(zona.has(g)) return 3;
+    const k=g==='hombro'?'h':['bíceps','tríceps','pantorrilla'].includes(g)?'p':'g';
+    const m=coach&&coach.length>1&&k==='g'?+coach[0]:Math.round(V[k]*esc);
+    return Math.max(3,Math.min(m,T.sem));
+  };
+  const coreFijo=e=>(ctx.core==='diario'||ctx.core==='semanal')&&metEsCore(e);
+  const cupo=ctx.maxEj||{1:7,2:8,3:9}[nv], carga=d=>d.ejercicios.filter(e=>!e.fase&&!esEjMovilidad(e)&&!esEjCardio(e)&&!esEjRondas(e)&&!coreFijo(e)).length;
+  const lado=g=>MET_PIERNA.includes(VOL_ENF[g][0])?'pierna':'torso';
+  const va=(d,g)=>{   // ¿el músculo va con el día? torso con torso, pierna con pierna; full body admite todo
+    if(de(d,g).length) return true;
+    const enf=[...metEnfDia(d)], p=enf.some(x=>MET_PIERNA.includes(x)), t=enf.some(x=>x&&!MET_PIERNA.includes(x)&&!['core','abdomen','cardio','trapecio'].includes(x));
+    return lado(g)==='pierna'?p:t;
+  };
+  let cambios=0;
+  const subir=g=>{
+    const c=dias.filter(d=>sum(d,g)<T.ses).flatMap(d=>de(d,g)).filter(e=>{ const M=e.metodo&&KB_METODOS[e.metodo.id]; return !(M&&M.series)&&!e.grupo&&!(kbBuscar(e.nm||e.nombre)||{}).iso&&n(e)<4; }).sort((a,b)=>n(a)-n(b))[0];
+    if(!c) return false; c.series=n(c)+1; return true;
+  };
+  const agregar=g=>{
+    const falta=total(g)===0;
+    const cand=dias.filter(d=>va(d,g)&&carga(d)<cupo&&sum(d,g)+3<=T.ses&&(falta||de(d,g).length<3)).sort((a,b)=>sum(a,g)-sum(b,g)||carga(a)-carga(b));
+    const sem=new Set(todos.flatMap(d=>d.ejercicios.map(e=>(kbBuscar(e.nm||e.nombre)||{}).id)));
+    const conEnf=x=>todos.some(d=>d.ejercicios.some(e=>datosEj(e).enf===x));
+    const enfs=VOL_ENF[g].slice().sort((a,b)=>conEnf(a)-conEnf(b));   // primero la parte del músculo que nadie trabaja (p. ej. hombro posterior)
+    for(const d of cand){
+      const hoy=new Set(d.ejercicios.map(e=>(kbBuscar(e.nm||e.nombre)||{}).id));
+      for(const en of enfs){
+        const x=KB_EJERCICIOS.filter(c=>c.enf===en&&!c.iso&&!c.rondas&&!c._custom&&!hoy.has(c.id)&&ejPermitido(c,ctx)&&!(ejLigero(c)&&g!=='pantorrilla'))
+          .sort((a,b)=>sem.has(a.id)-sem.has(b.id)||(['maquina','polea'].includes(b.z)-['maquina','polea'].includes(a.z)))[0];
+        if(!x) continue;
+        const L=zona.has(g)||ctx.obj==='R'?'R':'H', dosis=String((L==='R'?ctx.dosisR:ctx.dosisH)||'').match(/\d{1,2}/g);
+        const reps=dosis&&!zona.has(g)?dosis.slice(0,2).join('-'):L==='R'?'12-15':'10-12';
+        const e=metNuevo(x,{series:3, reps:reps+' reps — '+(L==='R'?'resistencia':'hipertrofia'), peso:x.z==='corporal'?'Corporal':zona.has(g)?'Ligero — 40% 1RM':'Moderado — 50% 1RM'});
+        if(zona.has(g)) e.tip='Carga ligera y solo en el rango sin molestia. '+(e.tip||'');
+        if(ctx.metodoInt && typeof metEsfuerzo==='function'){ const z=metEsfuerzo(ctx.metodoInt,L,ctx.nivel,ctx.pctT,ctx.rirT); if(z){ e.esfuerzo=z.txt; e.rir=z.rir; } }
+        const dt=datosEj(e); e.descanso=descansoPara(e,ctx,dt); e.alternativas=alternativasPara(e,ctx,dt);
+        // Compuestos junto a los compuestos y aislamiento después: no rompe el orden que pidió el entrenador
+        let i=-1; d.ejercicios.forEach((y,k)=>{ if(metEsFuerza(y)&&!metEsCore(y)&&(datosEj(y).tipo==='c'||(x.t==='a'&&grupoVol(y)===g))) i=k; });
+        if(i<0){ i=d.ejercicios.findIndex(y=>metEsCore(y)||esEjCardio(y)||esEjRondas(y)||y.fase==='cierre')-1; if(i<-1) i=d.ejercicios.length-1; }
+        while(i>=0 && d.ejercicios[i].grupo && d.ejercicios[i+1] && d.ejercicios[i+1].grupo && d.ejercicios[i].grupo[0]===d.ejercicios[i+1].grupo[0]) i++;
+        d.ejercicios.splice(i+1,0,e);
+        return true;
+      }
+    }
+    return false;
+  };
+  VOL_GRUPOS.forEach(g=>{ if(!total(g)&&agregar(g)) cambios++; });   // primero, que nada quede en cero
+  VOL_GRUPOS.forEach(g=>{ for(let v=0;v<20&&total(g)<meta(g);v++){ if(!(zona.has(g)?agregar(g):(subir(g)||agregar(g)))) break; cambios++; } });
+  return cambios;
 }
 // EQUILIBRIO CUÁDRICEPS / FEMORAL — en la semana, el femoral lleva al menos FEM_MIN de las series de cuádriceps.
 // Va después de los topes. Primero ajusta series de accesorios (sube femoral hasta 4, baja cuádriceps hasta 2) y, si no
@@ -700,7 +809,8 @@ function alternativasPara(e,ctx,d){
   const extraIds=KB_EJERCICIOS.filter(x=>x._custom && x.enf===d.enf && x.id!==d.kb.id).map(x=>x.id);
   ids=[...new Set([...ids,...extraIds])];
   if(!ids.length && d.enf) ids=KB_EJERCICIOS.filter(x=>x.enf===d.enf && x.id!==d.kb.id).map(x=>x.id);
-  let alts=ids.map(id=>KB_IDX[id]).filter(a=>a && !ctx.les.some(l=>(a.ev||[]).includes(l)));
+  let alts=ids.map(id=>KB_IDX[id]).filter(a=>a && ejPermitido(a,ctx));
+  if(!alts.length && d.enf) alts=KB_EJERCICIOS.filter(x=>x.enf===d.enf && x.id!==d.kb.id && !!x.iso===!!d.kb.iso && !x.rondas===!d.kb.rondas && ejPermitido(x,ctx));
   // Preferencia del entrenador para hora pico
   const pref={maquina:['maquina','polea'], mancuernas:['mancuernas','funcional'], corporal:['corporal','funcional'], metodo:['polea','mancuernas']}[ctx.sustit]||[];
   const libre=ctx.equipo>=4, maquina=ctx.equipo<=2;

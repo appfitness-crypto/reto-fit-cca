@@ -85,7 +85,7 @@ function clAvisosDia(cl,modo){
     if(C.filter(clPierna).length>=2) out.push('Dos clases de pierna el mismo día: tu pierna no alcanza a recuperarse.');
     else if(C.filter(clIntensa).length>=2) out.push('Dos clases intensas seguidas. Mejor combina una intensa con una de bajo impacto (Yoga o Body Balance).');
   }
-  if(modo==='gym'&&C.some(clIntensa)) out.push('Ese día tu rutina de gym será corta y no repite los músculos de la clase.');
+  if(modo==='gym'&&C.some(clIntensa)) out.push('Ese día tu rutina de gym será corta y no repite los músculos de la clase, salvo que haga falta para completar 2 sesiones completas en tu semana.');
   if(modo==='gym'&&C.length>=2) out.push('Dos clases y gym el mismo día es mucho: considera dejarlo en "Solo la clase".');
   return out;
 }
