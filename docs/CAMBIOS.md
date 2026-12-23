@@ -1,3 +1,10 @@
+# Cambios — Fotos de entrenadores una sola vez y primer ingreso del entrenador
+- **Fotos de los entrenadores:** también se guardan aparte (`fotoRef` en su perfil) y cada celular las baja una sola vez. Las que ya estaban se pasan solas cuando entra el director.
+- **Primer ingreso en un celular nuevo:** la app espera el perfil del entrenador antes de abrir su panel. Antes abría sin su código, sus avisos ni su filosofía hasta cerrar y volver a abrir la app.
+- Service worker: `retofit-cca-v165`.
+
+---
+
 # Cambios — Imágenes de avisos y patrocinadores: una sola descarga por celular
 - **Antes:** la imagen viajaba dentro del aviso o del patrocinador (`/config`), y cada apertura de la app la volvía a descargar. Con 300 personas eso podía agotar los 10 GB al mes del plan gratuito.
 - **Ahora (`js/86-imagenes-una-vez.js`):** la imagen se guarda aparte en `/imagenes/<dueño>/<huella>` y el registro solo lleva su referencia. Cada celular la baja una vez y la conserva; si se cambia la imagen, baja solo la nueva. Los socios no descargan las de avisos o patrocinadores vencidos.

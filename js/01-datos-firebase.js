@@ -138,8 +138,11 @@ function fbEscucharEntrenadores(){
   fbDB.ref('/entrenadores').on('value', snap=>{
     const raw=snap.val();
     const data=aplicarPendientes('/entrenadores', raw||{});
+    if(typeof imgnEntrenadoresAntes==='function') imgnEntrenadoresAntes();
     DB.entrenadores=data;
+    if(typeof imgnEntrenadoresLlego==='function') imgnEntrenadoresLlego();
     guardarLocal();
+    staffPerfilTardio();
     // Su entrenador eliminó su cuenta: el socio queda sin entrenador en lugar de apuntar a uno que ya no existe (en cuentas antiguas la llave no es el uid)
     const s=activeSocio;
     if(raw && s && s.entrenadorId && fbAuth.currentUser && s.code===fbAuth.currentUser.uid && !raw[s.entrenadorId] && !Object.values(raw).some(e=>e && e.uid===s.entrenadorId)){ s.entrenadorId=''; s.asignado='Plan de la app'; s.codigoEnt=''; dbSave(s.code); }

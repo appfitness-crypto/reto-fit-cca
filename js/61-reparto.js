@@ -35,7 +35,9 @@ async function repartoCargarEntrenadores(){
   try{
     await fbConUsuario(6000);
     const snap=await Promise.race([fbDB.ref('/entrenadores').once('value'), new Promise((_,no)=>setTimeout(()=>no(new Error('tiempo')),8000))]);
+    if(typeof imgnEntrenadoresAntes==='function') imgnEntrenadoresAntes();
     DB.entrenadores=typeof aplicarPendientes==='function'?aplicarPendientes('/entrenadores',snap.val()||{}):(snap.val()||{}); guardarLocal();
+    if(typeof imgnEntrenadoresLlego==='function') await Promise.race([imgnEntrenadoresLlego(), new Promise(r=>setTimeout(r,4000))]);   // con su foto
     return true;
   }catch(e){ console.warn('reparto: entrenadores',e); return false; }
 }

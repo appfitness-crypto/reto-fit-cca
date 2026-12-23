@@ -1,17 +1,17 @@
-/* ═══ Reto Fit CCA: las imágenes de avisos y patrocinadores se descargan una sola vez por celular ═══
+/* ═══ Reto Fit CCA: las imágenes de avisos, patrocinadores y entrenadores se descargan una sola vez por celular ═══
    Módulo cargado por index.html en orden (script clásico: comparte el ámbito global).
    Antes la imagen viajaba dentro del aviso o del patrocinador (/config), y cada apertura de la app la volvía a bajar.
    · Ahora cada imagen vive aparte en /imagenes/<dueño>/<huella> (dueño: "club" o el uid del entrenador) y el
-     registro solo lleva su referencia (imgRef, logoRef). La huella sale del contenido: si el director cambia la
+     registro solo lleva su referencia (imgRef, logoRef; en el perfil del entrenador, fotoRef). La huella sale del contenido: si el director cambia la
      imagen, cambia la referencia y el celular baja solo la nueva.
    · El celular la guarda en IndexedDB. En memoria el registro conserva img y logo, así js/57, js/60, js/77 y
      js/82 la usan igual que siempre.
    · Al guardar, fbEncolar separa la imagen. Mientras las reglas de /imagenes no estén publicadas, se guarda
      adentro del registro, como antes.
-   · Las que ya estaban publicadas se pasan solas: las del club cuando entra el director; las de un grupo cuando
+   · Las que ya estaban publicadas se pasan solas: las del club y las fotos de los entrenadores cuando entra el director; las de un grupo cuando
      su entrenador abre sus avisos. ═══ */
 
-const IMGN_CAMPOS={img:'imgRef', logo:'logoRef'}, IMGN_REGLAS_LS='imgn_reglas_v1', IMGN_MAX=60;
+const IMGN_CAMPOS={img:'imgRef', logo:'logoRef', foto:'fotoRef'}, IMGN_REGLAS_LS='imgn_reglas_v1', IMGN_MAX=60;
 const IMGN_MEM=new Map();      // referencia -> imagen (data:)
 const imgnBajando=new Map();   // referencia -> promesa (para no pedir dos veces la misma)
 const imgnDeRuta=new Map();    // ruta del registro -> referencias que usa (para borrar las que ya nadie usa)
@@ -30,7 +30,7 @@ function imgnHuella(t){
 // Dueño de las imágenes de un registro, según dónde se guarda ('' = esa ruta no lleva imágenes)
 function imgnDueno(ruta){
   if(/^\/(config\/(avisos|patrocinadores)|patrocinadores)\/[^\/]+$/.test(ruta)) return 'club';
-  const m=/^\/avisosGrupo\/([^\/]+)\/[^\/]+$/.exec(ruta); return m?m[1]:'';
+  const m=/^\/avisosGrupo\/([^\/]+)\/[^\/]+$/.exec(ruta) || /^\/entrenadores\/([^\/]+)$/.exec(ruta); return m?m[1]:'';
 }
 
 /* ── Guardadas en el celular (IndexedDB). Si el navegador no lo permite, solo duran mientras la app está abierta ── */
@@ -93,11 +93,12 @@ function imgnRegistros(){
   Object.values(C.avisos||{}).forEach(a=>{ if(a && (todo || avisoVigente(a,hoy))) L.push(a); });
   [C.patrocinadores, C.patrocinadores?null:patPublicos].forEach(o=>Object.values(o||{}).forEach(p=>{ if(p && (todo || patVigente(p,hoy))) L.push(p); }));
   Object.keys(DB.avisosGrupo||{}).forEach(g=>Object.values(DB.avisosGrupo[g]||{}).forEach(a=>{ if(a && (g===fbUid || avisoVigente(a,hoy))) L.push(a); }));
+  Object.values(DB.entrenadores||{}).forEach(e=>{ if(e) L.push(e); });
   return L;
 }
 function imgnRutasAnotar(){
   const C=DB.config||{}, anotar=(base,o)=>Object.keys(o||{}).forEach(id=>{ const r=o[id]; if(r) imgnDeRuta.set(base+id, Object.values(IMGN_CAMPOS).map(k=>r[k]).filter(Boolean)); });
-  anotar('/config/avisos/',C.avisos); anotar('/config/patrocinadores/',C.patrocinadores);
+  anotar('/config/avisos/',C.avisos); anotar('/config/patrocinadores/',C.patrocinadores); anotar('/entrenadores/',DB.entrenadores);
   Object.keys(DB.avisosGrupo||{}).forEach(g=>anotar('/avisosGrupo/'+g+'/',DB.avisosGrupo[g]));
 }
 // Primero las que ya están en memoria (sin parpadeo); las demás llegan después y se repinta
@@ -132,10 +133,27 @@ function imgnEnUso(ref,salvo){
   for(const [ruta,refs] of imgnDeRuta) if(ruta!==salvo && refs.includes(ref)) return true;
   return false;
 }
+// Perfil del entrenador: se guarda por campos (dbSaveEntrenador con ['foto'])
+function imgnFotoUpdate(enc,path,dueno,data,cb){
+  const e=(DB.entrenadores||{})[dueno]||{}, v=data.foto, antes=imgnDeRuta.get(path)||[];
+  if(!imgnReglas || (v && !imgnEsDato(v))){ delete e.fotoRef; imgnDeRuta.set(path,[]); return enc(path,'update',Object.assign({},data,{fotoRef:null}),cb); }
+  const ref=v?dueno+'/'+imgnHuella(v):null;
+  if(ref){ e.fotoRef=ref; imgnRecordar(ref,v); } else delete e.fotoRef;
+  imgnDeRuta.set(path,ref?[ref]:[]);
+  if(ref && !antes.includes(ref)) enc('/imagenes/'+ref,'set',v,{err:er=>{
+    if(!String(er&&(er.code||er.message)||'').toLowerCase().includes('permission')){ showToast(fbErrorMsg(er)); return; }
+    imgnReglasPoner(false);
+    if((imgnDeRuta.get(path)||[]).includes(ref)) enc(path,'update',{foto:v,fotoRef:null},cb);   // reglas sin publicar: como antes
+  }});
+  const en=enc(path,'update',Object.assign({},data,{foto:null,fotoRef:ref}),cb);
+  antes.forEach(r=>{ if(r!==ref && r.indexOf(dueno+'/')===0 && !imgnEnUso(r,path)) enc('/imagenes/'+r,'remove',null,{err:()=>{}}); });
+  return en;
+}
 if(typeof fbEncolar==='function'){
   const _enc=fbEncolar;
   window.fbEncolar=fbEncolar=function(path,op,data,cb){
     const dueno=imgnDueno(String(path||''));
+    if(dueno && op==='update' && data && 'foto' in data) return imgnFotoUpdate(_enc,path,dueno,data,cb);
     if(!dueno || (op!=='set' && op!=='remove')) return _enc.apply(this,arguments);
     const publica=path.indexOf('/patrocinadores/')===0;   // copia de /config/patrocinadores: usa las mismas imágenes
     const antes=imgnDeRuta.get(path)||[];
@@ -182,6 +200,22 @@ async function imgnMigrarClub(){
   imgnPasar('/config/avisos/',C.avisos); imgnPasar('/config/patrocinadores/',C.patrocinadores,'/patrocinadores/');
   guardarLocal();
 }
+// Fotos de los entrenadores. La copia del celular (guardarLocal) sí las conserva, para que salgan desde el primer momento
+let imgnEntFrescos=false;
+function imgnEntrenadoresAntes(){ Object.values(DB.entrenadores||{}).forEach(e=>{ if(e && e.fotoRef && imgnEsDato(e.foto)) imgnRecordar(e.fotoRef,e.foto); }); }
+function imgnEntrenadoresLlego(){
+  imgnEntFrescos=true;
+  const p=imgnHidratar().then(puso=>{ if(puso) guardarLocal(); return puso; });
+  imgnMigrarFotos().catch(e=>console.warn('fotos',e));
+  return p;
+}
+async function imgnMigrarFotos(){
+  if(!imgnEntFrescos || !fbEsStaff || fbRolDB!=='coordinador') return;
+  const hay=()=>Object.keys(DB.entrenadores||{}).filter(id=>{ const e=DB.entrenadores[id]; return e && !e.fotoRef && imgnEsDato(e.foto) && !imgnPasadas.has('/entrenadores/'+id); });
+  if(!hay().length || !(await imgnRevisarReglas())) return;
+  hay().forEach(id=>{ imgnPasadas.add('/entrenadores/'+id); fbEncolar('/entrenadores/'+id,'update',{foto:DB.entrenadores[id].foto},{err:()=>{}}); });
+  guardarLocal();
+}
 let imgnConfigFresca=false;
 function imgnConfigLlego(){ imgnConfigFresca=true; imgnMigrarClub().catch(e=>console.warn('imagenes',e)); }
 // Llegaron los avisos de un grupo (js/61)
@@ -192,7 +226,7 @@ function imgnGrupoLlego(id){
 }
 if(typeof fbEscucharStaff==='function'){
   const _es=fbEscucharStaff;
-  window.fbEscucharStaff=fbEscucharStaff=function(){ const r=_es.apply(this,arguments); imgnHidratar(); imgnMigrarClub().catch(e=>console.warn('imagenes',e)); return r; };
+  window.fbEscucharStaff=fbEscucharStaff=function(){ const r=_es.apply(this,arguments); imgnHidratar(); imgnMigrarClub().catch(e=>console.warn('imagenes',e)); imgnMigrarFotos().catch(e=>console.warn('fotos',e)); return r; };
 }
 // Llegó /config, o la app arrancó con la copia del celular; y al volver al tablero (un aviso programado ya empezó)
 ['kbAplicarExtra','refreshDash'].forEach(fn=>{

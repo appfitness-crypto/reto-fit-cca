@@ -215,6 +215,19 @@ function staffReintentarRol(u, dentro){
     if(!dentro){ entrarComoStaff(u.uid, rol); if(typeof navRestaurarStaff==='function') navRestaurarStaff(); }
   },5000);
 }
+// Celular nuevo: el perfil del entrenador viene en /entrenadores, que todavía no llega. Sin él, el panel abría sin
+// su código, sus avisos ni su filosofía hasta cerrar y volver a abrir la app
+function staffTienePerfil(uid){ return Object.entries(DB.entrenadores||{}).some(([id,e])=>e && (id===uid || e.uid===uid)); }
+async function staffEsperarPerfil(uid){
+  if(staffTienePerfil(uid) || !fbListo) return;
+  fbEscucharEntrenadores();
+  await Promise.race([fbDB.ref('/entrenadores').once('value').catch(()=>{}), new Promise(r=>setTimeout(r,5000))]);
+}
+// Con señal muy lenta el perfil llega cuando el panel ya está abierto: se completa si no ha abierto a ningún socio
+function staffPerfilTardio(){
+  if(fbRolDB!=='entrenador' || !fbUid || staffActivoEntId || staffActivoId || !staffTienePerfil(fbUid)) return;
+  if(document.getElementById('s-panel')?.classList.contains('on')) entrarComoStaff(fbUid, fbRolDB);
+}
 function entrarComoStaff(usuario, rolDB){
   const esCoord = rolDB==='coordinador';
   // La llave del entrenador es su uid; las cuentas antiguas (creadas por el director) se buscan por su campo uid
