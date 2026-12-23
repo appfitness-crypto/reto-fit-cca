@@ -1,3 +1,10 @@
+# Cambios — Hombro con foto del club
+- **Hombro:** `img/sesiones/hombro.webp` es ahora una chica haciendo press de hombro con mancuernas, sentada frente al rack del club. El gimnasio es la foto real; la persona, sus mancuernas y el asiento se generaron con IA a partir de los del club.
+- La foto anterior está en `docs/fotos-anteriores/sesion-hombro.webp`.
+- Service worker: `retofit-cca-v160`.
+
+---
+
 # Cambios — Full Body con foto del club
 - **Full Body (A, B y C):** `img/sesiones/full.webp` es ahora una chica levantando dos mancuernas en el salón de pesas del club. El gimnasio es la foto real; la persona y las mancuernas se generaron con IA.
 - La foto anterior está en `docs/fotos-anteriores/sesion-full.webp`.
