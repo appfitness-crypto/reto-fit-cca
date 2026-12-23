@@ -1,3 +1,10 @@
+# Cambios — La mascota se sienta en el botón de Inicio
+- **Inicio:** la mascota (o la medalla de nivel, si está oculta) va a la izquierda, sentada en el borde de arriba del botón del día y junto a su nombre y su avance. Antes quedaba abajo, a la altura de "Hoy no puedo, moverla".
+- El botón ocupa todo el ancho y en tableta la mascota es más grande. Sin mascota elegida, el texto ya no deja un hueco a la izquierda.
+- Service worker: `retofit-cca-v163`.
+
+---
+
 # Cambios — Movilidad con foto del club
 - **Movilidad:** `img/sesiones/movilidad.webp` es ahora una chica haciendo una zancada con giro frente al ventanal del club. El gimnasio es la foto real; la persona y el tapete se generaron con IA.
 - La foto anterior está en `docs/fotos-anteriores/sesion-movilidad.webp`.
