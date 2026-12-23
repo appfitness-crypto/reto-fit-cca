@@ -108,7 +108,6 @@ function introHTML(s,k){
   const zonas=[...new Set(ejs.map(x=>{ const kb=typeof kbBuscar==='function'&&kbBuscar(x.nm); return kb&&DD_ZONA[kb.z]; }).filter(Boolean))];
   const cal=calPasosDia(s,d), calNom=cal.ent&&cal.fuente!=='sistema'?tc(cal.ent.nombre).split(' ')[0]:'', c=introConsejo(s,d);
   const chip=e?(e.estado==='en curso'?`Semana ${e.semana}${e.fase?' · '+esc(e.fase.nombre):''}`:e.estado==='antes'?`El reto arranca en ${e.faltan} días`:''):'';
-  const nomG=g=>({cuadriceps:'Cuádriceps',femorales:'Femorales',gluteo:'Glúteo',gemelos:'Pantorrilla',pecho:'Pecho',dorsal:'Dorsal',espalda:'Espalda',deltoides:'Hombro',biceps:'Bíceps',triceps:'Tríceps',trapecio:'Trapecio',abdomen:'Abdomen',core:'Core',oblicuos:'Oblicuos',erectores:'Lumbar',cardiovascular:'Cardio','deltoides-lateral':'Hombro lateral','deltoides-posterior':'Hombro posterior','gluteo-medio':'Glúteo medio',manguito:'Manguito',braquial:'Braquial'}[g]||sc(g));
   return `<div class="si-in">
     <div class="si-hero">${pic(basesSesion(d.tipo),iconoTipo(d.tipo),'fill')}
       <div class="si-top"><button type="button" class="si-x" onclick="sesIntroCerrar()" aria-label="Volver">${ico('chevl')}</button>${chip?`<span>${chip}</span>`:''}</div>
@@ -118,7 +117,7 @@ function introHTML(s,k){
     </div>
     <div class="si-b">
       <div class="si-coach"><span class="si-av">${c.ent?esc(iniciales(c.ent.nombre)):ico('star')}</span><p><b>${c.ent?'Consejo de '+esc(tc(c.ent.nombre).split(' ')[0]):'Consejo de hoy'}</b>${esc(c.txt)}</p></div>
-      ${grupos.length?`<div class="si-sec"><h2>Trabajas</h2></div><div class="si-mus">${grupos.map(g=>`<div><img src="${imgSrc('grupos/'+g+'.webp')}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span>${esc(nomG(g))}</span></div>`).join('')}</div>`:''}
+      ${grupos.length?`<div class="si-sec"><h2>Trabajas</h2></div><div class="si-mus">${grupos.map(g=>`<div><img src="${imgSrc('grupos/'+g+'.webp')}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span>${esc(grupoNom(g))}</span></div>`).join('')}</div>`:''}
       ${zonas.length?`<div class="si-sec"><h2>Necesitas</h2></div><div class="si-eq">${zonas.map(z=>`<span>${esc(z)}</span>`).join('')}</div>`:''}
       <div class="si-sec"><h2>Prepárate</h2><small>${calMinutos(cal.pasos)} min</small></div>
       ${calNom?`<p class="si-cal-by">Así empieza ${esc(calNom)} sus sesiones</p>`:''}

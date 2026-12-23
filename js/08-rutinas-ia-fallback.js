@@ -1617,6 +1617,8 @@ const GRUPO_REGLAS=[
   ['gemelos',/^(gemelo|pantorrilla|soleo)/],['cuadriceps',/^(cuadriceps|piernas?$)/],['cardiovascular',/^(cardio|sistema-cardio)/]
 ];
 function grupoImg(m){ const g=slugImg(m), r=GRUPO_REGLAS.find(x=>x[1].test(g)); return r?r[0]:''; }
+const GRUPO_NOM={cuadriceps:'Cuádriceps',femorales:'Femorales',gluteo:'Glúteo',gemelos:'Pantorrilla',pecho:'Pecho',dorsal:'Dorsal',espalda:'Espalda',deltoides:'Hombro',biceps:'Bíceps',triceps:'Tríceps',trapecio:'Trapecio',abdomen:'Abdomen',core:'Core',oblicuos:'Oblicuos',erectores:'Lumbar',cardiovascular:'Cardio','deltoides-lateral':'Hombro lateral','deltoides-posterior':'Hombro posterior','gluteo-medio':'Glúteo medio',manguito:'Manguito',braquial:'Braquial'};
+function grupoNom(g){ return GRUPO_NOM[g]||sc(g); }
 // Solo la imagen del ejercicio: nunca una foto de persona o del grupo muscular en su lugar.
 // Si falta el archivo se ve el ícono neutro de pic().
 function basesEjercicio(ej){ return ['ejercicios/'+imgEj(ej&&ej.nm)]; }

@@ -1,4 +1,5 @@
-# Cambios — El día regresa a donde estabas
+# Cambios — "Hoy toca" por músculo y el día regresa a donde estabas
+- **Hoy toca (Mi plan):** en lugar del carrusel de fotos, cuántas series lleva cada músculo; al tocarlo salen sus ejercicios con dosis y peso sugerido, y al tocar un ejercicio, cómo se hace (`peMusculos`, `js/38`).
 - **Volver:** si abres un día desde el calendario de Inicio, la flecha (y el botón Atrás del celular) regresa a Inicio; si lo abres desde Mi plan, regresa a Mi plan. En los dos casos, a la misma altura de la pantalla.
 - Service worker: `retofit-cca-v152`.
 

@@ -409,6 +409,21 @@ function rutDiaHTML(s){
   }
   return movidas.join('')+rutCardHTML(s,k,k);
 }
+// "Hoy toca" sin fotos (ya están en el detalle del día): cuántas series lleva cada músculo y, al tocarlo, sus ejercicios.
+// Las partes de un mismo músculo van juntas; el de más series va primero y abierto.
+const PE_JUNTO={'deltoides-lateral':'deltoides','deltoides-posterior':'deltoides','gluteo-medio':'gluteo',braquial:'biceps'};
+function peMusculos(s,k,ejs){
+  const G={};
+  ejs.forEach((e,j)=>{
+    const ms=sc(String(e.ms||'').split(/[·,\/]/)[0].trim())||'Otros', g=grupoImg(ms), id=PE_JUNTO[g]||g||ms;
+    const x=G[id]||(G[id]={nm:g?grupoNom(id):ms,n:0,l:[]});
+    x.n+=parseInt(e.series)||0; x.l.push([e,j]);
+  });
+  const L=Object.values(G).sort((a,b)=>b.n-a.n), max=Math.max(1,L[0].n);
+  return `<div class="pe-foco">${L.map((x,i)=>`<details name="pe-foco-${k}"${i?'':' open'}><summary><b>${esc(x.nm)}</b><span class="pe-foco-b" aria-hidden="true"><i style="width:${Math.round(x.n/max*100)}%"></i></span><span class="pe-foco-n"><b class="num">${x.n}</b> ${x.n===1?'serie':'series'}</span>${ico('chev')}</summary>
+    <ul>${x.l.map(([e,j])=>{ const c=cargaSugerida(s,e);
+      return `<li><button type="button" onclick="verComoDia('${k}',${j})" aria-label="${esc(e.nm)}, ${esc(peDosis(e,s))}: ver cómo se hace"><span>${esc(e.nm)}</span><span class="num">${esc(peDosis(e,s))}${c?`<small>${enKgCarga(c)}</small>`:''}</span></button></li>`; }).join('')}</ul></details>`).join('')}</div>`;
+}
 // Tarjeta de la sesión del día rk del plan, mostrada en el día vk de la semana (vk≠rk cuando se movió)
 function rutCardHTML(s,rk,vk){
   const k=rk, i=DIAS_ORDER.indexOf(rk), vi=DIAS_ORDER.indexOf(vk), d=s.rutina[rk], sem=sesionesSemana(s), fechas=fechasSemana();
@@ -416,13 +431,6 @@ function rutCardHTML(s,rk,vk){
   const ejs=d.ejercicios;
   const grupos=[...new Set(ejs.map(e=>sc(String(e.ms||'').split(/[·,]/)[0].trim())).filter(Boolean))].slice(0,3);
   const enCurso=esHoy&&sesionTemp&&sesionTemp.diaKey===k&&Object.keys(sesionTemp.ej||{}).length;
-  const tiles=ejs.map((e,j)=>{
-    const c=cargaSugerida(s,e);
-    const kg=c?`<em class="num">${enKgCarga(c)}${c.sube>0?`<small>+${kgToDisplay(c.sube)}</small>`:''}</em>`:'';
-    return `<button type="button" class="pe-tile" onclick="verComoDia('${k}',${j})" aria-label="${esc(e.nm)}: ver cómo se hace">
-      <span class="pe-tile-im">${pic(basesEjercicioMini(e),'dumbbell','thumb')}</span>
-      <b>${esc(e.nm)}</b><span class="pe-tile-d"><span class="num">${esc(peDosis(e,s))}</span>${kg}</span></button>`;
-  }).join('');
   const T=peTipo(d.tipo), fig=peFigura(ejs);
   const icoBtn=(ic,lab,fn)=>`<button type="button" class="pe-ib" onclick="${fn}" aria-label="${lab}" title="${lab}">${ico(ic)}</button>`;
   let cta;
@@ -443,7 +451,7 @@ function rutCardHTML(s,rk,vk){
     </div>
   </article>
   <div class="pe-sec"><h3>${hecho?'Hiciste':esHoy?'Hoy toca':'Ejercicios'}</h3><button type="button" onclick="openDay('${k}')">Ver todo${ico('chev')}</button></div>
-  <div class="pe-carr" role="list">${tiles}</div>`;
+  ${peMusculos(s,k,ejs)}`;
 }
 // ═════════════ DETALLE DEL DÍA ═════════════
 // Lo que la tarjeta de "Mi plan" no dice: qué músculos trabajas, qué equipo necesitas, cómo se hacen los
