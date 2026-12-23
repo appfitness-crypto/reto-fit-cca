@@ -1788,13 +1788,16 @@ function refreshDash(){
   if(typeof cineInicio==='function') cineInicio();
 }
 
+// "Pierna A" va en una sola línea: la letra suelta, ajustada al ancho, saldría gigante y taparía la foto y los datos de hoy.
 // Título gigante de Inicio en dos líneas: "Hombro + Trapecio" → "Hombro" / "+Trapecio"; si no, parte las palabras a la mitad
 function cineLineas(t,fr){
   let ls;
   const m=String(t).split(/\s*\+\s*/);
-  if(m.length>1) ls=[m[0], '<span class="ci-plus">+</span>'+m.slice(1).join(' + ')];
+  const suelta=String(t).match(/^(\S+)\s+(\S{1,2})$/);
+  if(suelta) ls=[`${suelta[1]} <span class="ci-letra">${suelta[2]}</span>`];
+  else if(m.length>1) ls=[m[0], '<span class="ci-plus">+</span>'+m.slice(1).join(' + ')];
   else { const w=String(t).split(/\s+/); if(w.length<2) ls=[t]; else { let best=1,dif=1e9; for(let i=1;i<w.length;i++){ const d=Math.abs(w.slice(0,i).join(' ').length-w.slice(i).join(' ').length); if(d<dif){dif=d;best=i;} } ls=[w.slice(0,best).join(' '), w.slice(best).join(' ')]; } }
-  return ls.map((l,i)=>`<span class="ci-ln"><span data-fit="${fr||0.70}" style="--i:${i}">${l}</span></span>`).join('');
+  return ls.map((l,i)=>`<span class="ci-ln"><span data-fit="${fr||(suelta?0.76:0.70)}" style="--i:${i}">${l}</span></span>`).join('');
 }
 
 // ── RUTINA (Mi plan) ──
