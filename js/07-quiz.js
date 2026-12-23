@@ -6,7 +6,7 @@
 // ═════════════════════════════════════════
 let qStep = 1;
 const Q_TOTAL = 11;
-const qAnswers = {nombre:'',objetivo:'',nivel:'',dias:4,edad:35,genero:'',peso:75,estatura:170,zonas:[],limitaciones:[],cardio:'',disciplina:'',lesionRehab:'',entrenadorId:'',entrenadorNombre:'',diasSemana:[],tomaClases:'',clasesSel:[],clasesGrupales:[]};
+const qAnswers = {tiempoSesion:0,nombre:'',objetivo:'',nivel:'',dias:4,edad:35,genero:'',peso:75,estatura:170,zonas:[],limitaciones:[],cardio:'',disciplina:'',lesionRehab:'',entrenadorId:'',entrenadorNombre:'',diasSemana:[],tomaClases:'',clasesSel:[],clasesGrupales:[]};
 
 function startQuiz(){
   if(typeof qtReiniciar==='function') qtReiniciar();
@@ -42,6 +42,7 @@ function quizPintarRespuestas(){
     let on=false, m;
     if((m=oc.match(/^qSelObjetivo\(this,'([^']+)'\)/))) on=qAnswers.objetivo===m[1];
     else if((m=oc.match(/^qSel\(this,'([^']+)'\)/))) on=qAnswers[m[1]]===lbl;
+    else if((m=oc.match(/^qTiempo\(this,(\d+)\)/))) on=(+qAnswers.tiempoSesion||0)===+m[1];
     else if(oc.indexOf('qMulti(')===0) on=(qAnswers.zonas||[]).includes(lbl);
     else if(oc.indexOf('qChk(')===0) on=(qAnswers.limitaciones||[]).includes(lbl);
     else return;
@@ -345,6 +346,8 @@ function qSel(el,key){
   const btn=document.getElementById('qb'+stepN);
   if(btn) btn.disabled=false;
 }
+// Tiempo por sesión (0 = lo que indique su entrenador)
+function qTiempo(el,min){ el.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===el)); qAnswers.tiempoSesion=min; }
 function qMulti(el){
   el.classList.toggle('sel');
   const label=el.querySelector('.ol').textContent.trim();

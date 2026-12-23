@@ -139,7 +139,7 @@ function registroPrepararGeneracion(){
 // ── Plan en casa desde el registro (deporte en casa) ──
 function socioDesdeQuiz(){
   return {code:'registro', nombre:qAnswers.nombre, objetivo:qAnswers.objetivo, nivel:qAnswers.nivel, edad:qAnswers.edad, peso:qAnswers.peso,
-    estatura:qAnswers.estatura, dias:qAnswers.dias, diasSemana:[...(qAnswers.diasSemana||[])], zonas:[...(qAnswers.zonas||[])],
+    estatura:qAnswers.estatura, dias:qAnswers.dias, diasSemana:[...(qAnswers.diasSemana||[])], zonas:[...(qAnswers.zonas||[])], tiempoSesion:qAnswers.tiempoSesion||0,
     limitaciones:(qAnswers.limitaciones||[]).filter(l=>l!=='Sin limitaciones'), disciplina:qAnswers.disciplina||'', entrenadorId:qAnswers.entrenadorId||'',
     clasesGrupales:(qAnswers.clasesGrupales||[]).filter(c=>c.dias&&c.dias.length)};
 }
@@ -208,7 +208,7 @@ function planDesdeSocio(s){
   const respaldo=JSON.parse(JSON.stringify(qAnswers));
   try{
     Object.assign(qAnswers,{nombre:s.nombre||'', objetivo:s.objetivo, nivel:s.nivel, edad:s.edad, peso:s.peso, estatura:s.estatura,
-      genero:s.genero||'', dias:s.dias||4, diasSemana:[...(s.diasSemana||[])], zonas:[...(s.zonas||[])],
+      genero:s.genero||'', dias:s.dias||4, diasSemana:[...(s.diasSemana||[])], zonas:[...(s.zonas||[])], tiempoSesion:s.tiempoSesion||0,
       limitaciones:(s.limitaciones&&s.limitaciones.length)?[...s.limitaciones]:['Sin limitaciones'], cardio:s.cardio||'',
       disciplina:s.disciplina||'', entorno:s.entorno||'', lesionRehab:'', entrenadorId:s.entrenadorId||'', entrenadorNombre:(ent&&ent.nombre)||'',
       clasesGrupales:(s.clasesGrupales||[]).map(c=>({clase:c.clase,dias:[...(c.dias||[])],entrenaMismoDia:!!c.entrenaMismoDia}))});

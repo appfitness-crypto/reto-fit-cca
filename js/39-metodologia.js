@@ -14,6 +14,7 @@ const MET_REPS_DEF={F:[4,6],H:[8,12],R:[15,20]};
 const MET_PROP={F:'fuerza',H:'hipertrofia',R:'resistencia',P:'potencia'};
 const MET_ZONAS={
   'Piernas':['cuadriceps','gluteo','femoral','pantorrilla'],
+  'Glúteo':['gluteo'],
   'Pecho / espalda':['pecho','pecho_sup','dorsal','espalda_media'],
   'Hombros / brazos':['deltoide','deltoide_lat','deltoide_post','biceps','braquial','triceps','manguito','trapecio'],
   'Core / abdomen':['core','abdomen'],
@@ -391,6 +392,7 @@ function aplicarMetodologia(semana,ent,ctx,p){
   let cardio=ss.cardio;
   if(cardio==='objetivo') cardio=obj==='R'?'intervalos':'final';
   if(cardio==='intervalos' && ctx.les.includes('cardiaca')) cardio='final';   // condición cardíaca: sin intervalos
+  if(cardio==='dias' && !(semana||[]).some(d=>d&&/cardio/i.test(d.tipo||''))) cardio='final';   // con pocos días no cabe un día propio: va al final
   if(cardio==='final' || cardio==='intervalos'){
     const tope=cardio==='intervalos'?(obj==='R'?3:2):(obj==='R'?dias.length:2);
     let n=0;
@@ -453,7 +455,7 @@ function metLineas(ph,ent,p,ctx){
   if(tem) L.push(tem);
   const core={diario:'Core en cada sesión.',semanal:'Core en 2 o 3 sesiones por semana.',integrado:'El core trabaja dentro de los ejercicios grandes.'}[ss.core];
   if(core) L.push(core);
-  const car={dias:'El cardio tiene sus propios días.',final:'Cierras con un bloque corto de cardio suave.',intervalos:'Cierras algunos días con intervalos.',objetivo:'El cardio se ajusta a tu objetivo.'}[ss.cardio];
+  const car={dias:nDias>=5?'El cardio tiene sus propios días.':'El cardio va corto y suave al final de la sesión.',final:'Cierras con un bloque corto de cardio suave.',intervalos:'Cierras algunos días con intervalos.',objetivo:'El cardio se ajusta a tu objetivo.'}[ss.cardio];
   if(car) L.push(car);
   const prog={numeros:'Tu avance se mide en números: peso y repeticiones.',calidad:'Tu avance se mide primero por la calidad del movimiento.',mixto:'Tu avance se mide en números y en calidad de movimiento.'}[ph.progressStyle];
   if(prog) L.push(prog);
@@ -511,7 +513,7 @@ function planNuevo(s,ent){
   const respaldo=JSON.parse(JSON.stringify(qAnswers));
   try{
     Object.assign(qAnswers,{nombre:s.nombre||'', objetivo:s.objetivo, nivel:s.nivel, edad:s.edad, peso:s.peso, estatura:s.estatura,
-      genero:s.genero||'', dias:s.dias||4, diasSemana:[...(s.diasSemana||[])], zonas:[...(s.zonas||[])],
+      genero:s.genero||'', dias:s.dias||4, diasSemana:[...(s.diasSemana||[])], zonas:[...(s.zonas||[])], tiempoSesion:s.tiempoSesion||0,
       limitaciones:(s.limitaciones&&s.limitaciones.length)?[...s.limitaciones]:['Sin limitaciones'], cardio:s.cardio||'',
       disciplina:s.disciplina||'', entorno:s.entorno||'', entrenadorId:ent?ent.id:'', entrenadorNombre:ent?ent.nombre:'',
       clasesGrupales:(s.clasesGrupales||[]).map(c=>({clase:c.clase,dias:[...(c.dias||[])],entrenaMismoDia:!!c.entrenaMismoDia}))});

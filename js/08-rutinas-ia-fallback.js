@@ -349,7 +349,7 @@ ${filas}
 
 function ctxQuiz(){
   const ent=entRutina(qAnswers.entrenadorId);
-  return ctxDesdePerfil({nivel:qAnswers.nivel,objetivo:qAnswers.objetivo,limitaciones:qAnswers.limitaciones,edad:qAnswers.edad,peso:qAnswers.peso,estatura:qAnswers.estatura}, ent&&ent.filosofia);
+  return ctxDesdePerfil({nivel:qAnswers.nivel,objetivo:qAnswers.objetivo,limitaciones:qAnswers.limitaciones,edad:qAnswers.edad,peso:qAnswers.peso,estatura:qAnswers.estatura,zonas:qAnswers.zonas,tiempoSesion:qAnswers.tiempoSesion}, ent&&ent.filosofia);
 }
 // Pasa la rutina (IA o plantilla) por el motor: variedad, metodología del entrenador, isométricos, cardio y métodos
 function procesarRutina(data){
@@ -378,7 +378,9 @@ function procesarRutina(data){
     data.recorteVol=limitarVolumen(data.semana, ctxP);   // al final: tope de series por músculo (sesión y semana)
     data.recorteEj=limitarEjercicios(data.semana, ctxP); // ejercicios por sesión según la duración del entrenador
     data.minimos=completarVolumen(data.semana, ctxP);    // ningún músculo en cero y series según nivel o entrenador
+    ajustarDuracion(data.semana, ctxP, {edad:qAnswers.edad, objetivo:qAnswers.objetivo, nivel:qAnswers.nivel, limitaciones:qAnswers.limitaciones, entrenadorId:qAnswers.entrenadorId, logs:{}});
     data.ajusteFemoral=equilibrarFemoral(data.semana, ctxP); // femoral ≥ 60 % de las series de cuádriceps (salvo lesión)
+    igualarParejas(data.semana, ctxP);
     etiquetarCargaSemana(data.semana, {edad:qAnswers.edad, objetivo:qAnswers.objetivo, nivel:qAnswers.nivel});   // etiqueta del día según su carga real
   }
   catch(e){ console.warn('No se pudo enriquecer la rutina',e); }
@@ -485,7 +487,7 @@ async function confirmarRutina(){
     peso:qAnswers.peso, estatura:qAnswers.estatura, dias:qAnswers.dias, cintura:qAnswers.cintura||0, actividad:qAnswers.actividad||'',
     diasSemana:[...(qAnswers.diasSemana||[])],
     clasesGrupales:(qAnswers.clasesGrupales||[]).filter(c=>c.dias&&c.dias.length).map(c=>({clase:c.clase,dias:[...c.dias],entrenaMismoDia:!!c.entrenaMismoDia})),
-    zonas:[...qAnswers.zonas],
+    zonas:[...qAnswers.zonas], tiempoSesion:qAnswers.tiempoSesion||0,
     limitaciones:qAnswers.limitaciones.filter(l=>l!=='Sin limitaciones'),
     cardio:qAnswers.cardio,
     disciplina:qAnswers.disciplina||'', lesionRehab:qAnswers.lesionRehab||'', entorno:qAnswers.entorno||'',
@@ -527,7 +529,7 @@ async function confirmarRutina(){
 
   window._rutinaTemp=null;
   // limpiar quiz
-  Object.assign(qAnswers,{nombre:'',objetivo:'',nivel:'',zonas:[],limitaciones:[],cardio:'',disciplina:'',lesionRehab:'',entorno:'',gimCuando:[],gimClases:[],gimInicioDolor:'',gimSigue:'',gimDiagnostico:'',gimDiagTexto:'',gimMedicoAutoriza:'',gimGenero:'',gimPeso:0,gimEstatura:0,gimSoloTerapia:'',entrenadorId:'',entrenadorNombre:'',entrenadorCodigo:'',diasSemana:[],tomaClases:'',clasesSel:[],clasesGrupales:[],objetivoMeta:'',lesionPrimero:'',lesionPrimeroId:'',casaEquipo:[],casaPaquete:''});
+  Object.assign(qAnswers,{nombre:'',objetivo:'',nivel:'',tiempoSesion:0,zonas:[],limitaciones:[],cardio:'',disciplina:'',lesionRehab:'',entorno:'',gimCuando:[],gimClases:[],gimInicioDolor:'',gimSigue:'',gimDiagnostico:'',gimDiagTexto:'',gimMedicoAutoriza:'',gimGenero:'',gimPeso:0,gimEstatura:0,gimSoloTerapia:'',entrenadorId:'',entrenadorNombre:'',entrenadorCodigo:'',diasSemana:[],tomaClases:'',clasesSel:[],clasesGrupales:[],objetivoMeta:'',lesionPrimero:'',lesionPrimeroId:'',casaEquipo:[],casaPaquete:''});
   document.getElementById('qi-nom').value='';
   { const c=document.getElementById('qi-cintura'); if(c) c.value=''; }
   document.querySelectorAll('.q-sc .opt').forEach(o=>o.classList.remove('sel'));
@@ -588,8 +590,12 @@ function buildFallback(){
   const deriv=asegurarSesionesCompletas(derivarDiasEntrenamiento());
   const nFull=deriv.puro.length;
   const entFB=entRutina(qAnswers.entrenadorId), filoFB=entFB&&entFB.filosofia;
-  const splitCoach=metSplitTipos(filoFB, nFull, nivelNum(qAnswers.nivel));   // cómo organiza la semana el entrenador elegido
-  let tiposSesion=(splitCoach&&splitCoach.tipos)||TIPOS_SPLIT[nFull]||TIPOS_SPLIT[Math.max(1,Math.min(7,nFull))]||TIPOS_SPLIT[4];
+  // "Días propios de cardio": con 5 o 6 días de gym, el último es de cardio (con menos, va al final de la sesión: js/39)
+  const diaCardio=!!(metActiva(filoFB) && filoFB.sesion && filoFB.sesion.cardio==='dias' && (nFull===5||nFull===6) && !qAnswers.disciplina);
+  const nFuerza=diaCardio?nFull-1:nFull;
+  const splitCoach=metSplitTipos(filoFB, nFuerza, nivelNum(qAnswers.nivel));   // cómo organiza la semana el entrenador elegido
+  let tiposSesion=(splitCoach&&splitCoach.tipos)||TIPOS_SPLIT[nFuerza]||TIPOS_SPLIT[Math.max(1,Math.min(7,nFuerza))]||TIPOS_SPLIT[4];
+  if(diaCardio) tiposSesion=[...tiposSesion.slice(0,nFuerza),['Cardiovascular','red']];
   // Recuperación: dos sesiones de cuerpo completo en días seguidos cargan los mismos músculos sin 48 h de descanso.
   // En cada racha de días seguidos se alterna torso / pierna (y un full body ligero si son 3).
   tiposSesion=splitRecuperacion(deriv.puro, tiposSesion, filoFB&&filoFB.tagline&&filoFB.sesion&&filoFB.sesion.seguidos);

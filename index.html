@@ -505,6 +505,13 @@ S.removeItem=function(x){return this===L?r.call(this,k(x)):r.call(this,x);};
         <div class="s-labels"><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
         <p class="q-sub" id="dias-7" hidden style="margin:12px 0 0">Con 7 días, uno será de <b>recuperación activa</b> (cardio suave y movilidad): el músculo crece cuando descansa.</p>
       </div>
+      <div class="mh" id="q-tiempo-t" style="margin-top:22px">¿Cuánto tiempo tienes por sesión?</div>
+      <div class="opts" role="group" aria-labelledby="q-tiempo-t">
+        <div class="opt" onclick="qTiempo(this,45)"><div class="ol">45 min</div><div class="os">Lo esencial</div></div>
+        <div class="opt" onclick="qTiempo(this,60)"><div class="ol">60 min</div><div class="os">Lo más común</div></div>
+        <div class="opt" onclick="qTiempo(this,75)"><div class="ol">75 min o más</div><div class="os">Sin prisa</div></div>
+        <div class="opt sel" onclick="qTiempo(this,0)"><div class="ol">Me adapto</div><div class="os">Lo que indique mi entrenador</div></div>
+      </div>
 <div class="nav-row"><div class="btn-prev" onclick="qPrev(4)">←</div><button class="btn-next" id="qb4" onclick="qNext(4)">Continuar</button></div>
     </div>
 
@@ -605,7 +612,8 @@ S.removeItem=function(x){return this===L?r.call(this,k(x)):r.call(this,x);};
       <div class="q-title">¿Qué zonas<br>quieres priorizar?</div>
       <div class="mh">Puedes seleccionar más de una</div>
       <div class="opts">
-        <div class="opt" onclick="qMulti(this)"><div class="oi"><svg class="ico" aria-hidden="true"><use href="#i-leg"/></svg></div><div class="ol">Piernas</div><div class="os">Cuáds, femorales, glúteo</div></div>
+        <div class="opt" onclick="qMulti(this)"><div class="oi"><svg class="ico" aria-hidden="true"><use href="#i-leg"/></svg></div><div class="ol">Piernas</div><div class="os">Cuádriceps, femorales, pantorrilla</div></div>
+        <div class="opt" onclick="qMulti(this)"><div class="oi"><svg class="ico" aria-hidden="true"><use href="#i-bolt"/></svg></div><div class="ol">Glúteo</div><div class="os">Volumen y fuerza de cadera</div></div>
         <div class="opt" onclick="qMulti(this)"><div class="oi"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></div><div class="ol">Pecho / espalda</div><div class="os">Tren superior</div></div>
         <div class="opt" onclick="qMulti(this)"><div class="oi"><svg class="ico" aria-hidden="true"><use href="#i-dumbbell"/></svg></div><div class="ol">Hombros / brazos</div><div class="os">Deltoides, bíceps, tríceps</div></div>
         <div class="opt" onclick="qMulti(this)"><div class="oi"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></div><div class="ol">Core / abdomen</div><div class="os">Estabilidad central</div></div>
@@ -975,6 +983,7 @@ S.removeItem=function(x){return this===L?r.call(this,k(x)):r.call(this,x);};
 <script defer src="js/82-patrocinadores-logos.js"></script>
 <script defer src="js/83-mascota-animada.js"></script>
 <script defer src="js/84-consentimientos.js"></script>
+<script defer src="js/85-revision-bloques.js"></script>
 <script defer src="js/99-arranque.js"></script>
 
 <!-- ═══ MODAL AVISO DE PRIVACIDAD ═══ -->
@@ -1151,6 +1160,7 @@ S.removeItem=function(x){return this===L?r.call(this,k(x)):r.call(this,x);};
     <div class="f-grp"><label class="f-lbl" for="es-objetivo">Objetivo</label><select class="ti" id="es-objetivo"></select></div>
     <div class="f-row">
       <div class="f-grp"><label class="f-lbl" for="es-dias">Frecuencia</label><select class="ti" id="es-dias"></select></div>
+      <div class="f-grp"><label class="f-lbl" for="es-tiempo">Tiempo por sesión</label><select class="ti" id="es-tiempo"></select></div>
       <div class="f-grp"><label class="f-lbl" for="es-status">Estado</label><select class="ti" id="es-status"></select></div>
     </div>
     <div class="f-row">

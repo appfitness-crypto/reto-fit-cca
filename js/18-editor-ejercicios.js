@@ -118,6 +118,7 @@ function rtRutinaHTML(s){
     </div></details>
     ${rtSemanaHTML(s,k)}
     ${rtVolHTML(s)}
+    ${revisionHTML(s)}
     <div class="rt-main">
       <section class="rt-day">${rtDiaHTML(s,k)}</section>
       <div class="rt-scrim${abierto?' on':''}" onclick="rtCerrar()"></div>

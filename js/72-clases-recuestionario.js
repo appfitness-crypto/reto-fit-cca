@@ -291,7 +291,7 @@ function rcPrefill(s){
   const lim=(s.limitaciones&&s.limitaciones.length)?[...s.limitaciones]:['Sin limitaciones'];
   Object.assign(qAnswers,{nombre:tc(s.nombre||''), objetivo:s.objetivoMeta||s.objetivo||'', nivel:s.nivel||'', edad:+s.edad||35, genero:s.genero||'',
     peso:Math.round(+pesoActual(s)||+s.peso||70), estatura:+s.estatura||170, dias:+s.dias||4, cintura:+s.cintura||0, actividad:s.actividad||'',
-    diasSemana:[...(s.diasSemana||[])], zonas:[...(s.zonas||[])], limitaciones:lim, cardio:s.cardio||'', disciplina:s.disciplina||'', entorno:s.entorno||'',
+    diasSemana:[...(s.diasSemana||[])], zonas:[...(s.zonas||[])], tiempoSesion:+s.tiempoSesion||0, limitaciones:lim, cardio:s.cardio||'', disciplina:s.disciplina||'', entorno:s.entorno||'',
     entrenadorId:s.entrenadorId||'', entrenadorNombre:s.asignado||'',
     clasesGrupales:(s.clasesGrupales||[]).map(c=>Object.assign({},c,{dias:[...(c.dias||[])], modoFijado:true})),
     tomaClases:(s.clasesGrupales&&s.clasesGrupales.length)?'si':'no', clasesSel:[], claseDias:{}, diaModo:{}, _clMigrado:false});
@@ -334,7 +334,7 @@ function rcIniciar(){
       let r; try{ r=o.apply(this,arguments); } finally{ window.dbSave=dbSave=sv; }
       const nuevo=getSocio(code); if(!nuevo||nuevo===viejo) return r;
       const hoy=fechaISO(new Date());
-      const PERFIL=['nombre','objetivo','nivel','edad','genero','peso','estatura','dias','cintura','actividad','diasSemana','clasesGrupales','zonas','limitaciones','cardio','disciplina','lesionRehab','entorno','origenRutina','rutina','metodo','objetivoMeta','gimnasta','casa','modo'];
+      const PERFIL=['nombre','objetivo','nivel','edad','genero','peso','estatura','dias','cintura','actividad','diasSemana','clasesGrupales','zonas','tiempoSesion','limitaciones','cardio','disciplina','lesionRehab','entorno','origenRutina','rutina','metodo','objetivoMeta','gimnasta','casa','modo'];
       const fin=JSON.parse(JSON.stringify(ant));
       PERFIL.forEach(k=>{ if(nuevo[k]!==undefined) fin[k]=nuevo[k]; else delete fin[k]; });
       fin.logs=ant.logs||{}; fin.logs.pesoCorporal=comoArray(fin.logs.pesoCorporal);

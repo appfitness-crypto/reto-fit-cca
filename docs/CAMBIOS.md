@@ -1,3 +1,16 @@
+# Cambios — Revisión automática, bloques en grupo y preguntas nuevas
+- **Revisión automática (`js/85`):** en la pestaña Rutina, en cada propuesta de bloque y en los bloques en grupo, el staff ve solo lo que no se cumple: lesión, músculos en cero, topes, tiempo y respuestas del entrenador.
+- **Respuestas del entrenador:** series por ejercicio de su tabla, movimientos obligatorios (ya no se pierden con pocos ejercicios), duración máxima y días propios de cardio (con 5 o 6 días de gym; con menos va al final de la sesión).
+- **Superseries:** los dos ejercicios llevan las mismas series.
+- **Bloques en grupo:** en Socios, filtro Progresión, "Preparar bloques en grupo" genera, revisa y aprueba varias propuestas. Las que tienen alerta de lesión salen sin marcar.
+- **Cuestionario:** pregunta cuánto tiempo tiene por sesión (45, 60, 75 min o más, o me adapto) y separa Glúteo de Piernas. También se edita el tiempo en la ficha.
+- **Zona prioritaria:** hasta 2 zonas reciben cerca de un tercio más de series, dentro del tope semanal.
+- **Cambio de bloque:** el ejercicio que no conviene con la lesión del perfil se cambia solo, y el cardio ya no se duplica (pasaba de 1 a 2 series de 12 min).
+- **Ficha:** al cambiar nivel, días, objetivo o tiempo avisa que la rutina no cambió.
+- Service worker: `retofit-cca-v157`.
+
+---
+
 # Cambios — Seguridad, clases y volumen mínimo en el motor de rutinas
 - **Condición cardíaca:** sin burpees, saltos, sprints ni intervalos; el cardio va suave (50–65 % de la FC máxima) aunque el entrenador elija intervalos.
 - **Cambio de bloque:** los ejercicios nuevos respetan la lesión del perfil, el nivel y la lista "nunca" del entrenador; "enfocar una zona" ya no rebasa el tope semanal y un isométrico no se cambia por uno de repeticiones.
