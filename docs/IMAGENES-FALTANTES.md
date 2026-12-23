@@ -2,7 +2,7 @@
 
 Cada ejercicio usa solo su imagen del estilo de la app. Ya no aparece la foto de una persona ni la del grupo muscular: si falta la imagen se ve un ícono.
 
-- **27 sin imagen** (lista 1): en pantalla se ve el ícono.
+- **Ninguna sin imagen.** De las 62 que faltaban, 3 ya se ven en la app pero conviene rehacerlas (lista 1).
 - **89 con una imagen parecida** (lista 2): el movimiento se reconoce, pero cambia el equipo o un detalle. Menos urgente.
 
 ## Cómo generarlas
@@ -23,37 +23,13 @@ Vertical 4:5, 1080x1350, full body visible, centered, even margins. Equipment ma
 2. Guarda la imagen con el nombre de la columna "Archivo" y ejecuta `python3 herramientas/preparar-imagenes.py CARPETA`.
 3. Si el ejercicio está en la lista 2, quita su renglón de `EJ_IMG_PARECIDA` en `js/08-rutinas-ia-fallback.js`.
 
-## 1. Sin imagen
+## 1. Por corregir
 
 | Ejercicio | Archivo | Movimiento | Músculos |
 |---|---|---|---|
-| Bajada lenta desde el escalón | `bajada-lenta-desde-el-escalon` | slow eccentric step-down, side view: one foot flat on top of a low black step with that knee clearly bent, the other leg reaching forward and down off the step, its heel just above the floor, hands on hips, torso upright. The black step must be clearly visible; not walking, not on tiptoes | quadriceps |
-| Rodillas altas en el lugar | `rodillas-altas-en-el-lugar` | running in place with high knees, one knee above hip height, opposite arm forward | hip flexors, quadriceps and calves |
-| Talones al glúteo en el lugar | `talones-al-gluteo-en-el-lugar` | butt kicks running in place, one heel touching the glute | hamstrings and calves |
-| Saltos de patinador | `saltos-de-patinador` | skater jump: landing sideways on one bent leg, other leg crossed behind, opposite arm forward | glutes and quadriceps |
-| Paso lateral con brazos | `paso-lateral-con-brazos` | side step with both arms opened out to shoulder height, light aerobic movement | shoulders and legs, soft glow |
-| Marcha rápida en el lugar | `marcha-rapida-en-el-lugar` | brisk marching in place, one knee at hip height, elbows bent | quadriceps and calves, soft glow |
-| Sombra de box | `sombra-de-box` | shadow boxing: guard stance, one arm throwing a straight punch, other hand at the chin, bare hands | shoulders, core and calves |
-| Burpee sin salto | `burpee-sin-salto` | no-jump burpee: high plank position in front, a semi-transparent darker ghost of the same figure standing tall behind | chest, core and quadriceps |
-| Desplazamientos laterales en cuclillas | `desplazamientos-laterales-en-cuclillas` | lateral shuffle in a low athletic squat stance, one foot stepping sideways, hands ready in front | quadriceps and glutes |
-| Baile cardio libre | `baile-cardio-libre` | dance cardio: dynamic step with one arm up and hips turned, joyful athletic pose | legs and core, soft glow |
-| Thruster con mochila | `thruster-con-mochila` | thruster with a black backpack: standing tall pressing it overhead, a semi-transparent darker ghost in a squat holding it at the chest | quadriceps, glutes and shoulders |
-| Cargada y press con kettlebell | `cargada-y-press-con-kettlebell` | kettlebell clean and press: one kettlebell pressed overhead, a darker ghost holding it in the rack position | shoulders, glutes and core |
-| Halo con kettlebell | `halo-con-kettlebell` | kettlebell halo: standing, holding a kettlebell by the horns and circling it behind the head | shoulders and core |
-| Molino con kettlebell | `molino-con-kettlebell` | kettlebell windmill: one kettlebell locked out overhead, hips pushed to the side, other hand reaching to the foot | obliques and shoulders |
-| Levantada turca sin peso | `levantada-turca-sin-peso` | Turkish get-up without weight: half-kneeling transition, one hand on the floor, other fist straight up to the ceiling | core and shoulders |
-| Caminata del oso | `caminata-del-oso` | bear crawl on hands and toes, knees hovering just above the floor, opposite hand and foot moving forward | shoulders, core and quadriceps |
-| Gusano (inchworm) | `gusano-inchworm` | inchworm: legs straight, hips high, hands walking forward on the floor | hamstrings, core and shoulders |
-| Arrastre del oso con toallas | `arrastre-del-oso-con-toallas` | bear drag: bear crawl position with each foot on a small towel sliding on the floor | core and shoulders |
-| Salto al cajón | `salto-al-cajon` | box jump: both feet in the air just above a black plyo box, knees bent, arms forward | quadriceps, glutes and calves |
-| Equilibrio en un pie | `equilibrio-en-un-pie` | single-leg balance, other knee raised to hip height, arms slightly out | calf and glute of the standing leg |
-| Fortalecimiento de muñeca | `fortalecimiento-de-antebrazo-y-muneca` | seated wrist curl on a bench, forearm resting on the thigh, a light dumbbell in the hand | forearms |
-| Split activo | `split-activo` | active front split close to the floor, torso tall, hands lightly on the floor | hip flexors, hamstrings and adductors |
-| Aterrizaje controlado (drop jump) | `aterrizaje-controlado-drop-jump` | soft drop landing: feet just touching the floor in front of a low black box, knees bent and aligned, arms back | quadriceps, glutes and calves |
-| Split-step reactivo | `split-step-reactivo` | split step: small hop on the balls of both feet, knees soft, hands ready in front, no racket | calves and quadriceps |
-| Ejercicio de reacción (pelota) | `ejercicio-de-reaccion-pelota` | reaction drill: low athletic stance, one hand reaching out to catch a small falling ball | quadriceps and forearm |
-| Patada controlada con banda | `patada-controlada-con-banda` | standing controlled front kick with a resistance band around the ankle anchored behind | hip flexors and quadriceps |
-| Salto con giro controlado | `salto-con-giro-controlado` | half-turn jump: figure in the air rotating, arms close, knees soft | quadriceps, calves and core |
+| Bajada lenta desde el escalón | `bajada-lenta-desde-el-escalon` | heel-tap step-down, side view facing right: standing on top of a low black step placed on the LEFT, the whole supporting foot flat on the step and that knee clearly bent. The free leg reaches forward to the RIGHT, past the front edge of the step, almost straight, toes pulled up, heel just about to touch the floor in front of the step. Hips pushed slightly back, arms forward for balance. No foot behind the step. It must look like going down, not climbing up | quadriceps of the supporting leg |
+| Extensión de tríceps en el piso con peso corporal | `extension-de-triceps-en-el-piso-con-peso-corporal` | bodyweight triceps extension with the hands on a low black bench, side view: straight body from heels to head, leaning toward the bench, both hands gripping its front edge, elbows bent about 90 degrees and pointing forward and down, forehead lowered just in front of the hands and below the edge of the bench. Elbows in the air, forearms not resting on anything. It must not look like a plank or a push-up | triceps |
+| Saltos de patinador | `saltos-de-patinador` | skater jump landing, front view: the figure has just landed on one leg, that knee bent, torso leaning slightly forward. The other leg is crossed BEHIND the supporting leg, its foot off the floor on the opposite side, so the legs form an X. The arm opposite to the supporting leg swings across the body toward the supporting foot, the other arm opens out to the side. Lateral movement, not running forward | glutes and quadriceps of the supporting leg |
 
 Los ejercicios de rehabilitación (muñeca, tobillo, cuello…) no están en la lista: el protocolo los muestra solo como texto.
 

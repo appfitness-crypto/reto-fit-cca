@@ -1,3 +1,10 @@
+# Cambios — Todos los ejercicios de casa y deportes con imagen
+- **28 imágenes nuevas:** cardio, cuerpo completo, deportes y "Bajada lenta desde el escalón"; se cambió la de "Extensión de tríceps en el piso". Ya no queda ningún ejercicio de la lista de 62 con ícono.
+- **Por mejorar:** 3 (bajada desde el escalón, extensión de tríceps en el piso y saltos de patinador), en `docs/IMAGENES-FALTANTES.md`.
+- Service worker: `retofit-cca-v148`.
+
+---
+
 # Cambios — 35 imágenes nuevas de ejercicios de casa
 - **Con imagen propia:** 35 ejercicios de casa (pierna, pecho, espalda, hombro y abdomen) ya muestran su imagen en lugar del ícono.
 - **Pendientes:** 27, en `docs/IMAGENES-FALTANTES.md`.
