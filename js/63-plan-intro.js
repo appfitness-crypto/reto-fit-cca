@@ -48,8 +48,8 @@ function rcDoceHTML(s,e){
     }
     h+='</div>';
   }
-  const dia=e.estado==='en curso'?`Día ${e.dia} de ${e.totalDias}`:e.estado==='antes'?`Empieza el ${retoFechaTxt(e.inicio)}`:'Reto terminado';
-  return `<p class="rc-dt">${dia} · ${total} ${total===1?'sesión':'sesiones'} en el reto</p>${h}
+  const dia=e.estado==='en curso'?`Día ${e.dia} de ${e.totalDias}`:e.estado==='antes'?`Aquí se marcan tus sesiones desde el ${retoFechaTxt(e.inicio)}`:'Reto terminado';
+  return `<p class="rc-dt">${dia}${e.estado==='antes'?'':` · ${total} ${total===1?'sesión':'sesiones'} en el reto`}</p>${h}
     <div class="rc-ley"><span><i class="ok"></i>Entrenaste</span><span><i class="h"></i>Hoy</span><span><i class="r"></i>Descanso</span><span><i class="ev"></i>Evaluación</span></div>`;
 }
 function rcAlternar(b){

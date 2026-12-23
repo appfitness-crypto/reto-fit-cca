@@ -37,7 +37,7 @@ html[data-theme="dark"] #dsec-rutina.pe,html[data-theme="dark"] #dd .pe{--pe-dos
 #dsec-rutina.pe .en-dia[aria-pressed="true"]{background:none;}
 #dsec-rutina.pe .en-dia[aria-pressed="true"] b{box-shadow:0 0 0 3px var(--dk2,#fff),0 0 0 5px var(--tx);}
 #dsec-rutina.pe .en-dia.hoy[aria-pressed="true"] b{box-shadow:0 0 0 3px var(--dk2,#fff),0 0 0 5px var(--pe-lime);}
-html[data-theme="dark"] #dsec-rutina.pe .en-dia.hoy b{background:#fff;color:var(--pe-stage);}
+html[data-theme="dark"] #dsec-rutina.pe .en-dia.hoy:not(.done) b{background:#fff;color:var(--pe-stage);}
 #dsec-rutina.pe .rc-f{margin-top:2px;}
 #dsec-rutina.pe .rc-bl{background:none;padding:0 2px;font-weight:600;color:var(--mu);}
 #dsec-rutina.pe .rc-f .rc-bl .ico{transform:none;}
