@@ -3,18 +3,22 @@
 <head>
 <meta charset="utf-8">
 <title>Planeador deportivo</title>
-<meta name="claude:search" content="Prototipo de app para que entrenadores de un club planeen su temporada y sus clases. Se elige deporte, categoría, alumnos y competencia, y se genera el macrociclo, los mesociclos, las semanas y cada clase con ejercicios, tiempos, cargas y material. Verde salvia con naranja, pensada para celular. Planificación deportiva, periodización, session planner.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Prototipo de app para entrenadores de fútbol de un club. Genera el macrociclo, los mesociclos, las semanas por día de partido y la ficha de cada clase con diagrama táctico, series, cargas y material. Sigue la evolución del grupo y de cada jugador con pruebas, asistencia y gráficas, y descarga PDF. Azul petróleo con fotografías. Planificación deportiva, periodización, session planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
+<header id="lado"><div class="marca"><img src="logo.png" alt="Club Campestre de Aguascalientes" width="44" height="44"><span>Planeador de fútbol</span></div><div id="marca-g"></div><nav id="tabs" aria-label="Secciones"></nav></header>
 <main id="app"></main>
-<nav class="tabs" id="tabs" aria-label="Secciones"></nav>
 <dialog id="hoja" aria-label="Opciones"></dialog>
+<input type="file" id="archivo" data-c="archivo" accept="image/*" hidden>
 <div id="toast" role="status" hidden></div>
+<div id="tip" role="tooltip" hidden></div>
 <script src="banco.js"></script>
 <script src="motor.js"></script>
+<script src="graficas.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
