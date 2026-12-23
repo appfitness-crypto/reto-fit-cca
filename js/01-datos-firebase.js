@@ -123,7 +123,7 @@ function fbEscuchar(){
     if(fbConectado){ fbYaConecto=true; esperaDatos.clear(); vaciarBandeja(); }
     actualizarPillSync();
   });
-  fbDB.ref('/config').on('value', snap=>{ DB.config=aplicarPendientes('/config', snap.val()||{}); kbAplicarExtra(); guardarLocal(); if(document.getElementById('s-panel')?.classList.contains('on') && document.querySelector('#staff-content')) { /* sin refrescar la ficha abierta */ } actualizarContadorSocios(); }, ()=>{});
+  fbDB.ref('/config').on('value', snap=>{ DB.config=aplicarPendientes('/config', snap.val()||{}); kbAplicarExtra(); guardarLocal(); if(typeof imgnConfigLlego==='function') imgnConfigLlego(); if(document.getElementById('s-panel')?.classList.contains('on') && document.querySelector('#staff-content')) { /* sin refrescar la ficha abierta */ } actualizarContadorSocios(); }, ()=>{});
 
   fbEscucharEntrenadores();
   vaciarBandeja();   // subir lo que quedó pendiente de antes (aunque se haya cerrado la app)
@@ -138,8 +138,11 @@ function fbEscucharEntrenadores(){
   fbDB.ref('/entrenadores').on('value', snap=>{
     const raw=snap.val();
     const data=aplicarPendientes('/entrenadores', raw||{});
+    if(typeof imgnEntrenadoresAntes==='function') imgnEntrenadoresAntes();
     DB.entrenadores=data;
+    if(typeof imgnEntrenadoresLlego==='function') imgnEntrenadoresLlego();
     guardarLocal();
+    staffPerfilTardio();
     // Su entrenador eliminó su cuenta: el socio queda sin entrenador en lugar de apuntar a uno que ya no existe (en cuentas antiguas la llave no es el uid)
     const s=activeSocio;
     if(raw && s && s.entrenadorId && fbAuth.currentUser && s.code===fbAuth.currentUser.uid && !raw[s.entrenadorId] && !Object.values(raw).some(e=>e && e.uid===s.entrenadorId)){ s.entrenadorId=''; s.asignado='Plan de la app'; s.codigoEnt=''; dbSave(s.code); }
@@ -248,8 +251,10 @@ function aplicarSnapshotSocios(data){
 
 // ── Utilidades de datos (v4) ──
 // Guarda TODO en el dispositivo (antes se perdía la configuración al guardar un socio)
+// Las imágenes con referencia (imgRef, logoRef) no se repiten aquí: el celular ya las tiene aparte (js/86)
+function sinImagenes(k,v){ return ((k==='img'&&this.imgRef)||(k==='logo'&&this.logoRef)) ? undefined : v; }
 function guardarLocal(){
-  try{ localStorage.setItem(LS_KEY,JSON.stringify({socios:DB.socios,entrenadores:DB.entrenadores,config:DB.config||{},version:1})); }catch(e){}
+  try{ localStorage.setItem(LS_KEY,JSON.stringify({socios:DB.socios,entrenadores:DB.entrenadores,config:DB.config||{},version:1},sinImagenes)); }catch(e){}
 }
 // Firebase NO guarda arrays ni objetos vacíos: un socio nuevo vuelve sin "sesiones", "prs", etc.
 // Esta función los restaura para que registrar una sesión nunca falle por un campo faltante.

@@ -317,7 +317,7 @@ function entEdicionTerminar(id,nombre,msg){
   const marcadas=[...document.querySelectorAll('#ee-especialidades .chk.ck')].map(e=>e.textContent.trim());
   const otras=limpiarTexto(document.getElementById('ee-otras').value).split(',').map(x=>x.trim()).filter(Boolean);
   t.especialidades=[...marcadas,...otras];
-  if(eeFotoDraft!==undefined){ if(eeFotoDraft) t.foto=eeFotoDraft; else delete t.foto; eeFotoDraft=undefined; }
+  if(eeFotoDraft!==undefined){ if(eeFotoDraft) t.foto=eeFotoDraft; else { delete t.foto; delete t.fotoRef; } eeFotoDraft=undefined; }
   // Reflejar el nombre en los socios que ya lo tenían asignado
   sociosDeEntrenador(id).forEach(s=>{ s.asignado=nombre; dbSaveStaff(s.code); });
   dbSaveEntrenador(id);
@@ -330,7 +330,8 @@ function entEdicionTerminar(id,nombre,msg){
 async function entCambiarAcceso(viejoId,usuario,pass){
   const t=DB.entrenadores[viejoId]; if(!t) throw new Error('No se encontró al entrenador');
   const nuevo=await fbCrearAccesoStaff(usuario,pass,'entrenador');
-  const ent=Object.assign({},t,{id:nuevo, uid:nuevo, acceso:usuario}); delete ent.pass;
+  if(typeof imgnPoner==='function') await imgnPoner(t);   // la foto se vuelve a subir a nombre de la cuenta nueva
+  const ent=Object.assign({},t,{id:nuevo, uid:nuevo, acceso:usuario}); delete ent.pass; if(ent.foto) delete ent.fotoRef;
   // 1) Perfil con la llave nueva (antes que nada, para que el código y los socios apunten a algo que existe)
   await fbDB.ref('/entrenadores/'+nuevo).set(limpio(ent));
   DB.entrenadores[nuevo]=ent;

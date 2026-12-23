@@ -164,6 +164,7 @@ async function entrarConCuenta(user){
     guardarSesion({tipo:'staff', user:user.uid, rol});
     fbEscuchar();
     fbEscucharStaff();
+    if(rol==='entrenador') await staffEsperarPerfil(user.uid);
     entrarComoStaff(user.uid, rol);
     return;
   }
@@ -311,6 +312,8 @@ async function cuentaBorrar(pw){
       const cod=(DB.entrenadores[uid]&&DB.entrenadores[uid].codigo) || (await fbDB.ref('/entrenadores/'+uid+'/codigo').once('value')).val();
       fbDetenerStaff();
       OUTBOX=OUTBOX.filter(x=>x.path.indexOf('/entrenadores/'+uid)!==0); outGuardar();
+      const foto=(await fbDB.ref('/entrenadores/'+uid+'/fotoRef').once('value')).val();
+      if(foto) await fbDB.ref('/imagenes/'+foto).remove().catch(e=>console.warn('foto',e));
       await fbDB.ref('/entrenadores/'+uid).remove();     // con el rol todavía vigente
       if(cod) await fbDB.ref('/codigos/'+cod).remove();
       await fbDB.ref('/roles/'+uid).remove();            // al final: sin rol ya no podría borrar lo demás

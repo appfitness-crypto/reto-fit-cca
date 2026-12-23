@@ -35,7 +35,9 @@ async function repartoCargarEntrenadores(){
   try{
     await fbConUsuario(6000);
     const snap=await Promise.race([fbDB.ref('/entrenadores').once('value'), new Promise((_,no)=>setTimeout(()=>no(new Error('tiempo')),8000))]);
+    if(typeof imgnEntrenadoresAntes==='function') imgnEntrenadoresAntes();
     DB.entrenadores=typeof aplicarPendientes==='function'?aplicarPendientes('/entrenadores',snap.val()||{}):(snap.val()||{}); guardarLocal();
+    if(typeof imgnEntrenadoresLlego==='function') await Promise.race([imgnEntrenadoresLlego(), new Promise(r=>setTimeout(r,4000))]);   // con su foto
     return true;
   }catch(e){ console.warn('reparto: entrenadores',e); return false; }
 }
@@ -173,6 +175,7 @@ function avisosGrupoEscuchar(){
   fbDB.ref('/avisosGrupo/'+id).on('value', sn=>{
     if(!DB.avisosGrupo) DB.avisosGrupo={};
     DB.avisosGrupo[id]=sn.val()||{};
+    if(typeof imgnGrupoLlego==='function') imgnGrupoLlego(id);
     try{ avisosPintar(); }catch(e){}
   }, ()=>{ avgEscuchando=''; });
 }
@@ -184,6 +187,8 @@ function avisosGrupoMios(){
   fbDB.ref('/avisosGrupo/'+id).on('value', sn=>{
     if(!DB.avisosGrupo) DB.avisosGrupo={};
     DB.avisosGrupo[id]=sn.val()||{};
+    // Las imágenes que falten llegan después; el formulario no se repinta si ya se está escribiendo
+    if(typeof imgnGrupoLlego==='function') imgnGrupoLlego(id).then(puso=>{ if(puso && document.querySelector('.av-grupo') && !avisoImgDraft && !document.getElementById('av-titulo')?.value && !document.getElementById('av-texto')?.value) abrirAvisos(); });
     if(document.querySelector('.av-grupo')) abrirAvisos();
   }, ()=>{ avgMioEscuchando=''; });
 }
