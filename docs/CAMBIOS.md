@@ -1,3 +1,12 @@
+# Cambios — Ejercicios sin fotos de personas
+- **Solo la imagen del ejercicio:** cuando un ejercicio no tenía imagen, la app ponía la foto de una persona (la de su grupo muscular). Eso se quitó en rutina, sesión, ficha y editor. Los círculos de "Trabajas" siguen igual.
+- **Nombres enlazados:** "Zancadas Caminando", "Pallof Press" y otros nombres del mismo ejercicio ya usan su imagen y sus pasos. Las variantes con otro equipo usan la imagen más parecida (`EJ_IMG_PARECIDA`), sin compartir pasos.
+- **"Press de banca mancuernas"** ya muestra mancuernas y no barra.
+- **Pendientes:** 62 ejercicios de casa y deportes todavía muestran un ícono. Lista e instrucciones en `docs/IMAGENES-FALTANTES.md`.
+- Service worker: `retofit-cca-v146`.
+
+---
+
 # Cambios — El gimnasio del club en portada, acceso, Inicio y sesiones
 - **Portada, acceso, registro e Inicio:** extensión de cuádriceps en la máquina Panatta del club, con vista amplia de los aparatos y los ventanales. El gimnasio es la foto real; la modelo se generó con IA.
 - **"12 SEMANAS" es una sola pieza:** el número va en contorno detrás de la modelo y "SEMANAS" delante. El número sigue saliendo de `GYM.reto.semanas`. El título de la portada queda en "Tu reto empieza aquí." (si dirección ya guardó otro en Apariencia, se respeta).

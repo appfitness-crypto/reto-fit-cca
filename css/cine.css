@@ -537,6 +537,9 @@ html[data-theme="dark"] .dd-mus span.p{background:color-mix(in srgb,var(--cine-a
 .mc-stage .pic{position:absolute;inset:0;background:transparent;border-radius:0;opacity:.55;}
 .mc-stage .pic img{object-fit:contain;mix-blend-mode:lighten;}
 .mc-stage .pic-ph{display:none;}
+/* Ejercicio sin imagen: imgErr quita el <img> y se ve el ícono neutro en lugar de un hueco negro */
+:is(.en-ses .en-media,.en-card-cine .en-fig,.en-f-cine .en-f-fig,.en-rail-i,.en-next-th) .pic:not(:has(img)) .pic-ph{display:grid;color:rgba(255,255,255,.35);}
+:is(.en-ses .en-media,.en-f-cine .en-f-fig) .pic:not(:has(img)) .pic-ph .ico{width:72px;height:72px;}
 .mc-t{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#EEF2F6;text-align:center;padding:0 16px;}
 .mc-t b{font-family:var(--fd);font-style:italic;font-weight:800;font-size:76px;line-height:.9;letter-spacing:-.03em;}
 .mc-t span{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-weight:700;font-size:14px;color:var(--cine-musc);}

@@ -2,7 +2,7 @@
 
 Sube aquí (`img/ejercicios/`) una foto por ejercicio, en `.webp` o `.jpg`, con el nombre EXACTO de la columna "Archivo" (sin mayúsculas ni acentos). En cuanto subes el archivo al repo de GitHub con ese nombre, aparece solo en la ficha del ejercicio — no hay que tocar código ni avisar.
 
-Si un ejercicio todavía no tiene foto propia, la ficha muestra mientras tanto la foto de su grupo muscular (`img/grupos/`).
+Si un ejercicio todavía no tiene foto propia, la ficha muestra un ícono. La lista de las que faltan está en `docs/IMAGENES-FALTANTES.md`.
 
 | Ejercicio | Archivo |
 |---|---|

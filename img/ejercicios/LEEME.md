@@ -6,7 +6,7 @@ Sube aquí (`img/ejercicios/`) una foto por ejercicio, en `.webp` o `.jpg`, con 
 
 Esa misma foto se usa también como miniatura en la lista del día. **Si quieres una foto distinta solo para la miniatura** (por ejemplo un encuadre más cuadrado, o un acercamiento), sube otra con el mismo nombre pero con el prefijo `mini-` — por ejemplo `img/ejercicios/mini-sentadilla-libre.webp`. Si no subes esa versión, la miniatura usa automáticamente la foto grande.
 
-Si un ejercicio todavía no tiene foto propia, la ficha (y la miniatura) muestran mientras tanto la foto de su grupo muscular (`img/grupos/`).
+Si un ejercicio todavía no tiene foto propia, la ficha (y la miniatura) muestran un ícono. La lista de las que faltan está en `docs/IMAGENES-FALTANTES.md`.
 
 | Ejercicio | Archivo | Archivo (miniatura, opcional) |
 |---|---|---|

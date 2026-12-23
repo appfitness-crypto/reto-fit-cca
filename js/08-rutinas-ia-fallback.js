@@ -1337,7 +1337,6 @@ function basesSesion(tipo){ const t=slugImg(tipo), p=t.split('-')[0], s=p.replac
 // primero, y una nota entre paréntesis no cambia el ejercicio.
 const EJ_ALIAS={
   'sentadilla-con-barra-o-goblet':'sentadilla-libre',
-  'press-de-banca-mancuernas':'press-banca-plano',
   'swing-con-mancuerna-kettlebell':'swing-con-kettlebell',
   'jalon-dorsal-pull-up-asistido':'jalon-al-pecho',
   'flexiones-push-ups':'lagartijas',
@@ -1375,23 +1374,249 @@ const EJ_ALIAS={
   'saltos-de-bajo-impacto-aterrizaje-suave':'saltos-suaves-en-el-sitio',
   'swing-con-balon-medicinal':'rotacion-explosiva-con-balon',
   'intervalos-hiit-sprint-descanso':'sprints',
-  'lubricacion-articular':'movilidad-articular-dinamica'   // paso fijo de la preparación (js/78)
+  'lubricacion-articular':'movilidad-articular-dinamica',   // paso fijo de la preparación (js/78)
+  // El mismo ejercicio escrito de otra forma (rutinas automáticas, casa, deportes, rehabilitación)
+  'pallof-press':'press-pallof',
+  'zancadas-caminando':'desplante',
+  'zancadas-controladas':'desplante',
+  'zancada-con-mancuernas':'desplante',
+  'zancada-profunda':'desplante',
+  'zancada-lateral':'desplante-lateral',
+  'zancada-lateral-controlada':'desplante-lateral',
+  'zancada-lateral-con-mancuernas':'desplante-lateral',
+  'zancada-bulgara':'sentadilla-bulgara',
+  'zancada-bulgara-con-mancuernas':'sentadilla-bulgara',
+  'sentadilla':'sentadilla-libre',
+  'sentadilla-profunda-con-control':'sentadilla-profunda',
+  'rotacion-externa-de-hombro':'rotacion-externa-con-banda',
+  'rotacion-externa-de-hombro-banda':'rotacion-externa-con-banda',
+  'rotacion-externa-con-liga':'rotacion-externa-con-banda',
+  'rotacion-externa-en-polea-baja':'rotacion-externa-en-polea',
+  'rotacion-toracica-en-cuadrupedia':'movilidad-de-columna-toracica',
+  'rotacion-de-tronco-con-banda':'lenador-con-banda',
+  'rotacion-de-tronco-en-polea-banda':'lenador-en-polea',
+  'rotacion-de-tronco-en-polea-cable':'lenador-en-polea',
+  'desplazamiento-lateral-con-banda':'caminata-lateral-con-banda',
+  'caminata-lateral-con-liga':'caminata-lateral-con-banda',
+  'activacion-de-gluteo-medio-banda':'caminata-lateral-con-banda',
+  'almeja-clamshell-con-banda':'almeja-con-banda',
+  'movilidad-de-cadera-90-90':'movilidad-de-cadera',
+  'cadera-90-90':'movilidad-de-cadera',
+  'movilidad-de-cadera-activa':'movilidad-de-cadera',
+  'remo-con-banda':'remo-sentado-con-banda',
+  'remo-en-banda-o-polea':'remo-en-polea-baja',
+  'remo-con-banda-postura':'remo-sentado-con-banda',
+  'remo-con-banda-a-la-cara':'face-pull-con-banda',
+  'plancha-lateral-con-elevacion':'plancha-lateral-con-pierna-elevada',
+  'plancha-en-antebrazos':'plancha-frontal',
+  'plancha-sobre-antebrazos':'plancha-frontal',
+  'plancha-con-toque-al-hombro-contrario':'plancha-con-toque-de-hombro',
+  'nordico-de-isquiotibiales':'curl-nordico-asistido',
+  'estiramiento-activo-de-aductores':'estiramiento-de-aductores',
+  'puente-progresivo':'puente-de-gluteo',
+  'extension-lumbar-controlada':'superman',
+  'gato-camello-suave':'gato-camello',
+  'elevacion-de-pierna-recta':'isometrico-de-cuadriceps',
+  'extension-de-pierna-controlada':'isometrico-de-cuadriceps',
+  'press-hombro-mancuernas-sentada':'press-de-hombro-con-mancuernas',
+  'press-con-mancuerna-ligera':'press-de-hombro-con-mancuernas',
+  'press-por-encima-de-la-cabeza-controlado':'press-de-hombro-con-mancuernas',
+  'press-banca-con-mancuernas':'press-plano-con-mancuernas',
+  'press-de-banca-mancuernas':'press-plano-con-mancuernas',
+  'carga-progresiva-en-press-rango-parcial':'press-plano-con-mancuernas',
+  'elevacion-lateral-hasta-90':'elevaciones-laterales',
+  'step-up-con-mancuernas':'step-up-al-cajon',
+  'step-up-a-escalon-bajo':'step-up-al-cajon',
+  'remo-sentado-en-polea':'remo-en-polea-baja',
+  'jalon-polea-alta':'jalon-al-pecho',
+  'elevacion-de-talones-en-maquina':'elevacion-de-talones-de-pie',
+  'elevacion-de-talon-a-una-pierna':'pantorrilla-unilateral-en-escalon',
+  'elevacion-de-talones-a-una-pierna':'pantorrilla-unilateral-en-escalon',
+  'elevacion-a-media-punta':'aguante-de-pantorrilla-en-punta',
+  'equilibrio-en-releve-media-punta':'aguante-de-pantorrilla-en-punta',
+  'movilidad-de-tobillo-en-pared-dorsiflexion':'estiramiento-activo-de-tobillo',
+  'bombeo-de-tobillo-punta-talon':'circulos-de-tobillo',
+  'movilidad-dibujar-el-abecedario':'circulos-de-tobillo',
+  'estiramiento-suave-de-flexor-de-cadera':'estiramiento-de-flexores-de-cadera',
+  'deslizamiento-escapular-en-pared':'deslizamientos-en-pared',
+  'peso-muerto-rumano-a-una-pierna-asistido':'peso-muerto-a-una-pierna-con-mancuerna',
+  'peso-muerto-o-carga-con-tecnica-revisada':'peso-muerto-convencional',
+  'caminata-o-bici-suave':'bicicleta-estatica',
+  'caminata-eliptica':'eliptica',
+  'caminadora-eliptica-o-bici':'caminata-inclinada',
+  'cardio-continuo':'trote-en-caminadora',
+  'trote-suave-en-superficie-blanda':'trote-en-caminadora',
+  'sentadillas-con-salto':'sentadilla-con-salto',
+  'salto-de-cuerda-continuo':'salto-de-cuerda',
+  'patada-de-gluteo-con-liga':'patada-de-gluteo-con-banda',
+  'hidrante-circulo-de-cadera':'fire-hydrant-en-cuadrupedia',
+  'pata-de-perro-bird-dog-con-pausa':'bird-dog',
+  'bird-dog-perro-de-muestra':'bird-dog',
+  'superman-extension-dorsal':'superman',
+  'press-anti-rotacion-con-liga':'press-pallof-con-banda',
+  'aperturas-de-abajo-hacia-arriba-con-liga':'aperturas-con-banda',
+  'elevacion-de-rodillas-sentado-en-la-silla':'elevacion-de-rodillas-en-banco',
+  'caminata-de-maleta':'caminata-con-peso-unilateral',
+  'movilidad-activa-completa':'movilidad-articular-dinamica',
+  'manguito-rotador-con-banda':'rotacion-externa-con-banda',
+  'trabajo-de-manguito-rotador':'rotacion-externa-con-banda',
+  'fortalecimiento-de-hombros-banda':'elevacion-lateral-con-banda',
+  'elevacion-de-talones-gemelos':'elevacion-de-talones-de-pie',
+  'elevacion-de-talones-lenta':'elevacion-de-talones-de-pie',
+  'sentadilla-con-barra-salto-al-cajon':'sentadilla-libre',
+  'plancha-sobre-punos-apoyo-neutro':'plancha-alta-brazos-extendidos',
+  'plancha-con-protraccion-escapular':'plancha-alta-brazos-extendidos',
+  'plancha-con-doble-menton-activo':'plancha-frontal',
+  // Comparten una imagen que todavía falta (docs/IMAGENES-EJERCICIOS.md): al subirla, la usan todos
+  'boxeo-de-sombra-continuo':'sombra-de-box',
+  'baile-continuo':'baile-cardio-libre',
+  'marcha-continua-en-casa':'marcha-rapida-en-el-lugar',
+  'desplazamiento-lateral':'desplazamientos-laterales-en-cuclillas',
+  'desplazamiento-lateral-en-cono':'desplazamientos-laterales-en-cuclillas',
+  'desplazamiento-lateral-controlado':'desplazamientos-laterales-en-cuclillas',
+  'desplazamiento-en-estrella':'desplazamientos-laterales-en-cuclillas',
+  'movilidad-de-cadera-en-figura-4':'figura-4-acostado',
+  'abduccion-de-cadera-acostada':'elevacion-lateral-de-pierna-acostado',
+  'apoyo-progresivo-en-pared':'lagartija-en-pared',
+  'lagartijas-en-pared':'lagartija-en-pared',
+  'sentadilla-a-media-altura-silla':'sentadilla-a-la-silla',
+  'aterrizaje-controlado-drop-landing':'aterrizaje-controlado-drop-jump',
+  'giros-con-aterrizaje-controlado':'salto-con-giro-controlado',
+  'elevacion-de-rodilla-explosiva':'rodillas-altas-en-el-lugar',
+  'fortalecimiento-de-muneca':'fortalecimiento-de-antebrazo-y-muneca',
+  'flexo-extension-con-peso-ligero':'fortalecimiento-de-antebrazo-y-muneca',
+  'rotacion-externa-con-toalla-isometrico':'rotacion-externa-con-toalla',
+  'split-progresivo-activo':'split-activo',
+  'caminar-en-puntas-y-talones':'caminata-en-puntas',
+  'equilibrio-en-superficie-inestable':'equilibrio-en-un-pie'
 };
-function slugEj(nm){ const n=slugImg(nm); return EJ_ALIAS[n]||n; }
-// Fotos que hay en img/grupos (si subes una nueva con otro nombre, agrégala aquí; mientras, se intenta por su nombre)
+// Solo la imagen: mismo movimiento con otro equipo o una variante chica. Los pasos NO se comparten.
+// Cuando el ejercicio tenga su propia imagen, quita aquí su renglón.
+const EJ_IMG_PARECIDA={
+  'sentadilla-con-peso-corporal':'sentadilla-profunda',
+  'sentadilla-con-pausa-abajo':'sentadilla-profunda',
+  'sentadilla-completa-controlada':'sentadilla-profunda',
+  'sentadilla-con-mochila-al-pecho':'sentadilla-con-disco-al-pecho',
+  'sentadilla-sumo':'sentadilla-sumo-con-mancuerna',
+  'sentadilla-cosaca':'desplante-lateral',
+  'desplante-hacia-atras':'zancadas-alternas',
+  'desplante-deslizado-con-toalla':'zancadas-alternas',
+  'zancada-lateral-en-casa':'desplante-lateral',
+  'sentadilla-bulgara-con-apoyo-en-silla':'sentadilla-bulgara',
+  'sentadilla-bulgara-con-mochila':'sentadilla-bulgara',
+  'sentadilla-bulgara-asistida-rango-parcial':'sentadilla-bulgara',
+  'subida-a-la-silla':'step-up-al-cajon',
+  'subida-al-escalon-con-mochila':'step-up-al-cajon',
+  'sentadilla-en-pared-con-mochila':'sentadilla-isometrica-en-pared',
+  'sentadilla-a-una-pierna-asistida-mini':'sentadilla-a-una-pierna-asistida-en-trx',
+  'sentadilla-goblet-con-kettlebell':'sentadilla-goblet',
+  'puente-de-gluteo-con-pies-en-la-silla':'puente-isometrico-con-talones-elevados',
+  'curl-de-femoral-con-silla':'puente-isometrico-con-talones-elevados',
+  'hip-thrust-con-espalda-en-la-silla':'hip-thrust-con-disco',
+  'hip-thrust-con-mochila':'hip-thrust-con-disco',
+  'hip-thrust-unilateral-en-silla':'hip-thrust-a-una-pierna',
+  'patada-de-gluteo-en-cuatro-apoyos':'patada-de-gluteo-con-banda',
+  'hidrante-con-liga':'fire-hydrant-en-cuadrupedia',
+  'peso-muerto-rumano-con-mochila':'peso-muerto-rumano-con-mancuernas',
+  'peso-muerto-rumano-ligero':'peso-muerto-rumano-con-mancuernas',
+  'peso-muerto-a-una-pierna':'peso-muerto-a-una-pierna-con-mancuerna',
+  'peso-muerto-con-kettlebell':'peso-muerto-rumano-con-mancuernas',
+  'curl-de-femoral-con-toalla':'curl-femoral-deslizando-con-discos',
+  'puente-deslizado-a-una-pierna':'curl-femoral-deslizando-con-discos',
+  'swing-con-kettlebell-a-una-mano':'swing-con-kettlebell',
+  'balanceo-de-cadera-con-mochila':'swing-con-kettlebell',
+  'lagartija-con-bajada-lenta':'lagartijas',
+  'lagartija-con-codos-pegados':'lagartijas-diamante',
+  'lagartija-con-pausa-abajo':'aguante-isometrico-en-lagartija-abajo',
+  'lagartija-con-pies-elevados':'lagartijas-declinadas-pies-elevados',
+  'lagartija-con-pies-en-la-pared':'lagartijas-declinadas-pies-elevados',
+  'lagartija-inclinada-en-el-borde-de-la-silla':'lagartijas-inclinadas-manos-elevadas',
+  'press-de-pecho-en-el-piso-con-mochilas':'press-en-el-suelo-con-mancuernas',
+  'press-cerrado-en-el-piso-con-mancuernas':'press-en-el-suelo-con-mancuernas',
+  'fondos-en-silla-con-rodillas-dobladas':'fondos-en-banco',
+  'extension-de-triceps-con-mochila':'extension-de-triceps-con-disco-sobre-la-cabeza',
+  'press-de-pecho-con-liga-a-la-espalda':'press-de-pecho-con-banda',
+  'press-inclinado-con-liga':'press-de-pecho-con-banda',
+  'remo-a-una-mano-apoyado-en-la-silla':'remo-con-mancuerna',
+  'remo-con-kettlebell':'remo-con-mancuerna',
+  'remo-invertido-bajo-una-mesa-firme':'remo-invertido-en-smith',
+  'pullover-con-mochila':'pullover-con-mancuerna',
+  'superman-alterno':'superman',
+  'pajaro-con-mochila':'pajaros-con-mancuerna',
+  'jalon-a-la-cara-con-toalla':'face-pull-con-banda',
+  'dominada-con-liga-de-asistencia':'dominadas',
+  'curl-de-biceps-con-mochila':'curl-con-disco',
+  'curl-con-pausa-en-90':'curl-isometrico-a-90',
+  'curl-martillo-con-garrafon-o-mochila':'curl-martillo',
+  'curl-con-kettlebell':'curl-de-biceps',
+  'curl-con-liga-pisada':'curl-con-banda',
+  'curl-martillo-con-liga':'curl-con-banda',
+  'encogimientos-con-liga-pisada':'encogimientos-con-mancuernas',
+  'encogimientos-con-mochila':'encogimientos-con-mancuernas',
+  'encogimientos-con-barra':'encogimientos-en-smith',
+  'remo-al-menton-con-liga':'remo-al-menton-agarre-ancho',
+  'press-de-hombro-con-kettlebell':'press-de-hombro-con-mancuernas',
+  'press-de-hombro-con-mochila':'press-de-hombro-con-mancuernas',
+  'elevaciones-laterales-con-botellas-o-garrafones':'elevaciones-laterales',
+  'plancha-con-mochila-en-la-espalda':'plancha-con-disco-en-la-espalda',
+  'plancha-frontal-y-lateral':'plancha-frontal',
+  'plancha-y-anti-rotacion':'plancha-con-toque-de-hombro',
+  'balanceo-hollow':'hollow-hold',
+  'dead-bug-con-liga':'dead-bug',
+  'crunch-con-toalla-en-las-manos':'crunch-abdominal',
+  'abdominal-con-mochila-al-pecho':'crunch-abdominal',
+  'giro-ruso':'giro-ruso-con-disco',
+  'giro-ruso-con-mochila':'giro-ruso-con-disco',
+  'rodillo-con-toalla':'rueda-abdominal',
+  'saltos-de-tijera-con-zancada':'zancada-con-salto',
+  'escaladores-cruzados':'escaladores',
+  'sprint-en-el-lugar':'sprints',
+  'trote-suave':'trote-en-caminadora',
+  'caminata-rapida':'caminata-inclinada',
+  'subir-y-bajar-escaleras':'escaladora-stair-climber',
+  'elevacion-de-talones-con-mochila':'aguante-de-pantorrilla-en-punta',
+  'elevacion-de-talones-sentado':'pantorrilla-sentado-en-maquina',
+  'aperturas-en-el-piso-con-mancuernas':'aperturas-con-mancuernas',
+  'aperturas-en-el-piso-con-mochila':'aperturas-con-mancuernas',
+  'remo-inclinado-con-mochila':'remo-con-barra',
+  'circulos-de-brazos-con-control':'circulos-de-hombro',
+  'hip-thrust-con-banda':'hip-thrust',
+  'puente-de-gluteo-a-una-pierna':'hip-thrust-a-una-pierna'
+};
+// Otros nombres del catálogo ("dips" → fondos en paralelas). Un ejercicio con nombre propio nunca se toma por alias.
+let _ejAka=null;
+function ejAka(n){
+  if(!_ejAka){
+    _ejAka={}; const casa=typeof KB_CASA!=='undefined'?KB_CASA:[], todos=[...KB_EJERCICIOS,...casa];
+    todos.forEach(e=>(e.aka||[]).forEach(a=>{ const k=slugImg(a); if(!_ejAka[k]) _ejAka[k]=slugImg(e.nm); }));
+    todos.forEach(e=>{ delete _ejAka[slugImg(e.nm)]; });
+  }
+  return _ejAka[n];
+}
+function slugEj(nm){ const n=slugImg(nm); if(EJ_ALIAS[n]) return EJ_ALIAS[n]; const a=ejAka(n); return a?(EJ_ALIAS[a]||a):n; }
+// Archivo de imagen: el propio, el de su parecido o, si el entrenador o la IA alargaron el nombre
+// ("Press Pallof de pie"), el del ejercicio del gimnasio con el que empieza.
+const _ejImg={};
+function imgEj(nm){
+  const n=slugEj(nm); if(_ejImg[n]) return _ejImg[n];
+  let r=EJ_IMG_PARECIDA[n];
+  if(!r && !(typeof KB_CASA!=='undefined' && KB_CASA.some(e=>slugImg(e.nm)===n))){
+    KB_EJERCICIOS.forEach(e=>{ const k=slugImg(e.nm); if(n.startsWith(k+'-') && (!r||k.length>r.length)) r=k; });
+    if(r) r=EJ_ALIAS[r]||r;
+  }
+  return _ejImg[n]=r||n;
+}
+// Fotos que hay en img/grupos: solo para los círculos de "Trabajas" (js/38 y js/63)
 const GRUPOS_IMG=new Set(['abdomen','biceps','braquial','cardiovascular','core','cuadriceps','deltoides','dorsal','erectores','espalda','femorales','gemelos','gluteo','manguito','oblicuos','pecho','recto','trapecio','triceps']);
 const GRUPO_ALIAS={pantorrillas:'gemelos',pantorrilla:'gemelos',soleo:'gemelos',gluteos:'gluteo',isquiotibiales:'femorales',hombro:'deltoides',hombros:'deltoides',lumbar:'erectores'};
-function basesEjercicio(ej){
-  const n=slugEj(ej.nm), g=slugImg(ej.ms||''), g1=g.split('-')[0];
-  const conocidos=[...new Set([g,g1,GRUPO_ALIAS[g],GRUPO_ALIAS[g1]].filter(x=>x && GRUPOS_IMG.has(x)))];
-  return ['ejercicios/'+n, ...(conocidos.length?conocidos:[g,g1]).map(x=>'grupos/'+x)];   // evita pedir fotos de grupo que no existen
-}
+// Solo la imagen del ejercicio: nunca una foto de persona o del grupo muscular en su lugar.
+// Si falta el archivo se ve el ícono neutro de pic().
+function basesEjercicio(ej){ return ['ejercicios/'+imgEj(ej&&ej.nm)]; }
 // Miniatura de la lista: si subes 'ejercicios/mini-<nombre>' la usa ahí; si no existe,
-// usa la misma foto grande del ejercicio (y si tampoco existe, la del grupo muscular).
-function basesEjercicioMini(ej){ const n=slugEj(ej.nm); return ['ejercicios/mini-'+n, ...basesEjercicio(ej)]; }
+// usa la misma imagen grande del ejercicio.
+function basesEjercicioMini(ej){ return ['ejercicios/mini-'+imgEj(ej&&ej.nm), ...basesEjercicio(ej)]; }
 // ── Recuadro de imagen del ejercicio (reemplaza el muñeco de silueta) ──
-// Busca en img/ejercicios/<nombre>.webp|jpg; si no existe aún esa foto, cae a la
-// foto del grupo muscular (img/grupos/...) y, si tampoco existe, muestra un ícono neutro.
+// Busca en img/ejercicios/<nombre>.webp|jpg; si no existe aún, muestra un ícono neutro.
 // Foto de ancho completo, sin fondo propio (se ve el fondo del modal detrás), con el tip
 // del entrenador sobrepuesto como etiqueta discreta abajo. Sin nombre del ejercicio junto
 // a la foto: ya está arriba, en el título de la ficha.

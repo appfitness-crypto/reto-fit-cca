@@ -174,7 +174,7 @@ function rtEditorHTML(s){
   const pesoEnLista=ST_PESOS.includes(e.peso);
   const verPesoIn=rtOtroPeso||(!pesoEnLista&&!kg&&!!e.peso);
   const fn=(f,v)=>`rtSet('${f}','${esc(String(v)).replace(/'/g,"\\'")}')`;
-  // Foto del ejercicio para reconocerlo de un vistazo (si no hay foto propia, la del grupo muscular)
+  // Foto del ejercicio para reconocerlo de un vistazo (sin imagen, el ícono)
   const fc=e.nm&&typeof imgCands==='function'?imgCands(basesEjercicio(e)):[];
   const foto=e.nm?`<span class="rt-exf" aria-hidden="true">${ico('dumbbell')}${fc.length?`<img alt="" decoding="async" src="${imgSrc(fc[0])}" data-c="${fc.slice(1).join('|')}" onerror="imgErr(this)">`:''}</span>`:'';
   let b=`<button type="button" class="rt-exn${foto?' con-f':''}" onclick="epAbrir('${c}','${k}',${ei})">${foto}

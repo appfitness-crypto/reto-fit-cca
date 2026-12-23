@@ -103,7 +103,7 @@ Para probar cada resultado dentro de las pantallas de la app antes de elegirlo, 
    - Dos archivos sin audio en `img/ejercicios/`: `<nombre>.webm` (unos 100 KB) y `<nombre>.mp4` (unos 140 KB).
 
    Después se agrega el nombre a `EJ_VIDEOS`, en `js/38-entreno.js`. Mándamelo y yo lo preparo; así se hizo la goblet.
-3. **Sin imagen.** Si un ejercicio no tiene imagen, la app usa la de su grupo muscular y, si tampoco hay, un ícono. Si tiene imagen pero no video, se queda con la imagen fija. Nada se rompe mientras se completan.
+3. **Sin imagen.** Si un ejercicio no tiene imagen, la app muestra un ícono. Si tiene imagen pero no video, se queda con la imagen fija. Nada se rompe mientras se completan.
 
 El video no se muestra cuando el celular tiene activado "reducir movimiento", y sin conexión se ve la imagen fija.
 
@@ -111,7 +111,7 @@ Para la ficha "Cómo se hace", los **pasos** y el **error común** de cada ejerc
 
 ## Estado actual
 
-Hay **231 ejercicios** en el catálogo:
+Hay **231 ejercicios** en el catálogo del gimnasio (los de casa y deportes que faltan están en [`IMAGENES-FALTANTES.md`](IMAGENES-FALTANTES.md)):
 
 | Estado | Ejercicios | Qué significa |
 |---|---|---|

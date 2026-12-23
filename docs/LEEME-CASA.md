@@ -1,6 +1,6 @@
 # Fotos de los ejercicios en casa — nombres exactos de archivo
 
-Funciona igual que `LEEME.md`: sube a `img/ejercicios/` una foto por ejercicio, en `.webp` o `.jpg`, con el nombre EXACTO de la columna "Archivo". Si no hay foto, se muestra la del grupo muscular. Para una miniatura distinta usa el prefijo `mini-`.
+Funciona igual que `LEEME.md`: sube a `img/ejercicios/` una foto por ejercicio, en `.webp` o `.jpg`, con el nombre EXACTO de la columna "Archivo". Si no hay, se usa la de un ejercicio parecido o un ícono (ver `IMAGENES-FALTANTES.md`). Para una miniatura distinta usa el prefijo `mini-`.
 
 Los ejercicios en casa que reutilizan los del gimnasio (lagartija, plancha, puente, ligas, mancuernas, TRX…) ya tienen su nombre en `LEEME.md`: no hace falta repetirlos.
 
