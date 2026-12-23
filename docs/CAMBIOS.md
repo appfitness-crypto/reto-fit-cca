@@ -1,3 +1,10 @@
+# Cambios — El día de hoy ya hecho se marca también en modo oscuro
+- **Mi plan, modo oscuro:** si ya entrenaste hoy, el día sale en azul (antes se quedaba en blanco, como pendiente).
+- **Calendario de 12 semanas, modo oscuro:** los días entrenados se pintan en azul y el de hoy en verde (el fondo oscuro de la celda los tapaba).
+- Service worker: `retofit-cca-v154`.
+
+---
+
 # Cambios — Verde suave en "Trabajas" y azul del logo para lo completado
 - **Trabajas:** el músculo encendido de `img/grupos/` baja a un verde más suave y sin brillo (contraste con la figura gris 2.3, antes 3.5).
 - **Hecho = azul del logo** (`--hecho`, `css/estilos.css`): palomita de "Hecha", días hechos en Inicio, en Mi plan y en las 12 semanas. El verde vivo queda para los botones y el músculo de las fotos.
