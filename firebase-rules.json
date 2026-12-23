@@ -99,6 +99,15 @@
         }
       }
     },
+    "imagenes": {
+      "$dueno": {
+        "$id": {
+          ".read": "auth != null",
+          ".write": "auth != null && (root.child('roles').child(auth.uid).val() === 'coordinador' || (auth.uid === $dueno && root.child('roles').child(auth.uid).val() === 'entrenador'))",
+          ".validate": "newData.isString() && newData.val().length < 400000 && newData.val().beginsWith('data:image/')"
+        }
+      }
+    },
     "reparto": {
       ".read": "auth != null",
       "turno": {

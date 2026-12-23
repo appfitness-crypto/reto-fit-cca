@@ -1,3 +1,12 @@
+# Cambios — Imágenes de avisos y patrocinadores: una sola descarga por celular
+- **Antes:** la imagen viajaba dentro del aviso o del patrocinador (`/config`), y cada apertura de la app la volvía a descargar. Con 300 personas eso podía agotar los 10 GB al mes del plan gratuito.
+- **Ahora (`js/86-imagenes-una-vez.js`):** la imagen se guarda aparte en `/imagenes/<dueño>/<huella>` y el registro solo lleva su referencia. Cada celular la baja una vez y la conserva; si se cambia la imagen, baja solo la nueva. Los socios no descargan las de avisos o patrocinadores vencidos.
+- **Las ya publicadas se pasan solas:** las del club cuando entra el director; las de un grupo cuando su entrenador abre sus avisos.
+- **Reglas de Firebase:** nodo nuevo `/imagenes` en `firebase-rules.json` (se publica al unir a `main`). Mientras no esté publicado, todo se guarda como antes.
+- Service worker: `retofit-cca-v164`.
+
+---
+
 # Cambios — La mascota se sienta en el botón de Inicio
 - **Inicio:** la mascota (o la medalla de nivel, si está oculta) va a la izquierda, sentada en el borde de arriba del botón del día y junto a su nombre y su avance. Antes quedaba abajo, a la altura de "Hoy no puedo, moverla".
 - El botón ocupa todo el ancho y en tableta la mascota es más grande. Sin mascota elegida, el texto ya no deja un hueco a la izquierda.

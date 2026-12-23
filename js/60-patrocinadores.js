@@ -273,7 +273,8 @@ function patRepintar(){
 // Antes de entrar: intenta leer la copia pública (si la regla está publicada)
 function patLeerPublicos(){
   try{ if(typeof fbDB==='undefined'||!fbDB) return;
-    fbDB.ref('/patrocinadores').once('value').then(s=>{ patPublicos=s.val()||null; patPintarPortada(); }).catch(()=>{});
+    if(DB.config&&DB.config.patrocinadores) return;   // ya llegaron con /config: no se bajan otra vez
+    fbDB.ref('/patrocinadores').once('value').then(s=>{ patPublicos=s.val()||null; if(typeof imgnHidratar==='function') imgnHidratar(); patPintarPortada(); }).catch(()=>{});
   }catch(e){}
 }
 

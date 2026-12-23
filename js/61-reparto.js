@@ -173,6 +173,7 @@ function avisosGrupoEscuchar(){
   fbDB.ref('/avisosGrupo/'+id).on('value', sn=>{
     if(!DB.avisosGrupo) DB.avisosGrupo={};
     DB.avisosGrupo[id]=sn.val()||{};
+    if(typeof imgnGrupoLlego==='function') imgnGrupoLlego(id);
     try{ avisosPintar(); }catch(e){}
   }, ()=>{ avgEscuchando=''; });
 }
@@ -184,6 +185,8 @@ function avisosGrupoMios(){
   fbDB.ref('/avisosGrupo/'+id).on('value', sn=>{
     if(!DB.avisosGrupo) DB.avisosGrupo={};
     DB.avisosGrupo[id]=sn.val()||{};
+    // Las imágenes que falten llegan después; el formulario no se repinta si ya se está escribiendo
+    if(typeof imgnGrupoLlego==='function') imgnGrupoLlego(id).then(puso=>{ if(puso && document.querySelector('.av-grupo') && !avisoImgDraft && !document.getElementById('av-titulo')?.value && !document.getElementById('av-texto')?.value) abrirAvisos(); });
     if(document.querySelector('.av-grupo')) abrirAvisos();
   }, ()=>{ avgMioEscuchando=''; });
 }
