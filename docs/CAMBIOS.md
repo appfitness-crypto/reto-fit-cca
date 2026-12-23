@@ -1,3 +1,10 @@
+# Cambios — Verde suave en "Trabajas" y azul del logo para lo completado
+- **Trabajas:** el músculo encendido de `img/grupos/` baja a un verde más suave y sin brillo (contraste con la figura gris 2.3, antes 3.5).
+- **Hecho = azul del logo** (`--hecho`, `css/estilos.css`): palomita de "Hecha", días hechos en Inicio, en Mi plan y en las 12 semanas. El verde vivo queda para los botones y el músculo de las fotos.
+- Service worker: `retofit-cca-v153`.
+
+---
+
 # Cambios — "Hoy toca" por músculo y el día regresa a donde estabas
 - **Hoy toca (Mi plan):** en lugar del carrusel de fotos, cuántas series lleva cada músculo; al tocarlo salen sus ejercicios con dosis y peso sugerido, y al tocar un ejercicio, cómo se hace (`peMusculos`, `js/38`).
 - **Volver:** si abres un día desde el calendario de Inicio, la flecha (y el botón Atrás del celular) regresa a Inicio; si lo abres desde Mi plan, regresa a Mi plan. En los dos casos, a la misma altura de la pantalla.

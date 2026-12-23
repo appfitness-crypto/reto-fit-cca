@@ -4,6 +4,7 @@
    ("light2"). Se cambia con el selector y se recuerda en el dispositivo.
    ═══════════════════════════════════════════════════════════════ */
 :root,html[data-theme="light"]{
+  --hecho:#0077C2;   /* azul de la C del logo: siempre significa "ya lo hiciste" */
   color-scheme:light;
   --lime:#C8F23A;
   --v:#2F6B00;--v2:#69B300;--n:#076572;--g:#8C4F00;--r:#C42B37;--p:#5B3FD6;--heat:#F0651F;
