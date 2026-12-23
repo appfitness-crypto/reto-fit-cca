@@ -1,3 +1,13 @@
+# Cambios — Recomposición con rutina propia y barra de días
+- **Recomposición (`ajustarRecomposicion`, `js/14`):** los ejercicios principales van de 6 a 10 reps con más peso; los accesorios, de 10 a 12 (compuestos) o 12 a 15 (aislamiento) con 45 a 60 s de descanso.
+- **Cuidado:** principiantes, menores de 18, mayores de 60 y personas con lesión no reciben los principales pesados.
+- **Cardio en recomposición:** 10 min suaves en 2 sesiones (3 días de gym) o 3 (4 días o más); se descuentan los días con clase de cardio.
+- **El entrenador manda:** sus repeticiones, descansos, periodización y cardio contestados no se cambian.
+- **Cuestionario:** la barra de días va de 3 a 7, igual que el compromiso mínimo del reto, con una raya en cada número.
+- Aplica a planes nuevos o rehechos. Service worker: `retofit-cca-v158`.
+
+---
+
 # Cambios — Revisión automática, bloques en grupo y preguntas nuevas
 - **Revisión automática (`js/85`):** en la pestaña Rutina, en cada propuesta de bloque y en los bloques en grupo, el staff ve solo lo que no se cumple: lesión, músculos en cero, topes, tiempo y respuestas del entrenador.
 - **Respuestas del entrenador:** series por ejercicio de su tabla, movimientos obligatorios (ya no se pierden con pocos ejercicios), duración máxima y días propios de cardio (con 5 o 6 días de gym; con menos va al final de la sesión).

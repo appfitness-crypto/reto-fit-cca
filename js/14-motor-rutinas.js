@@ -680,14 +680,21 @@ function quitarRepetidos(semana,ctx){
   });
   return n;
 }
-// Bajar grasa: si el entrenador no contestó cómo programa el cardio, cada sesión cierra con 12 min suaves
+// Si el entrenador no contestó cómo programa el cardio: bajar grasa cierra cada sesión con 12 min suaves;
+// recomposición lleva 10 min en 2 o 3 sesiones, primero en los días sin pierna, y descuenta los días con clase de cardio
 function cardioPorObjetivo(semana,ctx,filo){
-  if(!ctx || ctx.objetivo!=='PERDER PESO' || ctx.sinMetodos || ctx.soloSuaves || (filo&&filo.tagline&&filo.sesion&&filo.sesion.cardio)) return 0;
-  let n=0;
-  (semana||[]).forEach(d=>{
-    if(!metDiaFuerza(d) || d.ejercicios.some(e=>esEjCardio(e)||esEjRondas(e))) return;
+  const recomp=!!ctx && ctx.objetivo==='RECOMPOSICIÓN CORPORAL';
+  if(!ctx || (ctx.objetivo!=='PERDER PESO' && !recomp) || ctx.sinMetodos || ctx.soloSuaves || (filo&&filo.tagline&&filo.sesion&&filo.sesion.cardio)) return 0;
+  let n=0, dias=(semana||[]).filter(metDiaFuerza), tope=dias.length;
+  if(recomp){
+    const pierna=d=>/pierna|inferior/i.test(d.tipo||'');
+    tope=Math.max(0,(dias.length>3?3:2)-(ctx.diasClaseCardio||0)-dias.filter(d=>d.ejercicios.some(e=>esEjCardio(e)||esEjRondas(e))).length);
+    dias=[...dias.filter(d=>!pierna(d)),...dias.filter(pierna)];
+  }
+  dias.forEach(d=>{
+    if(n>=tope || d.ejercicios.some(e=>esEjCardio(e)||esEjRondas(e))) return;
     const x=metElegir(n%2?['bici','caminadora_incl','eliptica']:['caminadora_incl','bici','eliptica'],ctx,ctx.evitaNm||[]); if(!x) return;
-    const i=d.ejercicios.findIndex(e=>e.fase==='cierre'), e=metNuevo(x,{series:1, reps:'12 min — zona 2', peso:'', tip:'Ritmo en el que puedas hablar con frases cortas; suma a tu meta de bajar grasa sin restarte fuerza.'});
+    const i=d.ejercicios.findIndex(e=>e.fase==='cierre'), e=metNuevo(x,{series:1, reps:(recomp?'10':'12')+' min — zona 2', peso:'', tip:'Ritmo en el que puedas hablar con frases cortas; suma a tu meta de bajar grasa sin restarte fuerza.'});
     if(i>=0) d.ejercicios.splice(i,0,e); else d.ejercicios.push(e);
     n++;
   });
@@ -784,6 +791,32 @@ function completarVolumen(semana,ctx){
 }
 // La sesión cabe en el tiempo del socio o del entrenador: quita accesorios repetidos del día y luego baja series.
 // Nunca toca los principales ni deja un músculo en cero en la semana.
+// Recomposición: principales más pesados (6-10) para conservar y ganar fuerza; accesorios de 10-12 (compuestos) o 12-15 (aislamiento) con descanso corto.
+// Lo que el entrenador escribió en su tabla o en su rutina modelo manda; también sus días pesados y ligeros.
+function ajustarRecomposicion(semana,ctx,filo){
+  if(!ctx || ctx.objetivo!=='RECOMPOSICIÓN CORPORAL' || ctx.sinMetodos || ctx.soloSuaves) return 0;
+  const repsCoach=/\d/.test(ctx.dosisH) || !!(typeof filoModeloReps==='function' && filoModeloReps(filo,ctx.objetivo));
+  const descCoach=/\d/.test((ctx.descT||{}).H||'') || ctx.restStyle==='autorregulado';
+  const pesado=ctx.nivel>1 && ctx.edad>=18 && ctx.edad<60 && !ctx.les.length && !ctx.adaptacion;
+  const corto=ctx.edad<60 && !ctx.les.includes('cardiaca');
+  let q=0;
+  (semana||[]).forEach(d=>{
+    if(!metDiaFuerza(d) || d.tema || /·\s*(D[ií]a|Esfuerzo) /i.test(d.tipo||'')) return;
+    const pr=principalesDia(d,ctx);
+    d.ejercicios.forEach((e,i)=>{
+      if(!metEsFuerza(e) || metEsCore(e) || e.potencia || !/—\s*hipertrofia/i.test(e.reps||'')) return;
+      const p=pr.has(i), comp=datosEj(e).tipo==='c';
+      if(e.metodo && !(p && ['tempo','pausa'].includes(e.metodo.id))) return;   // el método ya trae sus repeticiones
+      if(!repsCoach && (!p || pesado)){
+        e.reps=String(e.reps).replace(/^[^—·]*/,(p?'6-10':comp?'10-12':'12-15')+' reps ');
+        if(p && ctx.metodoInt!=='porcentajes' && /1\s*RM/i.test(e.peso||'')) e.peso='Moderado — 70% 1RM';
+        q++;
+      }
+      if(!p && corto && !descCoach && !e.grupo) e.descanso=comp?'60 s':'45 s';
+    });
+  });
+  return q;
+}
 function ajustarDuracion(semana,ctx,s){
   if(!ctx || !ctx.durMax || ctx.sinMetodos || ctx.soloSuaves) return 0;
   const dias=(semana||[]).filter(d=>d&&Array.isArray(d.ejercicios)&&d.ejercicios.length&&!d.tema), n=e=>parseInt(e.series)||0; let q=0;
