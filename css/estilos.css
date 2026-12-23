@@ -4,7 +4,7 @@
    ("light2"). Se cambia con el selector y se recuerda en el dispositivo.
    ═══════════════════════════════════════════════════════════════ */
 :root,html[data-theme="light"]{
-  --hecho:#0077C2;   /* azul de la C del logo: siempre significa "ya lo hiciste" */
+  --hecho:#0077C2;--hecho-tx:#0067A8;   /* azul de la C del logo: siempre significa "ya lo hiciste" */
   color-scheme:light;
   --lime:#C8F23A;
   --v:#2F6B00;--v2:#69B300;--n:#076572;--g:#8C4F00;--r:#C42B37;--p:#5B3FD6;--heat:#F0651F;
@@ -1694,10 +1694,11 @@ html[data-theme="light2"]{--acc:var(--lime);--acc-tx:#5444DC;--acc-ink:#FFFFFF;-
 .en-sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;}
 .en-sec-h h3{font-family:var(--fb);font-size:18px;font-weight:800;margin:0;}
 .en-sec-h span{color:var(--mu);font-size:var(--fs-sm);}
+html[data-theme="dark"]{--hecho-tx:#5BB8F2;}   /* azul de "hecho" en letra, legible sobre oscuro */
 .en-goal{background:var(--gl);border-radius:var(--r-lg);padding:18px;display:grid;gap:14px;margin-bottom:18px;box-shadow:var(--shadow);}
 .en-goal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
 .en-goal-top h3{font-family:var(--fd);font-weight:800;font-size:28px;line-height:1;letter-spacing:-.01em;margin:0;}
-.en-goal-top h3 span{color:var(--acc-tx);}
+.en-goal-top h3 span{color:var(--hecho-tx);}
 .en-goal-top p{margin:6px 0 0;color:var(--mu);font-size:var(--fs-md);}
 .en-racha{display:grid;justify-items:center;gap:2px;padding:10px 12px;border-radius:14px;background:var(--fill-track);min-width:78px;}
 .en-racha .ico{color:var(--heat);width:22px;height:22px;}
@@ -1705,20 +1706,20 @@ html[data-theme="light2"]{--acc:var(--lime);--acc-tx:#5444DC;--acc-ink:#FFFFFF;-
 .en-racha small{font-size:11px;color:var(--mu);font-weight:600;}
 .en-slots{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;}
 .en-slots i{height:10px;border-radius:5px;background:var(--fill-track);}
-.en-slots i.ok{background:var(--acc);}
+.en-slots i.ok{background:var(--hecho);}
 .en-heat-w{background:var(--gl);border-radius:var(--r-md);padding:14px 14px 12px;display:grid;gap:10px;}
 .en-heat{display:grid;grid-template-columns:16px repeat(12,1fr);gap:4px;align-items:center;}
 .en-hl{font-size:10px;color:var(--mu);font-weight:700;text-align:center;}
 .en-cell{aspect-ratio:1;border-radius:4px;background:var(--fill-track);}
-.en-cell.c1{background:color-mix(in srgb,var(--acc) 40%,var(--fill-track));}
-.en-cell.c2{background:var(--acc);}
+.en-cell.c1{background:color-mix(in srgb,var(--hecho) 40%,var(--fill-track));}
+.en-cell.c2{background:var(--hecho);}
 .en-cell.fut{opacity:.6;}
 .en-cell.hoy{box-shadow:0 0 0 1.5px var(--tx);}
 .en-heat-leg{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:var(--mu);font-size:12px;}
 .en-heat-leg span{display:inline-flex;align-items:center;gap:6px;}
 .en-heat-leg i{width:10px;height:10px;border-radius:3px;display:inline-block;background:var(--fill-track);}
-.en-heat-leg i.c1{background:color-mix(in srgb,var(--acc) 40%,var(--fill-track));}
-.en-heat-leg i.c2{background:var(--acc);}
+.en-heat-leg i.c1{background:color-mix(in srgb,var(--hecho) 40%,var(--fill-track));}
+.en-heat-leg i.c2{background:var(--hecho);}
 .en-lifts{display:grid;gap:8px;}
 .en-lift{background:var(--gl);border:0;border-radius:var(--r-md);padding:14px 16px;display:grid;grid-template-columns:1fr 112px;gap:6px 12px;align-items:center;width:100%;text-align:left;color:var(--tx);cursor:pointer;font-family:var(--fb);transition:background-color .2s ease,transform .16s var(--ease-out);}
 .en-lift:active{transform:scale(.98);}
@@ -1757,7 +1758,7 @@ html[data-theme="light2"]{--acc:var(--lime);--acc-tx:#5444DC;--acc-ink:#FFFFFF;-
 .en-h-row[role="button"]{cursor:pointer;border-radius:var(--r-sm,10px);}
 .en-h-row[role="button"]:focus-visible{outline:2px solid var(--acc);outline-offset:2px;}
 .en-est{font-style:normal;font-weight:600;}
-.en-est.completa{color:var(--acc-tx);}
+.en-est.completa{color:var(--hecho-tx);}
 .en-est.parcial{color:var(--heat);}
 .en-est.incompleta{color:var(--mu);}
 .en-h-nota{color:var(--mu);font-size:var(--fs-sm);line-height:1.5;margin:10px 0 0;}

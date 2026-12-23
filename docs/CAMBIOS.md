@@ -1,6 +1,8 @@
 # Cambios — El día de hoy ya hecho se marca también en modo oscuro
 - **Mi plan, modo oscuro:** si ya entrenaste hoy, el día sale en azul (antes se quedaba en blanco, como pendiente).
 - **Calendario de 12 semanas, modo oscuro:** los días entrenados se pintan en azul y el de hoy en verde (el fondo oscuro de la celda los tapaba).
+- **12 semanas, antes del reto:** "Aquí se marcan tus sesiones desde el 18 de enero", para que nadie crea que se perdió un entrenamiento anterior.
+- **Progreso:** lo completado también va en azul (sesiones de la semana, Constancia y "Completa").
 - Service worker: `retofit-cca-v154`.
 
 ---

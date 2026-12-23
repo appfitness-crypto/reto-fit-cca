@@ -107,6 +107,7 @@ html[data-theme] #s-inicio .staff-link{margin-top:6px;min-height:44px;color:var(
    Toda la pantalla pasa al fondo profundo del tema: se cambian las variables solo dentro de #s-fin,
    así las secciones de siempre (récords, semana, sensación, dolor) se ven bien sin tocarlas. */
 #s-fin{
+  --hecho-tx:#5BB8F2;
   --tx:var(--cine-on);--mu:var(--cine-on2);--gl:rgba(255,255,255,.07);--b:var(--cine-line);--b2:var(--cine-line);
   --fill-track:rgba(255,255,255,.14);--acc:var(--cine-on);--acc-tx:var(--cine-acc2);--acc-ink:var(--cine-deep);
   --acc-soft:color-mix(in srgb,var(--cine-acc) 18%,transparent);--grad:#FFFFFF;--btn-tx:#17231F;--shadow:none;--glow:0 14px 28px -14px rgba(0,0,0,.6);
@@ -115,7 +116,7 @@ html[data-theme] #s-inicio .staff-link{margin-top:6px;min-height:44px;color:var(
   background:radial-gradient(120% 60% at 50% 16%,var(--cine-deep2) 0%,var(--cine-deep) 46%,var(--cine-night) 100%);
   background-attachment:fixed;
 }
-#s-fin .en-slots i.nueva{background:var(--cine-acc);}
+#s-fin .en-slots i.nueva{background:var(--hecho);}
 #s-fin .en-feel button[aria-pressed="true"]{background:var(--cine-on);color:#17231F;}
 #s-fin .en-btn-p{box-shadow:var(--glow);}
 
