@@ -7,6 +7,8 @@ Cada ejercicio usa solo su imagen del estilo de la app. Ya no aparece la foto de
 
 ## Cómo generarlas
 
+**Tablero de control:** https://claude.ai/artifact/HTXPSAvKi6Gwuj6icWgQzH (copiar el prompt, marcar hecha y subir la imagen de cada ejercicio de la lista 1).
+
 1. En ChatGPT, adjunta `img/ejercicios/desplante.webp` como referencia y pega este texto, cambiando las dos líneas entre corchetes por las del ejercicio:
 
 ```
