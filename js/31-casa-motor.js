@@ -12,6 +12,7 @@ function casaZonasPrioridad(s){
   (s.zonas||[]).forEach(z=>{
     const t=String(z).toLowerCase();
     if(/pierna/.test(t)) ['cuadriceps','gluteo','femoral','pantorrilla'].forEach(x=>out.add(x));
+    if(/gl[uú]teo/.test(t)) out.add('gluteo');
     if(/pecho/.test(t)) ['pecho','pecho_sup'].forEach(x=>out.add(x));
     if(/espalda/.test(t)) ['dorsal','espalda_media'].forEach(x=>out.add(x));
     if(/hombro/.test(t)) ['deltoide','deltoide_lat','deltoide_post'].forEach(x=>out.add(x));

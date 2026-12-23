@@ -1,3 +1,38 @@
+# Cambios — Revisión automática, bloques en grupo y preguntas nuevas
+- **Revisión automática (`js/85`):** en la pestaña Rutina, en cada propuesta de bloque y en los bloques en grupo, el staff ve solo lo que no se cumple: lesión, músculos en cero, topes, tiempo y respuestas del entrenador.
+- **Respuestas del entrenador:** series por ejercicio de su tabla, movimientos obligatorios (ya no se pierden con pocos ejercicios), duración máxima y días propios de cardio (con 5 o 6 días de gym; con menos va al final de la sesión).
+- **Superseries:** los dos ejercicios llevan las mismas series.
+- **Bloques en grupo:** en Socios, filtro Progresión, "Preparar bloques en grupo" genera, revisa y aprueba varias propuestas. Las que tienen alerta de lesión salen sin marcar.
+- **Cuestionario:** pregunta cuánto tiempo tiene por sesión (45, 60, 75 min o más, o me adapto) y separa Glúteo de Piernas. También se edita el tiempo en la ficha.
+- **Zona prioritaria:** hasta 2 zonas reciben cerca de un tercio más de series, dentro del tope semanal.
+- **Cambio de bloque:** el ejercicio que no conviene con la lesión del perfil se cambia solo, y el cardio ya no se duplica (pasaba de 1 a 2 series de 12 min).
+- **Ficha:** al cambiar nivel, días, objetivo o tiempo avisa que la rutina no cambió.
+- Service worker: `retofit-cca-v157`.
+
+---
+
+# Cambios — Seguridad, clases y volumen mínimo en el motor de rutinas
+- **Condición cardíaca:** sin burpees, saltos, sprints ni intervalos; el cardio va suave (50–65 % de la FC máxima) aunque el entrenador elija intervalos.
+- **Cambio de bloque:** los ejercicios nuevos respetan la lesión del perfil, el nivel y la lista "nunca" del entrenador; "enfocar una zona" ya no rebasa el tope semanal y un isométrico no se cambia por uno de repeticiones.
+- **Editar la lesión en la ficha:** si la rutina tiene ejercicios que no convienen, se ofrece cambiarlos; no se guarda hasta presionar Guardar cambios.
+- **Clase + entreno:** al menos 2 sesiones completas por semana; los demás días llevan fuerza corta con los músculos que la clase no trabajó.
+- **Volumen mínimo (`completarVolumen`, `js/14`):** ningún músculo queda en cero y cada nivel llega a sus series. En zona lesionada va ligero. Tope semanal de principiante: 10 series.
+- **Bajar grasa:** 12 min de cardio suave al final de cada sesión si el entrenador no indicó otra cosa.
+- **Inicio del bloque 1:** quien se registró antes del 18 de enero empieza su semana 1 con el reto.
+- Aplica a planes nuevos o rehechos; los guardados no cambian. La rutina en casa usa otro motor.
+- Service worker: `retofit-cca-v156`.
+
+---
+
+# Cambios — Equilibrio de cuádriceps y femoral en la rutina
+- **Días de pierna (plantilla, `js/08`):** dos ejercicios de femoral en cada día, uno de cadera (rumano o buenos días) y uno de rodilla (curl): 12 series por semana en 4 días (antes 6). El cuádriceps baja en la misma medida para no alargar la sesión. Con lesión de cadera va solo el curl.
+- **Regla nueva (`equilibrarFemoral`, `js/14`):** al final del proceso, el femoral lleva al menos 60 % de las series semanales de cuádriceps, también en las rutinas de la IA y en las del método del entrenador. Respeta los topes de volumen, los ejercicios principales y los patrones obligatorios. No actúa con lesión de rodilla, espalda baja o cadera.
+- **Peso muerto sumo:** se cuenta como "Glúteo · Femorales · Aductores" y ya no como cuádriceps.
+- Aplica a planes nuevos o rehechos; los planes guardados no cambian. La rutina en casa usa otro motor y no cambió.
+- Service worker: `retofit-cca-v155`.
+
+---
+
 # Cambios — El día de hoy ya hecho se marca también en modo oscuro
 - **Mi plan, modo oscuro:** si ya entrenaste hoy, el día sale en azul (antes se quedaba en blanco, como pendiente).
 - **Calendario de 12 semanas, modo oscuro:** los días entrenados se pintan en azul y el de hoy en verde (el fondo oscuro de la celda los tapaba).

@@ -349,7 +349,7 @@ ${filas}
 
 function ctxQuiz(){
   const ent=entRutina(qAnswers.entrenadorId);
-  return ctxDesdePerfil({nivel:qAnswers.nivel,objetivo:qAnswers.objetivo,limitaciones:qAnswers.limitaciones,edad:qAnswers.edad,peso:qAnswers.peso,estatura:qAnswers.estatura}, ent&&ent.filosofia);
+  return ctxDesdePerfil({nivel:qAnswers.nivel,objetivo:qAnswers.objetivo,limitaciones:qAnswers.limitaciones,edad:qAnswers.edad,peso:qAnswers.peso,estatura:qAnswers.estatura,zonas:qAnswers.zonas,tiempoSesion:qAnswers.tiempoSesion}, ent&&ent.filosofia);
 }
 // Pasa la rutina (IA o plantilla) por el motor: variedad, metodología del entrenador, isométricos, cardio y métodos
 function procesarRutina(data){
@@ -362,7 +362,9 @@ function procesarRutina(data){
       diversificarSemana(data.semana, ctxP, entP&&entP.filosofia, semillaP);
       data.metodo=aplicarMetodologia(data.semana, entP, ctxP, perfilP);
     } else data.metodo=metLineas(entP&&entP.filosofia, entP, perfilP, ctxP);
+    cardioPorObjetivo(data.semana, ctxP, entP&&entP.filosofia);
     data.sustLesion=filtrarLesiones(data.semana, ctxP);   // seguridad: al final, después de plantilla, variedad, filosofía e IA
+    quitarRepetidos(data.semana, ctxP);
     ajustarRangosFuerza(data.semana, ctxP);              // fuerza solo en los principales con carga real
     ajustarCuidado(data.semana, ctxP);                   // zona lesionada ligera, equilibrio, circuitos (filosofía del entrenador)
     aligerarDias(data.semana);                           // full body ligero tras un día seguido de entrenamiento
@@ -371,11 +373,15 @@ function procesarRutina(data){
       if(data.metodo.horaPico) data.perfil.consejos=[...(data.perfil.consejos||[]), 'Hora pico: '+data.metodo.horaPico];
     }
     ajustarIsometricos(data.semana, ctxP);
-    ajustarCardioRondas(data.semana, {edad:qAnswers.edad, objetivo:qAnswers.objetivo, nivel:qAnswers.nivel});
+    ajustarCardioRondas(data.semana, {edad:qAnswers.edad, objetivo:qAnswers.objetivo, nivel:qAnswers.nivel, limitaciones:qAnswers.limitaciones});
     enriquecerSemana(data.semana, ctxP, semillaP);
-    etiquetarCargaSemana(data.semana, {edad:qAnswers.edad, objetivo:qAnswers.objetivo, nivel:qAnswers.nivel});   // etiqueta del día según su carga real
     data.recorteVol=limitarVolumen(data.semana, ctxP);   // al final: tope de series por músculo (sesión y semana)
     data.recorteEj=limitarEjercicios(data.semana, ctxP); // ejercicios por sesión según la duración del entrenador
+    data.minimos=completarVolumen(data.semana, ctxP);    // ningún músculo en cero y series según nivel o entrenador
+    ajustarDuracion(data.semana, ctxP, {edad:qAnswers.edad, objetivo:qAnswers.objetivo, nivel:qAnswers.nivel, limitaciones:qAnswers.limitaciones, entrenadorId:qAnswers.entrenadorId, logs:{}});
+    data.ajusteFemoral=equilibrarFemoral(data.semana, ctxP); // femoral ≥ 60 % de las series de cuádriceps (salvo lesión)
+    igualarParejas(data.semana, ctxP);
+    etiquetarCargaSemana(data.semana, {edad:qAnswers.edad, objetivo:qAnswers.objetivo, nivel:qAnswers.nivel});   // etiqueta del día según su carga real
   }
   catch(e){ console.warn('No se pudo enriquecer la rutina',e); }
   return data;
@@ -481,7 +487,7 @@ async function confirmarRutina(){
     peso:qAnswers.peso, estatura:qAnswers.estatura, dias:qAnswers.dias, cintura:qAnswers.cintura||0, actividad:qAnswers.actividad||'',
     diasSemana:[...(qAnswers.diasSemana||[])],
     clasesGrupales:(qAnswers.clasesGrupales||[]).filter(c=>c.dias&&c.dias.length).map(c=>({clase:c.clase,dias:[...c.dias],entrenaMismoDia:!!c.entrenaMismoDia})),
-    zonas:[...qAnswers.zonas],
+    zonas:[...qAnswers.zonas], tiempoSesion:qAnswers.tiempoSesion||0,
     limitaciones:qAnswers.limitaciones.filter(l=>l!=='Sin limitaciones'),
     cardio:qAnswers.cardio,
     disciplina:qAnswers.disciplina||'', lesionRehab:qAnswers.lesionRehab||'', entorno:qAnswers.entorno||'',
@@ -523,7 +529,7 @@ async function confirmarRutina(){
 
   window._rutinaTemp=null;
   // limpiar quiz
-  Object.assign(qAnswers,{nombre:'',objetivo:'',nivel:'',zonas:[],limitaciones:[],cardio:'',disciplina:'',lesionRehab:'',entorno:'',gimCuando:[],gimClases:[],gimInicioDolor:'',gimSigue:'',gimDiagnostico:'',gimDiagTexto:'',gimMedicoAutoriza:'',gimGenero:'',gimPeso:0,gimEstatura:0,gimSoloTerapia:'',entrenadorId:'',entrenadorNombre:'',entrenadorCodigo:'',diasSemana:[],tomaClases:'',clasesSel:[],clasesGrupales:[],objetivoMeta:'',lesionPrimero:'',lesionPrimeroId:'',casaEquipo:[],casaPaquete:''});
+  Object.assign(qAnswers,{nombre:'',objetivo:'',nivel:'',tiempoSesion:0,zonas:[],limitaciones:[],cardio:'',disciplina:'',lesionRehab:'',entorno:'',gimCuando:[],gimClases:[],gimInicioDolor:'',gimSigue:'',gimDiagnostico:'',gimDiagTexto:'',gimMedicoAutoriza:'',gimGenero:'',gimPeso:0,gimEstatura:0,gimSoloTerapia:'',entrenadorId:'',entrenadorNombre:'',entrenadorCodigo:'',diasSemana:[],tomaClases:'',clasesSel:[],clasesGrupales:[],objetivoMeta:'',lesionPrimero:'',lesionPrimeroId:'',casaEquipo:[],casaPaquete:''});
   document.getElementById('qi-nom').value='';
   { const c=document.getElementById('qi-cintura'); if(c) c.value=''; }
   document.querySelectorAll('.q-sc .opt').forEach(o=>o.classList.remove('sel'));
@@ -533,6 +539,20 @@ async function confirmarRutina(){
   go('s-pending');
 }
 
+// Los días "clase + entreno" llevan una sesión corta, pero la semana conserva al menos 2 sesiones completas de gym
+// (o 1 si solo entrena un día). Se completan primero los días con la clase más suave y más separados entre sí.
+const GYM_COMPLETAS_MIN=2;
+function asegurarSesionesCompletas(deriv){
+  const conClase=[...deriv.conClase], puro=[...deriv.puro], completas=[];
+  const peso=d=>{ const k=kbClase((deriv.infoClasePorDia[d]||{}).clase); return !k?1:['flexibilidad','bajo_impacto'].includes(k.tipo)?0:k.tipo==='fuerza-resistencia'?3:2; };
+  const lejos=d=>puro.length?Math.min(...puro.map(p=>{ const x=Math.abs(DIAS_ORDER.indexOf(p)-DIAS_ORDER.indexOf(d)); return Math.min(x,7-x); })):0;
+  while(puro.length<GYM_COMPLETAS_MIN && conClase.length){
+    const d=conClase.slice().sort((a,b)=>peso(a)-peso(b)||lejos(b)-lejos(a))[0];
+    conClase.splice(conClase.indexOf(d),1); puro.push(d); completas.push(d);
+  }
+  puro.sort((a,b)=>DIAS_ORDER.indexOf(a)-DIAS_ORDER.indexOf(b));
+  return Object.assign({},deriv,{puro,conClase,completas});
+}
 // ═════════════════════════════════════════
 // FALLBACK — rutinas base con filosofía Fer
 // ═════════════════════════════════════════
@@ -567,11 +587,15 @@ function buildFallback(){
   };
   // Cruce días elegidos × clases grupales: solo los días "puro" llevan sesión completa;
   // los días "conClase" llevan sesión ligera que evita el enfoque de la clase; "soloClase" queda en descanso de gym.
-  const deriv=derivarDiasEntrenamiento();
+  const deriv=asegurarSesionesCompletas(derivarDiasEntrenamiento());
   const nFull=deriv.puro.length;
   const entFB=entRutina(qAnswers.entrenadorId), filoFB=entFB&&entFB.filosofia;
-  const splitCoach=metSplitTipos(filoFB, nFull, nivelNum(qAnswers.nivel));   // cómo organiza la semana el entrenador elegido
-  let tiposSesion=(splitCoach&&splitCoach.tipos)||TIPOS_SPLIT[nFull]||TIPOS_SPLIT[Math.max(1,Math.min(7,nFull))]||TIPOS_SPLIT[4];
+  // "Días propios de cardio": con 5 o 6 días de gym, el último es de cardio (con menos, va al final de la sesión: js/39)
+  const diaCardio=!!(metActiva(filoFB) && filoFB.sesion && filoFB.sesion.cardio==='dias' && (nFull===5||nFull===6) && !qAnswers.disciplina);
+  const nFuerza=diaCardio?nFull-1:nFull;
+  const splitCoach=metSplitTipos(filoFB, nFuerza, nivelNum(qAnswers.nivel));   // cómo organiza la semana el entrenador elegido
+  let tiposSesion=(splitCoach&&splitCoach.tipos)||TIPOS_SPLIT[nFuerza]||TIPOS_SPLIT[Math.max(1,Math.min(7,nFuerza))]||TIPOS_SPLIT[4];
+  if(diaCardio) tiposSesion=[...tiposSesion.slice(0,nFuerza),['Cardiovascular','red']];
   // Recuperación: dos sesiones de cuerpo completo en días seguidos cargan los mismos músculos sin 48 h de descanso.
   // En cada racha de días seguidos se alterna torso / pierna (y un full body ligero si son 3).
   tiposSesion=splitRecuperacion(deriv.puro, tiposSesion, filoFB&&filoFB.tagline&&filoFB.sesion&&filoFB.sesion.seguidos);
@@ -602,6 +626,8 @@ function buildFallback(){
     // solo 3 rutinas posibles por sesión y dos socios del mismo perfil coincidían muy seguido.
     function elegir(v,i){ const k=String(Array.isArray(v[0])?v[0][0]:v[0]); let h=varSeed; for(const c of k) h=(h*31+c.charCodeAt(0))%9973; return v[(i+h) % v.length]; }
 
+    // Los huecos que cambian de músculo (cadera, complementos) siguen la letra del día aunque el entrenador pida poca variedad
+    const letra=({A:0,B:1,C:2}[(tipo.trim().match(/([ABC])$/)||[])[1]] ?? 0);
     if(t.includes('full body')||t.includes('funcional')){
       if(lesRodilla) add('Prensa de Piernas (rango parcial)',3,repsBase,'Moderado — 50% 1RM','Cuádriceps · Glúteo','Rango donde no haya molestia: siente el muslo cargando, nunca la rodilla.');
       else { const op=elegir([
@@ -609,23 +635,31 @@ function buildFallback(){
           ['Zancadas Caminando','Tronco erguido; siente el glúteo de la pierna delantera al bajar y subir.'],
           ['Step-up con Mancuernas','Empuja con el talón del pie de arriba; siente el glúteo cerrar el movimiento.'],
         ],variante); add(op[0],3,repsBase,'Moderado — 50% 1RM','Cuádriceps · Glúteo',op[1]); }
-      if(lesHombro) add('Elevación Frontal Ligera',3,'12 reps — resistencia','Ligero — 30% 1RM','Deltoides Anterior','Sube solo hasta donde no haya molestia, sintiendo el frente del hombro.');
+      if(lesHombro) add('Press de Pecho en Máquina',3,'15 reps — resistencia','Ligero — 40% 1RM','Pecho Mayor','Rango corto y sin molestia: baja solo hasta donde el hombro esté cómodo.');
       else { const op=elegir([
           ['Press de Pecho en Máquina','Al empujar, dirige la sensación al centro del pectoral, no a los hombros.'],
           ['Press Banca con Mancuernas','Baja sintiendo el estiramiento del pecho; sube dirigiendo la contracción al centro.'],
-          ['Fondos en Banco','Codos cerca del cuerpo; siente el pecho y tríceps al subir.'],
+          ['Press Inclinado Mancuernas','Siente el estímulo bajo la clavícula; contrae arriba 1 seg.'],
         ],variante); add(op[0],3,repsBase,'Moderado — 55% 1RM','Pecho Mayor',op[1]); }
       { const op=elegir([
           ['Remo en Polea Baja','Lleva los codos a las caderas sintiendo el dorsal bajo la axila y el cierre de escápulas.'],
           ['Remo con Mancuerna','Codo a la cadera; siente cómo se junta la escápula al centro.'],
           ['Jalón al Pecho','Codos hacia las caderas; siente el dorsal justo debajo de la axila.'],
         ],variante); add(op[0],3,repsBase,'Moderado — 55% 1RM','Dorsal · Romboides',op[1]); }
-      if(lesLumbar) add('Puente de Glúteo',3,'15 reps — resistencia','Corporal','Glúteo','Sube la cadera apretando glúteo 2 seg arriba; la lumbar se mantiene neutra.');
-      else { const op=elegir([
-          ['Peso Muerto Rumano','Siente el estiramiento del femoral al bajar con espalda neutra; sube con la cadera.'],
-          ['Hip Thrust','Aprieta glúteo 2 seg arriba; la fuerza nace de la cadera, no de la espalda baja.'],
-          ['Curl Femoral en Máquina','Sube en 3 segundos sintiendo la parte trasera del muslo contraerse.'],
-        ],variante); add(op[0],3,repsBase,'Moderado — 50% 1RM','Femorales · Glúteo',op[1]); }
+      { const ops=lesLumbar ? [
+          ['Puente de Glúteo','Sube la cadera apretando glúteo 2 seg arriba; la lumbar se mantiene neutra.','Glúteo'],
+          ['Curl femoral sentado','Espalda apoyada en el respaldo; lleva los talones hacia atrás y regresa en 3 segundos.','Femorales'],
+        ] : [
+          ['Peso Muerto Rumano','Siente el estiramiento del femoral al bajar con espalda neutra; sube con la cadera.','Femorales · Glúteo'],
+          ['Hip Thrust','Aprieta glúteo 2 seg arriba; la fuerza nace de la cadera, no de la espalda baja.','Glúteo Mayor'],
+          ['Curl femoral sentado','Muslos fijos; lleva los talones hacia atrás y regresa en 3 segundos sintiendo el femoral.','Femorales'],
+        ].slice(0,nFull===2?2:3);
+        const op=ops[(letra+varSeed)%ops.length]; add(op[0],3,repsBase,/Puente/.test(op[0])?'Corporal':'Moderado — 50% 1RM',op[2],op[1]); }
+      // Complementos: hombro, brazo y pantorrilla se reparten en la semana para que ninguno quede en cero
+      if(/full body( [abc])?$/.test(t)) [[['Elevaciones Laterales','Deltoides Lateral','Lidera con el codo hasta la altura del hombro.'],['Curl Martillo','Braquial','Pulgar arriba; siente el costado externo del brazo.']],
+        [['Extensión de Tríceps Polea','Tríceps','Codos al costado; siente la extensión completa.'],['Elevación de Talones','Pantorrillas','Rango completo: estiramiento abajo, pausa arriba.']],
+        [['Face Pull','Deltoides posterior','Codos altos; siente el trabajo entre los omóplatos.'],['Curl Barra Z','Bíceps','Codos fijos al costado; sin balancear el torso.']]][letra]
+        .forEach(([nm,ms,tip])=>{ add(nm,3,'15 reps — resistencia','Ligero — 40% 1RM',ms,tip); L[L.length-1]._extra=1; });
       { const op=elegir([
           ['Plancha Frontal','Abdomen abrazando la columna; cuerpo en línea recta sin subir caderas.'],
           ['Dead Bug','Espalda pegada al piso; baja brazo y pierna contrarios sin perder el contacto lumbar.'],
@@ -633,7 +667,8 @@ function buildFallback(){
         ],variante); add(op[0],3,'30 seg — isométrico','Corporal','Core',op[1]); }
     }
     else if(t.includes('torso')){
-      if(lesHombro){ add('Elevación Frontal Ligera',3,'12 reps — resistencia','Ligero — 30% 1RM','Deltoides Anterior','Movimiento controlado hasta donde no haya molestia, sintiendo el frente del hombro.');
+      if(lesHombro){ add('Press de Pecho en Máquina',3,'15 reps — resistencia','Ligero — 40% 1RM','Pecho Mayor','Rango corto y sin molestia: baja solo hasta donde el hombro esté cómodo.');
+        add('Elevación Frontal Ligera',3,'12 reps — resistencia','Ligero — 30% 1RM','Deltoides Anterior','Movimiento controlado hasta donde no haya molestia, sintiendo el frente del hombro.');
         add('Trabajo de Manguito Rotador',3,'15 reps — resistencia','Banda ligera','Manguito Rotador','Codo pegado al costado; siente la rotación profunda dentro del hombro.'); }
       else { const op=elegir([
           [['Press Banca Plano','Baja sintiendo el estiramiento del pecho; sube dirigiendo la contracción al centro del pectoral.'],['Press Militar Mancuernas','Core firme; siente el hombro empujando sin encoger el cuello.']],
@@ -666,14 +701,18 @@ function buildFallback(){
         add('Isométrico de Cuádriceps',3,'30 seg — isométrico','Sin carga','Cuádriceps','Extiende y sostén sintiendo el muslo activo sin mover la rodilla.');
         add('Step-up Bajo',3,'12 reps — resistencia','Corporal','Cuádriceps · Glúteo','Cajón bajo; empuja con el talón sintiendo glúteo y muslo del lado que sube.'); }
       else { const op=elegir([
-          [['Sentadilla Libre','Desciende a 90° con tensión repartida en muslo y glúteo; empuja el suelo al subir.'],['Prensa de Piernas','Sin bloquear rodillas; siente el muslo durante todo el recorrido.'],['Zancadas','Tronco erguido; siente el glúteo de la pierna delantera al subir.']],
+          [['Sentadilla Libre','Desciende a 90° con tensión repartida en muslo y glúteo; empuja el suelo al subir.'],['Prensa de Piernas','Sin bloquear rodillas; siente el muslo durante todo el recorrido.']],
           [['Sentadilla Búlgara','Peso en el talón de la pierna de adelante; siente el cuádriceps y glúteo trabajar juntos.'],['Peso Muerto Sumo','Rodillas hacia afuera; siente el interior del muslo y el glúteo al subir.'],['Step-up con Mancuernas','Empuja con el talón del pie de arriba; siente el glúteo cerrar el movimiento.']],
-        ],variante); op.forEach(([nm,tip])=>add(nm,4,repsBase,'Moderado — 55-65% 1RM','Cuádriceps · Glúteo',tip)); }
-      { const op=elegir([
-          ['Curl Femoral','Sube en 3 segundos sintiendo la parte trasera del muslo contraerse.'],
+        ],variante); op.forEach(([nm,tip],i)=>add(nm,i<2&&!/Sumo/.test(nm)?4:3,repsBase,'Moderado — 55-65% 1RM',/Sumo/.test(nm)?'Glúteo · Femorales · Aductores':'Cuádriceps · Glúteo',tip)); }
+      // Femoral: uno de cadera (bisagra) y uno de rodilla (curl) en cada día de pierna; ninguno sustituye al otro (con lesión de cadera, solo el curl)
+      if(!lesiones.includes('Cadera')){ const op=elegir([
           ['Peso Muerto Rumano','Siente el estiramiento del femoral al bajar con espalda neutra; sube con la cadera.'],
           ['Buenos Días con Barra','Cadera atrás con rodilla suave; siente el femoral estirarse antes de volver.'],
-        ],variante); add(op[0],3,'12 reps — hipertrofia','Moderado — 55% 1RM','Femorales',op[1]); }
+        ],variante); add(op[0],3,'12 reps — hipertrofia','Moderado — 55% 1RM','Femorales · Glúteo',op[1]); }
+      { const op=elegir([
+          ['Curl femoral acostado','Sube y baja en 3 segundos sintiendo la parte trasera del muslo; la cadera no se despega del banco.'],
+          ['Curl femoral sentado','Muslos fijos bajo el seguro; lleva los talones hacia atrás y regresa en 3 segundos sintiendo el femoral.'],
+        ],variante); add(op[0],3,'12 reps — hipertrofia','Moderado — 50% 1RM','Femorales',op[1]); }
       { const op=elegir([
           ['Hip Thrust','Aprieta glúteo 2 seg arriba; la fuerza nace de la cadera.'],
           ['Puente de Glúteo a una Pierna','Aprieta glúteo arriba, una pierna a la vez; evita que la cadera rote.'],
@@ -723,20 +762,32 @@ function buildFallback(){
     return L;
   }
 
-  // ── Sesión LIGERA para días donde el socio también toma una clase grupal ──
-  // Evita a propósito el enfoque muscular de esa clase y usa bajo volumen para no sumar demasiada carga al día.
-  function ejsComplemento(info){
-    const kb=info?kbClase(info.clase):null;
-    const evitar=kb?(kb.enfoque||[]):[];
-    const evitaPierna=evitar.some(e=>['cuadriceps','gluteo','femoral','pierna'].includes(e));
-    const evitaSuperior=evitar.some(e=>['pecho','dorsal','deltoide'].includes(e));
+  // ── Sesión CORTA para días donde el socio también toma una clase grupal ──
+  // Fuerza para los músculos que la clase no trabajó y, si se puede, que tampoco tocan el día anterior o el siguiente, más core.
+  const compVistos={};
+  function ejsComplemento(info,dia){
+    const kb=info?kbClase(info.clase):null, evitar=kb?(kb.enfoque||[]):[];
+    const PIERNA=['cuadriceps','femoral','gluteo','pantorrilla'];
+    const enClase=g=>evitar.includes(g) || (evitar.includes('pierna')&&PIERNA.includes(g)&&g!=='pantorrilla');
+    const i=DIAS_ORDER.indexOf(dia), vecinos=[DIAS_ORDER[(i+6)%7],DIAS_ORDER[(i+1)%7]].map(d=>deriv.puro.includes(d)?mapaDias[d].tipo:'').join(' ');
+    const choca=g=>PIERNA.includes(g) ? /Pierna|Full Body/i.test(vecinos) : /Torso|Pecho|Espalda|Hombro|Full Body/i.test(vecinos);
+    const R=objetivo==='PERDER PESO'||objetivo==='RESISTENCIA', reps=R?'15 reps — resistencia':'12 reps — hipertrofia';
+    const OPS={
+      dorsal:[lesLumbar?'Jalón al Pecho':'Remo con Mancuerna','Dorsal · Romboides','Codo a la cadera; siente cómo se junta la escápula al centro.'],
+      pecho:['Press de Pecho en Máquina','Pecho Mayor','Al empujar, dirige la sensación al centro del pectoral, no a los hombros.'],
+      cuadriceps:[lesRodilla?'Prensa de Piernas (rango parcial)':'Prensa de Piernas','Cuádriceps · Glúteo','Sin bloquear rodillas; siente el muslo durante todo el recorrido.'],
+      femoral:['Curl femoral sentado','Femorales','Lleva los talones hacia atrás y regresa en 3 segundos sintiendo el femoral.'],
+      deltoide:['Face Pull','Deltoides posterior','Codos altos; siente el trabajo entre los omóplatos, sin cargar el cuello.'],
+      gluteo:['Puente de Glúteo','Glúteo','Sube la cadera apretando glúteo 2 seg arriba.'],
+      biceps:['Curl Martillo','Braquial','Pulgar arriba; siente el costado externo del brazo.'],
+      triceps:['Extensión de Tríceps Polea','Tríceps','Codos al costado; siente la extensión completa.'],
+      pantorrilla:['Elevación de Talones','Pantorrillas','Rango completo, ritmo controlado, sin prisa.'],
+    };
+    const orden=Object.keys(OPS), elegidos=orden.filter(g=>!enClase(g)).sort((a,b)=>(compVistos[a]||0)-(compVistos[b]||0)||choca(a)-choca(b)||orden.indexOf(a)-orden.indexOf(b)).slice(0,4);
     const L=[];
-    function add(nm,series,reps,peso,ms,tip){ L.push({nombre:nm,series,reps,peso,musculo:ms,tip}); }
-    add('Plancha Frontal',3,'30 seg — isométrico','Corporal','Core',`Sesión ligera — hoy ya tuviste ${kb?kb.nm:'tu clase'}, así que solo complementamos sin sumar más carga. Abdomen abrazando la columna.`);
-    add('Pallof Press',3,'12 reps — resistencia','Ligero','Core antirrotación','Controla la rotación del tronco sin dejar que el cable te gane; movimiento lento.');
-    if(!evitaSuperior) add('Face Pull',3,'15 reps — resistencia','Ligero','Deltoides posterior','Codos altos; siente el trabajo entre los omóplatos, sin cargar el cuello.');
-    if(!evitaPierna) add('Elevación de Talones',2,'15 reps — resistencia','Ligero','Pantorrillas','Rango completo, ritmo controlado, sin prisa.');
-    if(!evitaSuperior && !evitaPierna) add('Movilidad de Cadera y Hombro',1,'8 min','Sin carga','General','Respira profundo en cada posición; el objetivo es soltar, no fatigar.');
+    elegidos.forEach(g=>{ compVistos[g]=(compVistos[g]||0)+1; const [nm,ms,tip]=OPS[g]; L.push({nombre:nm,series:3,reps,peso:/Puente/.test(nm)?'Corporal':'Moderado — 50% 1RM',musculo:ms,tip}); });
+    if(!evitar.includes('core')) L.push({nombre:'Pallof Press',series:3,reps:'12 reps — resistencia',peso:'Ligero',musculo:'Core antirrotación',tip:'Controla la rotación del tronco sin dejar que el cable te gane; movimiento lento.'});
+    if(L[0]) L[0].tip=`Sesión corta: ${kb?kb.nm:'tu clase'} ya trabajó otros músculos, así que aquí van los que faltaron. `+L[0].tip;
     return L;
   }
 
@@ -751,7 +802,8 @@ function buildFallback(){
   let notaClases='';
   if(clasesLista.length){
     notaClases=' Además toma: '+clasesLista.map(c=>`${c.clase} (${c.dias.map(d=>DIAS_NAMES[d]).join('/')}${c.entrenaMismoDia?', + gym ese día':''})`).join(', ')+'.';
-    if(deriv.conClase.length) notaClases+=` Los días que combinas clase + gym (${deriv.conClase.map(d=>DIAS_NAMES[d]).join(', ')}) llevan una sesión LIGERA de complemento — no una sesión completa — para no sobrecargar en un solo día.`;
+    if(deriv.conClase.length) notaClases+=` Los días que combinas clase + gym (${deriv.conClase.map(d=>DIAS_NAMES[d]).join(', ')}) llevan una sesión CORTA con los músculos que la clase no trabajó, para no sobrecargar en un solo día.`;
+    if(deriv.completas.length) notaClases+=` ${deriv.completas.map(d=>DIAS_NAMES[d]).join(' y ')}: ese día sí va tu sesión completa de gym además de la clase, para que tengas al menos ${GYM_COMPLETAS_MIN} por semana. Si puedes, sepárala varias horas de la clase.`;
     if(deriv.soloClase.length) notaClases+=` Los días de clase sin gym aparte (${deriv.soloClase.map(d=>DIAS_NAMES[d]).join(', ')}) quedan como descanso de gimnasio: la clase ya es el estímulo de ese día.`;
   }
 
@@ -778,7 +830,7 @@ function buildFallback(){
         deriv.conClase.length ? 'Los días de clase + gym son sesiones cortas a propósito — no busques igualar el volumen de tus días completos.' : 'Si sientes dolor muscular importante, avisa a tu entrenador antes de la siguiente sesión.'
       ] : []
     },
-    semana: split.map(([dia,tipo,color,complemento])=>({dia,tipo,color,ejercicios: complemento ? ejsComplemento(complemento) : ejs(tipo)}))
+    semana: split.map(([dia,tipo,color,complemento])=>({dia,tipo,color,ejercicios: complemento ? ejsComplemento(complemento,(DIAS_ORDER.find(d=>DIAS_NAMES[d]===dia))) : ejs(tipo)}))
   };
 }
 

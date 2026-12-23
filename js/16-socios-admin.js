@@ -28,6 +28,7 @@ function abrirEditarSocio(code){
   const nutris=staffNutricionistas();
   document.getElementById('es-nut').innerHTML='<option value="">Sin asignar (o el mismo entrenador, si da nutrición)</option>'+nutris.map(e=>`<option value="${esc(e.id)}" ${s.nutriologoId===e.id?'selected':''}>${esc(e.nombre)}${entHace(e,'entrenamiento')?' (también entrena)':''}</option>`).join('');
   document.getElementById('es-status').innerHTML=`<option value="activo" ${s.status==='activo'?'selected':''}>Activo</option><option value="inactivo" ${s.status==='inactivo'?'selected':''}>Inactivo</option><option value="pendiente" ${s.status==='pendiente'?'selected':''}>Pendiente de revisión</option>`;
+  { const t=+s.tiempoSesion||0, el=document.getElementById('es-tiempo'); if(el) el.innerHTML=[[0,'Lo que indique su entrenador'],[45,'45 min'],[60,'60 min'],[75,'75 min o más']].map(([v,l])=>`<option value="${v}" ${t===v?'selected':''}>${l}</option>`).join(''); }
   document.getElementById('es-limit').value=(s.limitaciones||[]).join(', ');
   document.getElementById('es-nuevocode').value='';
   document.getElementById('es-nuevocode').placeholder='Actual: '+code;
@@ -51,8 +52,9 @@ function guardarEdicionSocio(){
     if(DB.socios[nuevo]){ showToast('Ese código ya lo usa otro socio'); return; }
   } else nuevo='';
 
+  const planAntes=[s.nivel,s.dias,s.objetivo,+s.tiempoSesion||0].join();
   s.nombre=nombre; s.edad=edad; s.estatura=est; s.genero=v('es-genero'); s.objetivo=v('es-objetivo');
-  s.nivel=v('es-nivel'); s.dias=parseInt(v('es-dias'))||s.dias;
+  s.nivel=v('es-nivel'); s.dias=parseInt(v('es-dias'))||s.dias; s.tiempoSesion=parseInt(v('es-tiempo'))||0;
   { const nuevoSt=v('es-status'); const mb=s.membresia=s.membresia||{};
     if(nuevoSt==='inactivo') mb.suspendido=true; else if(nuevoSt==='activo') mb.suspendido=false;
     s.status=nuevoSt; }
@@ -62,7 +64,10 @@ function guardarEdicionSocio(){
   const nutId=v('es-nut');
   if(nutId && DB.entrenadores[nutId]){ s.nutriologoId=nutId; s.nutriologo=DB.entrenadores[nutId].nombre; }
   else { s.nutriologoId=''; s.nutriologo=''; }
+  const lesAntes=lesionKeys(s.limitaciones).join();
   s.limitaciones=limpiarTexto(v('es-limit')).split(',').map(x=>x.trim()).filter(Boolean);
+  const planDespues=[s.nivel,s.dias,s.objetivo,s.tiempoSesion].join();
+  const cambioLes=lesionKeys(s.limitaciones).join()!==lesAntes;
   // El peso nuevo se registra como pesaje de hoy (así la nutrición y las gráficas lo toman)
   if(peso!==pesoActual(s)){
     const hoy=fechaISO(new Date()), ex=s.logs.pesoCorporal.find(p=>p.fecha===hoy);
@@ -90,7 +95,35 @@ function guardarEdicionSocio(){
   }
   cerrarModalEditarSocio();
   staffRenderList(); staffOpenSocio(s.code);
-  showToast('✓ Datos del socio actualizados'+(nuevo?' · nuevo código '+nuevo:''));
+  showToast('✓ Datos del socio actualizados'+(nuevo?' · nuevo código '+nuevo:'')+(planAntes!==planDespues&&s.rutina?'. Su rutina no cambió: rehazla en la pestaña Rutina si lo necesita':''));
+  if(cambioLes) ofrecerCuidarLesion(s);
+}
+// Cambió la lesión en la ficha: si su rutina actual tiene ejercicios que no convienen, se ofrecen cambiar por opciones seguras
+function rutinaRiesgos(s){
+  if(!s || !s.rutina || s.objetivo==='REHABILITACIÓN' || s.objetivo==='FLEXIBILIDAD') return [];
+  const ctx=pqCtx(s), out=[];
+  DIAS_ORDER.forEach(k=>comoArray(s.rutina[k]&&s.rutina[k].ejercicios).forEach(e=>{ if(e&&ejContraindicado(e,ctx)&&!out.includes(e.nm)) out.push(e.nm); }));
+  return out;
+}
+function ofrecerCuidarLesion(s){
+  const mal=rutinaRiesgos(s); if(!mal.length) return;
+  if(s.modo==='casa'){ showToast('⚠ Su rutina en casa tiene ejercicios que no convienen con su lesión: '+mal.slice(0,3).join(', ')+'. Revísala.'); return; }
+  uiConfirm('La rutina de '+tc(s.nombre||'')+' tiene '+mal.length+(mal.length===1?' ejercicio que no conviene':' ejercicios que no convienen')+' con su lesión: '+mal.slice(0,5).join(', ')+(mal.length>5?'…':'')+'.\n¿Los cambio por opciones seguras? No se guarda hasta que presiones Guardar cambios.',()=>{
+    staffRutBackup[s.code]=limpio(s.rutina);
+    cuidarLesionRutina(s);
+    staffDirty.add(s.code); staffTab='rutina'; staffRenderContent(s);
+    showToast('Ejercicios cambiados. Revísalos y presiona GUARDAR');
+  },{label:'Cambiar ejercicios'});
+}
+function cuidarLesionRutina(s){
+  const ctx=pqCtx(s), dias=DIAS_ORDER.map(k=>s.rutina[k]).filter(d=>d&&Array.isArray(d.ejercicios));
+  const antes=new Map(); dias.forEach(d=>d.ejercicios.forEach(e=>antes.set(e,e.nm)));
+  filtrarLesiones(dias,ctx);
+  const nuevos=e=>antes.get(e)!==e.nm;
+  dias.forEach(d=>{ const l=d.ejercicios.filter(nuevos);
+    ajustarIsometricos([{ejercicios:l}],ctx);
+    l.forEach(e=>{ if(/\d\s*kg/i.test(e.peso||'')) e.peso='Ajustar: deja 2-3 reps en reserva'; }); 
+    d.ejercicios.forEach(e=>{ e.alternativas=comoArray(e.alternativas).filter(a=>a&&!ejContraindicado(a,ctx)); if(!e.alternativas.length) e.alternativas=alternativasPara(e,ctx,datosEj(e)); }); });
 }
 function staffMostrarVacio(){
   staffVista('lista');
