@@ -30,10 +30,10 @@ html[data-theme="dark"] #dsec-rutina.pe,html[data-theme="dark"] #dd .pe{--pe-dos
 #dsec-rutina.pe .en-dia .en-st{display:none;}
 #dsec-rutina.pe .en-dia.movida .en-st{display:grid;position:absolute;margin:44px 0 0 28px;}
 #dsec-rutina.pe .en-dia{position:relative;}
-#dsec-rutina.pe .en-dia.done b{background:var(--pe-lime);color:var(--pe-lime-ink);}
+#dsec-rutina.pe .en-dia.done b{background:var(--hecho);color:#fff;}
 #dsec-rutina.pe .en-dia.rest b{background:transparent;color:var(--mu);}
 #dsec-rutina.pe .en-dia.hoy b{background:var(--pe-stage);color:#fff;}
-#dsec-rutina.pe .en-dia.hoy.done b{background:var(--pe-lime);color:var(--pe-lime-ink);}
+#dsec-rutina.pe .en-dia.hoy.done b{background:var(--hecho);color:#fff;}
 #dsec-rutina.pe .en-dia[aria-pressed="true"]{background:none;}
 #dsec-rutina.pe .en-dia[aria-pressed="true"] b{box-shadow:0 0 0 3px var(--dk2,#fff),0 0 0 5px var(--tx);}
 #dsec-rutina.pe .en-dia.hoy[aria-pressed="true"] b{box-shadow:0 0 0 3px var(--dk2,#fff),0 0 0 5px var(--pe-lime);}
@@ -104,7 +104,7 @@ html[data-theme="dark"] .pe-foco [open] .pe-foco-b i{background:var(--pe-lime);}
 #dd .pe-dh::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,14,19,.4) 0%,rgba(10,14,19,0) 30%,rgba(10,14,19,.9) 100%);}
 .pe-dh-tx{position:absolute;z-index:2;left:20px;right:20px;bottom:18px;color:#fff;}
 .pe-dh-tx small{display:inline-flex;align-items:center;gap:5px;font:700 14px/1 var(--pe-cd);text-transform:uppercase;letter-spacing:.08em;color:#C9D2DA;}
-.pe-dh-tx small .ico{width:14px;height:14px;color:var(--pe-lime);}
+.pe-dh-tx small .ico,.pe-ok .pe-est .ico{box-sizing:border-box;width:20px;height:20px;padding:3px;border-radius:50%;background:var(--hecho);color:#fff;}
 .pe-dh-tx h1{margin:4px 0 0;font:700 clamp(40px,12vw,52px)/.95 var(--pe-cd);text-transform:uppercase;text-wrap:balance;}
 .pe-dh-tx p{margin:4px 0 0;font:700 21px/1.1 var(--pe-cd);text-transform:uppercase;color:var(--pe-lime);}
 .pe-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));padding:12px 20px 16px;background:var(--pe-stage);color:#fff;}
