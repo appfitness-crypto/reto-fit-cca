@@ -8,7 +8,7 @@
    → Los datos de Firebase NUNCA pasan por aquí (van directo).
    → Al desplegar cambios, sube CACHE_VERSION.
    ════════════════════════════════════════════════════════ */
-const CACHE_VERSION = 'retofit-cca-v148';
+const CACHE_VERSION = 'retofit-cca-v149';
 const PRECACHE_LOCAL = [
   './',
   './index.html',
@@ -121,22 +121,27 @@ const PRECACHE_LOCAL = [
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
   './img/grupos/abdomen.webp',
+  './img/grupos/aductores.webp',
+  './img/grupos/antebrazo.webp',
   './img/grupos/biceps.webp',
   './img/grupos/braquial.webp',
   './img/grupos/cardiovascular.webp',
   './img/grupos/core.webp',
   './img/grupos/cuadriceps.webp',
+  './img/grupos/deltoides-lateral.webp',
+  './img/grupos/deltoides-posterior.webp',
   './img/grupos/deltoides.webp',
   './img/grupos/dorsal.webp',
   './img/grupos/erectores.webp',
   './img/grupos/espalda.webp',
   './img/grupos/femorales.webp',
   './img/grupos/gemelos.webp',
+  './img/grupos/gluteo-medio.webp',
   './img/grupos/gluteo.webp',
   './img/grupos/manguito.webp',
   './img/grupos/oblicuos.webp',
   './img/grupos/pecho.webp',
-  './img/grupos/recto.webp',
+  './img/grupos/romboides.webp',
   './img/grupos/trapecio.webp',
   './img/grupos/triceps.webp',
   './img/hero/bienvenida.webp',

@@ -1606,9 +1606,17 @@ function imgEj(nm){
   }
   return _ejImg[n]=r||n;
 }
-// Fotos que hay en img/grupos: solo para los círculos de "Trabajas" (js/38 y js/63)
-const GRUPOS_IMG=new Set(['abdomen','biceps','braquial','cardiovascular','core','cuadriceps','deltoides','dorsal','erectores','espalda','femorales','gemelos','gluteo','manguito','oblicuos','pecho','recto','trapecio','triceps']);
-const GRUPO_ALIAS={pantorrillas:'gemelos',pantorrilla:'gemelos',soleo:'gemelos',gluteos:'gluteo',isquiotibiales:'femorales',hombro:'deltoides',hombros:'deltoides',lumbar:'erectores'};
+// Círculos de "Trabajas" (js/38 y js/63): imagen de img/grupos que toca a cada músculo ("Deltoides lateral", "Espalda baja").
+// Gana la primera regla que coincide: lo específico va antes que lo general. Sin coincidencia ("Movilidad") no hay imagen.
+const GRUPO_REGLAS=[
+  ['deltoides-lateral',/^deltoides?-lateral/],['deltoides-posterior',/^deltoides?-posterior/],['deltoides',/^(deltoide|hombro)/],
+  ['manguito',/^manguito/],['romboides',/^(romboide|espalda-media)/],['erectores',/^(erector|lumbar|espalda-baja)/],['trapecio',/^(trapecio|espalda-alta)/],
+  ['dorsal',/^dorsal/],['espalda',/^espalda/],['pecho',/^(pecho|pectoral)/],['braquial',/^braquial/],['antebrazo',/^(antebrazo|braquiorradial|agarre|muneca)/],
+  ['biceps',/^biceps/],['triceps',/^triceps/],['oblicuos',/^oblicuo/],['core',/^core/],['abdomen',/^(abdom|recto-abdominal)/],
+  ['gluteo-medio',/^gluteo-medio/],['gluteo',/^gluteo/],['aductores',/^aductor/],['femorales',/^(femoral|isquio|cadena-posterior)/],
+  ['gemelos',/^(gemelo|pantorrilla|soleo)/],['cuadriceps',/^(cuadriceps|piernas?$)/],['cardiovascular',/^(cardio|sistema-cardio)/]
+];
+function grupoImg(m){ const g=slugImg(m), r=GRUPO_REGLAS.find(x=>x[1].test(g)); return r?r[0]:''; }
 // Solo la imagen del ejercicio: nunca una foto de persona o del grupo muscular en su lugar.
 // Si falta el archivo se ve el ícono neutro de pic().
 function basesEjercicio(ej){ return ['ejercicios/'+imgEj(ej&&ej.nm)]; }
