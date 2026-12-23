@@ -450,13 +450,15 @@ function rutCardHTML(s,rk,vk){
 // métodos del día y, si ya entrenaste, lo que hiciste en cada ejercicio. Un solo botón: la sesión.
 const DD_ZONA={rack:'Rack',banco:'Banco',cardio:'Cardio',corporal:'Peso corporal',disco:'Discos',funcional:'Funcional',liga:'Ligas',mancuernas:'Mancuernas',maquina:'Máquinas',polea:'Poleas',trx:'TRX'};
 let ddK=null;
+let ddDe={tab:'rutina',y:0};   // pestaña y altura desde donde se abrió el día: ahí regresa
 function openDay(key){
   const s=activeSocio; if(!s||!s.rutina[key]) return;
+  if(document.getElementById('s-dash').classList.contains('on')) ddDe={tab:tabActiva(),y:window.scrollY};
   ddK=key; activeRutinaKey=key; normalizarEmomRutina(s.rutina);
   document.getElementById('dd').innerHTML=ddHTML(s,key);
   go('s-det'); window.scrollTo(0,0);
 }
-function ddVolver(){ go('s-dash'); refreshDash(); dashTab('rutina'); }
+function ddVolver(){ const {tab,y}=ddDe; go('s-dash'); refreshDash(); dashTab(tab); window.scrollTo(0,y); }
 function ddFecha(i){ const d=inicioSemana(new Date()); d.setDate(d.getDate()+i); return d; }
 function ddHTML(s,k){
   const i=DIAS_ORDER.indexOf(k), d=s.rutina[k], ejs=(d&&d.ejercicios)||[], esHoy=k===HOY_KEY;
@@ -464,7 +466,7 @@ function ddHTML(s,k){
   const reg=(s.logs&&s.logs.sesiones||[]).filter(x=>x&&(x.diaKey?(x.diaKey===k&&x.fecha>=iniS&&x.fecha<=finS):x.fecha===fISO)).pop();
   const enCurso=esHoy&&sesionTemp&&sesionTemp.diaKey===k&&Object.keys(sesionTemp.ej||{}).length;
   const cuando=EN_DIAS[i].charAt(0).toUpperCase()+EN_DIAS[i].slice(1)+' '+f.getDate()+(esHoy?' · hoy':'');
-  const top=`<div class="dd-top"><button type="button" class="en-icon-btn dd-back" onclick="ddVolver()" aria-label="Volver a Mi plan">${ico('chevl')}</button></div>`;
+  const top=`<div class="dd-top"><button type="button" class="en-icon-btn dd-back" onclick="ddVolver()" aria-label="${ddDe.tab==='inicio'?'Volver a Inicio':'Volver a Mi plan'}">${ico('chevl')}</button></div>`;
   if(!ejs.length) return `<div class="pe">${top}<section class="dd-hero pe-dh">${pic(basesSesion('descanso'),'moon','fill')}<div class="pe-dh-tx"><small>${esc(cuando)}</small><h1>Descanso</h1><p>Recupera para mañana</p></div></section>
     <div class="dd-body"><p class="dd-lead">Camina 20 a 30 minutos, estira y duerme 7 u 8 horas.</p></div></div>`;
   const series=ejs.reduce((a,e)=>a+(parseInt(e.series)||0),0);
