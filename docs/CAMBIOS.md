@@ -1,3 +1,10 @@
+# Cambios — 35 imágenes nuevas de ejercicios de casa
+- **Con imagen propia:** 35 ejercicios de casa (pierna, pecho, espalda, hombro y abdomen) ya muestran su imagen en lugar del ícono.
+- **Pendientes:** 27, en `docs/IMAGENES-FALTANTES.md`.
+- Service worker: `retofit-cca-v147`.
+
+---
+
 # Cambios — Ejercicios sin fotos de personas
 - **Solo la imagen del ejercicio:** cuando un ejercicio no tenía imagen, la app ponía la foto de una persona (la de su grupo muscular). Eso se quitó en rutina, sesión, ficha y editor. Los círculos de "Trabajas" siguen igual.
 - **Nombres enlazados:** "Zancadas Caminando", "Pallof Press" y otros nombres del mismo ejercicio ya usan su imagen y sus pasos. Las variantes con otro equipo usan la imagen más parecida (`EJ_IMG_PARECIDA`), sin compartir pasos.

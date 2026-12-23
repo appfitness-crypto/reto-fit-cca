@@ -2,7 +2,7 @@
 
 Cada ejercicio usa solo su imagen del estilo de la app. Ya no aparece la foto de una persona ni la del grupo muscular: si falta la imagen se ve un ícono.
 
-- **62 sin imagen** (lista 1): en pantalla se ve el ícono.
+- **27 sin imagen** (lista 1): en pantalla se ve el ícono.
 - **89 con una imagen parecida** (lista 2): el movimiento se reconoce, pero cambia el equipo o un detalle. Menos urgente.
 
 ## Cómo generarlas
@@ -27,41 +27,7 @@ Vertical 4:5, 1080x1350, full body visible, centered, even margins. Equipment ma
 
 | Ejercicio | Archivo | Movimiento | Músculos |
 |---|---|---|---|
-| Sentadilla a la silla | `sentadilla-a-la-silla` | bodyweight squat to a chair, hips just touching the seat of a simple black chair, arms forward | quadriceps and glutes |
 | Bajada lenta desde el escalón | `bajada-lenta-desde-el-escalon` | slow eccentric step-down: standing on a low black step on one bent leg, other heel about to touch the floor in front | quadriceps |
-| Sentadilla a una pierna a la silla | `sentadilla-a-una-pierna-a-la-silla` | single-leg squat to a black chair, one leg extended forward, hips just above the seat, arms forward | quadriceps and glutes |
-| Caminata en puntas | `caminata-en-puntas` | walking tall on tiptoes, heels high, mid-step | calves |
-| Puente con marcha | `puente-con-marcha` | glute bridge march: hips raised, shoulders on the floor, one knee lifted to 90 degrees | glutes and core |
-| Elevación lateral de pierna acostado | `elevacion-lateral-de-pierna-acostado` | side-lying hip abduction, top leg straight and raised about 40 degrees | gluteus medius |
-| Buenos días con peso corporal | `buenos-dias-con-peso-corporal` | bodyweight good morning, hands behind the head, hips hinged back, flat back | hamstrings and glutes |
-| Bisagra de cadera con liga | `bisagra-de-cadera-con-liga` | hip hinge with a resistance band under both feet held in the hands, flat back | hamstrings and glutes |
-| Lagartija con rodillas apoyadas | `lagartija-con-rodillas-apoyadas` | knee push-up at the bottom position, knees on the floor, straight line from knees to head | chest and triceps |
-| Lagartija en pared | `lagartija-en-pared` | wall push-up, hands on a dark wall, body leaning straight, elbows bent | chest and triceps |
-| Lagartija arquero | `lagartija-arquero` | archer push-up at the bottom, one arm bent, the other arm straight out to the side | chest and triceps |
-| Lagartija con una mano elevada | `lagartija-con-una-mano-elevada` | push-up with one hand on a small black backpack and the other on the floor | chest and core |
-| Aperturas deslizadas con toalla | `aperturas-deslizadas-con-toalla` | sliding fly in push-up position, each hand on a small towel, arms sliding wide, chest low | chest |
-| Extensión de tríceps en el piso con peso corporal | `extension-de-triceps-en-el-piso-con-peso-corporal` | bodyweight triceps extension: plank position, forearms just above the floor, elbows bent and pointing back | triceps |
-| Remo en puerta con toalla | `remo-en-puerta-con-toalla` | towel row at a door: leaning back with straight body, holding both ends of a towel looped on a door handle, elbows pulled back | lats and mid back |
-| Remo deslizado en el piso con toalla | `remo-deslizado-en-el-piso-con-toalla` | prone sliding pull: lying face down, hands on a towel, pulling the body forward along the floor | lats and mid back |
-| Jalón con toalla en puerta | `jalon-con-toalla-en-puerta` | kneeling lat pulldown with a towel anchored at the top of a door, elbows pulled down to the ribs | lats |
-| Elevaciones Y-T-W boca abajo | `elevaciones-y-t-w-boca-abajo` | prone Y-T-W raise: lying face down, chest slightly lifted, arms raised in a Y, thumbs up | upper back and rear shoulders |
-| Colgado activo en barra | `colgado-activo-en-barra` | active hang from a pull-up bar, arms straight, shoulder blades pulled down, legs still | lats and forearms |
-| Curl isométrico con toalla | `curl-isometrico-con-toalla` | isometric towel curl: standing, one foot stepping on a towel, pulling its ends up with elbows at 90 degrees | biceps |
-| Curl inverso con mochila | `curl-inverso-con-mochila` | reverse curl holding a black backpack by its strap with palms down, elbows at 90 degrees | brachialis and forearms |
-| Lagartija en V (pike) | `lagartija-en-v-pike` | pike push-up: hips high in an inverted V, elbows bent, head near the floor between the hands | shoulders and triceps |
-| Pike con pies elevados | `pike-con-pies-elevados` | pike push-up with feet on a black chair, hips high, elbows bent, head near the floor | shoulders and triceps |
-| Press de hombro con liga pisada | `press-de-hombro-con-liga-pisada` | standing overhead press with a resistance band under both feet, arms almost extended | shoulders and triceps |
-| Elevación frontal con toalla tensa | `elevacion-frontal-con-toalla-tensa` | front raise holding a towel pulled taut between both hands, arms straight at shoulder height | front shoulders |
-| Elevación lateral isométrica contra pared | `elevacion-lateral-isometrica-contra-pared` | isometric lateral raise: standing side-on to a dark wall, pushing the straight arm outward against it | side shoulder |
-| Rotación externa con toalla | `rotacion-externa-con-toalla` | isometric external rotation: elbows at the sides bent 90 degrees, hands pulling a towel apart | rotator cuff |
-| Plancha con rodillas apoyadas | `plancha-con-rodillas-apoyadas` | forearm plank with knees on the floor, straight line from knees to head | core |
-| Plancha con deslizamiento de toalla | `plancha-con-deslizamiento-de-toalla` | high plank with one hand on a towel sliding forward, arm extended | core |
-| Plancha inclinada en la silla | `plancha-inclinada-en-la-silla` | incline forearm plank with forearms on the seat of a black chair, body straight | core |
-| Elevación de piernas en el piso | `elevacion-de-piernas-en-el-piso` | lying leg raise, both legs straight and vertical, lower back on the floor | lower abs |
-| Crunch inverso | `crunch-inverso` | reverse crunch, knees bent over the chest, hips curling off the floor | lower abs |
-| Crunch lateral | `crunch-lateral` | side crunch: lying on one side, top hand behind the head, upper torso curling toward the hip | obliques |
-| Toque de talón alterno | `toque-de-talon-alterno` | alternating heel touches: lying on the back, knees bent, shoulders lifted, one hand reaching to its heel | obliques |
-| V-sit alterno | `v-sit-alterno` | alternating V-up: lying on the back, one straight leg raised, opposite hand touching its foot | abs |
 | Rodillas altas en el lugar | `rodillas-altas-en-el-lugar` | running in place with high knees, one knee above hip height, opposite arm forward | hip flexors, quadriceps and calves |
 | Talones al glúteo en el lugar | `talones-al-gluteo-en-el-lugar` | butt kicks running in place, one heel touching the glute | hamstrings and calves |
 | Saltos de patinador | `saltos-de-patinador` | skater jump: landing sideways on one bent leg, other leg crossed behind, opposite arm forward | glutes and quadriceps |
@@ -79,7 +45,6 @@ Vertical 4:5, 1080x1350, full body visible, centered, even margins. Equipment ma
 | Caminata del oso | `caminata-del-oso` | bear crawl on hands and toes, knees hovering just above the floor, opposite hand and foot moving forward | shoulders, core and quadriceps |
 | Gusano (inchworm) | `gusano-inchworm` | inchworm: legs straight, hips high, hands walking forward on the floor | hamstrings, core and shoulders |
 | Arrastre del oso con toallas | `arrastre-del-oso-con-toallas` | bear drag: bear crawl position with each foot on a small towel sliding on the floor | core and shoulders |
-| Figura 4 acostado | `figura-4-acostado` | lying figure-four stretch: on the back, one ankle crossed over the opposite knee, hands pulling the thigh to the chest | glute |
 | Salto al cajón | `salto-al-cajon` | box jump: both feet in the air just above a black plyo box, knees bent, arms forward | quadriceps, glutes and calves |
 | Equilibrio en un pie | `equilibrio-en-un-pie` | single-leg balance, other knee raised to hip height, arms slightly out | calf and glute of the standing leg |
 | Fortalecimiento de muñeca | `fortalecimiento-de-antebrazo-y-muneca` | seated wrist curl on a bench, forearm resting on the thigh, a light dumbbell in the hand | forearms |
