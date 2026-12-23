@@ -1,3 +1,11 @@
+# Cambios — "Trabajas" con el músculo encendido
+- **Un solo estilo:** los círculos de "Trabajas" ya no usan fotos de personas. Muestran la figura anatómica de "Mi cuerpo" en gris con el músculo en lima, en el detalle del día y en la pantalla previa a la sesión.
+- **Cada músculo con su imagen:** 24 en `img/grupos/`. Antes bíceps y tríceps compartían foto; ahora también se distinguen deltoides anterior, lateral y posterior, romboides, glúteo medio, aductores, antebrazo y cardio.
+- **Nombres:** `grupoImg()` (`js/08`) decide la imagen de cada músculo; "Espalda baja" o "Sistema cardiovascular" ya no caen en otra o se quedan sin imagen.
+- Service worker: `retofit-cca-v149`.
+
+---
+
 # Cambios — Todos los ejercicios de casa y deportes con imagen
 - **28 imágenes nuevas:** cardio, cuerpo completo, deportes y "Bajada lenta desde el escalón"; se cambió la de "Extensión de tríceps en el piso". Ya no queda ningún ejercicio de la lista de 62 con ícono.
 - **Por mejorar:** 3 (bajada desde el escalón, extensión de tríceps en el piso y saltos de patinador), en `docs/IMAGENES-FALTANTES.md`.

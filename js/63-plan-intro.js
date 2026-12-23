@@ -104,11 +104,11 @@ function introPrepHTML(cal,ejs){
 function introHTML(s,k){
   const d=s.rutina[k], ejs=d.ejercicios, e=typeof retoEstado==='function'?retoEstado():null;
   const series=ejs.reduce((a,x)=>a+(parseInt(x.series)||0),0);
-  const grupos=[...new Set(ejs.map(x=>{ const g=slugImg(String(x.ms||'').split(/[·,]/)[0]), g1=g.split('-')[0]; return [g,g1,GRUPO_ALIAS[g],GRUPO_ALIAS[g1]].find(z=>z&&GRUPOS_IMG.has(z)); }).filter(Boolean).map(z=>z==='recto'?'abdomen':z))].slice(0,3);   // recto y abdomen se llaman igual: uno solo
+  const grupos=[...new Set(ejs.map(x=>grupoImg(String(x.ms||'').split(/[·,\/]/)[0])).filter(Boolean))].slice(0,3);
   const zonas=[...new Set(ejs.map(x=>{ const kb=typeof kbBuscar==='function'&&kbBuscar(x.nm); return kb&&DD_ZONA[kb.z]; }).filter(Boolean))];
   const cal=calPasosDia(s,d), calNom=cal.ent&&cal.fuente!=='sistema'?tc(cal.ent.nombre).split(' ')[0]:'', c=introConsejo(s,d);
   const chip=e?(e.estado==='en curso'?`Semana ${e.semana}${e.fase?' · '+esc(e.fase.nombre):''}`:e.estado==='antes'?`El reto arranca en ${e.faltan} días`:''):'';
-  const nomG=g=>({cuadriceps:'Cuádriceps',femorales:'Femorales',gluteo:'Glúteo',gemelos:'Pantorrilla',pecho:'Pecho',dorsal:'Dorsal',espalda:'Espalda',deltoides:'Hombro',biceps:'Bíceps',triceps:'Tríceps',trapecio:'Trapecio',abdomen:'Abdomen',core:'Core',oblicuos:'Oblicuos',erectores:'Lumbar',cardiovascular:'Cardio',recto:'Abdomen',manguito:'Manguito',braquial:'Braquial'}[g]||sc(g));
+  const nomG=g=>({cuadriceps:'Cuádriceps',femorales:'Femorales',gluteo:'Glúteo',gemelos:'Pantorrilla',pecho:'Pecho',dorsal:'Dorsal',espalda:'Espalda',deltoides:'Hombro',biceps:'Bíceps',triceps:'Tríceps',trapecio:'Trapecio',abdomen:'Abdomen',core:'Core',oblicuos:'Oblicuos',erectores:'Lumbar',cardiovascular:'Cardio','deltoides-lateral':'Hombro lateral','deltoides-posterior':'Hombro posterior','gluteo-medio':'Glúteo medio',manguito:'Manguito',braquial:'Braquial'}[g]||sc(g));
   return `<div class="si-in">
     <div class="si-hero">${pic(basesSesion(d.tipo),iconoTipo(d.tipo),'fill')}
       <div class="si-top"><button type="button" class="si-x" onclick="sesIntroCerrar()" aria-label="Volver">${ico('chevl')}</button>${chip?`<span>${chip}</span>`:''}</div>

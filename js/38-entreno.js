@@ -493,9 +493,9 @@ function ddHTML(s,k){
   const cta=esHoy&&!movidaDe(s,k)?`<div class="dd-cta"><button type="button" class="en-btn en-btn-p" onclick="iniciarSesion('${k}')">${ico('play')}${enCurso?'Continuar sesión':reg?'Registrar otra sesión':'Empezar sesión'}</button></div>`
     : !reg?`<div class="dd-cta"><button type="button" class="en-btn en-btn-p" onclick="moverSesion('${k}','${HOY_KEY}')" aria-describedby="dd-cta-n">${ico('play')}Hacerla hoy</button><small id="dd-cta-n" class="sr-only">Es la del ${EN_DIAS[i]}: cuenta para esta semana</small></div>`:'';
   const T=peTipo(d.tipo);
-  // "Trabajas": foto redonda de cada grupo que tenga imagen en img/grupos; los demás, como texto
+  // "Trabajas": figura con el músculo encendido (img/grupos); los demás, como texto
   const conFoto=[], sinFoto=[];
-  musc.forEach(([m])=>{ const g=slugImg(m), g1=g.split('-')[0], f=[g,g1,GRUPO_ALIAS[g],GRUPO_ALIAS[g1]].find(z=>z&&GRUPOS_IMG.has(z));
+  musc.forEach(([m])=>{ const f=grupoImg(m);
     if(f&&!conFoto.some(x=>x.f===f)) conFoto.push({f,m}); else if(!f) sinFoto.push(m); });
   const trabajas=conFoto.length?`<div class="pe-mus">${conFoto.slice(0,5).map(x=>`<span><img src="${imgSrc('grupos/'+x.f+'.webp')}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><b>${esc(x.m)}</b></span>`).join('')}</div>`
     : musc.length?`<div class="dd-mus">${musc.slice(0,4).map(x=>`<span class="p">${esc(x[0])}</span>`).join('')}</div>`:'';
