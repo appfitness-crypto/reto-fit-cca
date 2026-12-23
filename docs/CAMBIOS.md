@@ -1,3 +1,10 @@
+# Cambios — Cardio con foto del club
+- **Cardio y Cardiovascular:** `img/sesiones/cardio.webp` y `cardiovascular.webp` son ahora un hombre en una elíptica del área de cardio del club. El lugar es la foto real; la persona, su elíptica y parte de las máquinas de atrás se generaron con IA a partir de las del club.
+- Las fotos anteriores están en `docs/fotos-anteriores/` (`sesion-cardio.webp` y `sesion-cardiovascular.webp`).
+- Service worker: `retofit-cca-v161`.
+
+---
+
 # Cambios — Hombro con foto del club
 - **Hombro:** `img/sesiones/hombro.webp` es ahora una chica haciendo press de hombro con mancuernas, sentada frente al rack del club. El gimnasio es la foto real; la persona, sus mancuernas y el asiento se generaron con IA a partir de los del club.
 - La foto anterior está en `docs/fotos-anteriores/sesion-hombro.webp`.
