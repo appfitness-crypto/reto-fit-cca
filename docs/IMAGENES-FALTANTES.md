@@ -9,10 +9,10 @@ Cada ejercicio usa solo su imagen del estilo de la app. Ya no aparece la foto de
 
 **Tablero de control:** https://claude.ai/artifact/HTXPSAvKi6Gwuj6icWgQzH (copiar el prompt, marcar hecha y subir la imagen de cada ejercicio de la lista 1).
 
-1. En ChatGPT, adjunta `img/ejercicios/curl-de-biceps.webp` como referencia y pega este texto, cambiando las dos líneas entre corchetes por las del ejercicio:
+1. En ChatGPT, adjunta `img/ejercicios/step-up-al-cajon.webp` como referencia y pega este texto, cambiando las dos líneas entre corchetes por las del ejercicio:
 
 ```
-Use the attached image as a strict style reference: same faceless graphite matte figure, plain black shorts, same black running shoes with white soles (never barefoot), same flat #0A0E13 background, same lighting, same lime #C8F23A glow treatment. Keep everything identical except the exercise and its equipment: do not copy the dumbbells unless the new exercise uses them.
+Use the attached image as a strict style reference: same faceless dark graphite-gray matte figure (cool dark gray skin, never pale, beige or skin-toned), plain black shorts, same black running shoes with gray soles (never barefoot), same flat #0A0E13 background, same lighting, same lime #C8F23A glow treatment. Keep everything identical except the exercise and its equipment: do not copy the box unless the new exercise uses one.
 
 New exercise: [MOVIMIENTO].
 Muscles glowing lime: [MÚSCULOS].
