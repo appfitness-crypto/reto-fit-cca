@@ -1,3 +1,11 @@
+# Cambios — Torso y Descanso con fotos del club
+- **Torso** (y Torso B): jalón al pecho en la polea del club, `img/sesiones/torso.webp`. **Torso A:** la máquina de pecho, `torso-a.webp` (la misma foto que Pecho). Las personas se generaron con IA.
+- **Descanso:** el pasillo de máquinas con sol, sin personas. También la usan las sesiones de core y abdomen.
+- La foto anterior, que compartían las dos, está en `docs/fotos-anteriores/sesion-torso-descanso.webp`.
+- Service worker: `retofit-cca-v150`.
+
+---
+
 # Cambios — "Trabajas" con el músculo encendido
 - **Un solo estilo:** los círculos de "Trabajas" ya no usan fotos de personas. Muestran la figura anatómica de "Mi cuerpo" en gris con el músculo en lima, en el detalle del día y en la pantalla previa a la sesión.
 - **Cada músculo con su imagen:** 24 en `img/grupos/`. Antes bíceps y tríceps compartían foto; ahora también se distinguen deltoides anterior, lateral y posterior, romboides, glúteo medio, aductores, antebrazo y cardio.
