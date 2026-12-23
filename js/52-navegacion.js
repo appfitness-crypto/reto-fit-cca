@@ -69,6 +69,7 @@ function navAtras(){
 (function(){
   let ultimo=0;
   const armar=()=>{ try{ history.pushState({fpNav:1},''); }catch(e){} };
+  try{ history.scrollRestoration='manual'; }catch(e){}   // la altura la decide cada pantalla (ddVolver), no el navegador
   try{ if(!history.state || !history.state.fpNav){ history.replaceState({fpNav:0},''); armar(); } }catch(e){}
   window.addEventListener('popstate',()=>{
     if(navAtras()){ armar(); return; }

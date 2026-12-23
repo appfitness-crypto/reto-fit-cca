@@ -1,3 +1,10 @@
+# Cambios — "Hoy toca" por músculo y el día regresa a donde estabas
+- **Hoy toca (Mi plan):** en lugar del carrusel de fotos, cuántas series lleva cada músculo; al tocarlo salen sus ejercicios con dosis y peso sugerido, y al tocar un ejercicio, cómo se hace (`peMusculos`, `js/38`).
+- **Volver:** si abres un día desde el calendario de Inicio, la flecha (y el botón Atrás del celular) regresa a Inicio; si lo abres desde Mi plan, regresa a Mi plan. En los dos casos, a la misma altura de la pantalla.
+- Service worker: `retofit-cca-v152`.
+
+---
+
 # Cambios — "Trabajas" cabe en el celular y "Pierna A" en una línea
 - **Trabajas:** hasta 5 músculos en una sola fila que siempre cabe (probado de 320 a 820 px). Antes la fila era más ancha que el celular y estiraba toda la pantalla del día. "Cardiovascular" se muestra como "Cardio".
 - **Inicio:** en "Pierna A" o "Torso B" la letra va junto a la palabra (`cineLineas`, `js/08`). Antes salía gigante sobre la foto y los datos de hoy.
